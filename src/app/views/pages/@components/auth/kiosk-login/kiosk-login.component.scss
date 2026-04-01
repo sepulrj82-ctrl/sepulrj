@@ -1,0 +1,443 @@
+//@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
+@media (max-width: 1024px) {
+  .main-title { font-size: 5vw; }
+  .subtitle { font-size: 4vw; }
+  .column li { font-size: 1.8vw; }
+}
+
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  font-family: 'Poppins', sans-serif;
+}
+
+.main-layout {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+.kiosk-wrapper {
+  position: relative;
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+  font-family: 'Segoe UI', sans-serif;
+}
+
+.bg-blue {
+  position: absolute;
+  top: 0; left: 0; bottom: 0;
+  width: 50%;
+  background: url('../../../../../../../public/images/blue-background.png') repeat-x;
+  background-size: cover;
+  z-index: 1;
+}
+
+.bg-army {
+  position: absolute;
+  top: 0; bottom: 0;
+  left: 50%;
+  right: 0;
+  background: url('../../../../../../../public/images/kiosk-login.jpg') no-repeat center center;
+  background-size: cover;
+  z-index: 1;
+  opacity: 0.9;
+}
+
+.kiosk-content {
+  position: absolute;
+  z-index: 2;
+  padding: 3vh 4vw;
+  color: white;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+
+.logo-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 2vh;
+}
+
+.logo-line img {
+  height: 80px;
+}
+
+.logo-line span {
+  font-size: 2.8rem;
+  font-weight: 600;
+}
+
+.main-title {
+  font-size: 5.2vw;
+  font-weight: 800;
+  margin-bottom: 0;
+}
+
+.subtitle {
+  font-size: 4.8vw;
+  font-weight: 700;
+  margin-bottom: 3vh;
+}
+
+.info-columns {
+  display: flex;
+  gap: 4vw;
+}
+
+.column h3 {
+  font-size: 2.2vw;
+  margin-bottom: 10px;
+}
+
+.column ul {
+  list-style: none;
+  padding-left: 0;
+}
+
+.column li {
+  font-size: 1vw;
+  margin-bottom: 5px;
+}
+
+/* Sentuh untuk mula */
+.footer-touch {
+  background-color: #f8f6f2;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100vw;
+  display: flex;
+  justify-content: center;    // Tengah secara mendatar
+  align-items: center;          // Tengah secara menegak
+  gap: 15px;
+  padding: 20px 0;
+  font-family: "Poppins", "Segoe UI", sans-serif;
+  z-index: 10;
+  box-sizing: border-box;
+  text-align: center;           // Untuk teks <p>
+}
+
+.center-wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 15px;
+}
+
+
+.footer-touch img {
+  display: inline-block;
+  margin: 0 ;
+  padding: 0 ;
+  align-self: center;
+  width: 40px;
+  height: auto;
+}
+
+.footer-touch p {
+  margin: 0;
+  font-size: 2rem;
+}
+
+/*Modal Login*/
+.modal-backdrop {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0, 0, 0, 0.6);
+  z-index: 1000;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.login-modal .modal-content {
+  background: white;
+  padding: 30px;
+  width: 90%;
+  max-width: 400px;
+  border-radius: 12px;
+  text-align: center;
+  font-family: 'Poppins', sans-serif;
+}
+
+.login-modal input {
+  width: 100%;
+  margin-top: 10px;
+  padding: 10px;
+  font-size: 1rem;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 20px;
+}
+
+.modal-actions button {
+  padding: 8px 20px;
+  font-weight: bold;
+  cursor: pointer;
+  border: none;
+  border-radius: 5px;
+}
+
+.modal-actions .btn-primary {
+  background-color: #2a3184;
+  color: white;
+}
+
+.language-switcher {
+  position: absolute;
+  top: 20px;
+  right: 30px;
+  z-index: 999;
+}
+
+.lang-icon {
+  width: 32px;
+  height: 20px;
+  border-radius: 4px;
+  border: 1px solid #ccc;
+}
+
+.dropdown-menu {
+  position: absolute;
+  top: 40px; /* jarak dari icon */
+  right: 0;
+  background: white;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+  padding: 5px 0;
+   z-index: 1000;
+}
+
+.dropdown-item {
+  padding: 6px 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.dropdown-item:hover {
+  background-color: #f0f0f0;
+}
+
+
+/*
+Login pop-pup dialog box
+*/
+.login-backdrop {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.6);
+  z-index: 999;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-family: 'Poppins', sans-serif;
+}
+
+.login-box {
+  display: flex;
+  max-width: 950px;
+  width: 100%;
+  height: 600px;
+  background: white;
+  border-radius: 10px;
+  box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+  position: relative;
+}
+
+.close-icon {
+  position: absolute;
+  top: 16px;
+  right: 16px; // 👈 ubah dari `left` ke `right`
+  z-index: 999;
+  cursor: pointer;
+
+  img {
+    width: 32px;
+    height: 32px;
+  }
+}
+
+.login-form {
+  flex: 1;
+  padding: 40px;
+}
+
+.login-image {
+  position: relative;
+  flex: 1.5;
+  background: url('../../../../../../../public/images/ltat-login.webp') no-repeat right center;
+  background-size: cover;
+  display: none;
+  border-radius: 0 10px 10px 0;
+}
+
+@media (min-width: 768px) {
+  .login-image,
+  .display-image {
+    display: block;
+  }
+}
+
+// -----------------------------------------
+// Header
+// -----------------------------------------
+.header,
+.mywira-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mywira-header {
+  margin-bottom: 6px;
+}
+
+// -----------------------------------------
+// Logos & Images
+// -----------------------------------------
+.login-logo {
+  height: 140px;
+  width: 140px;
+
+  ///@media (max-width: $mobile-small),
+  //(max-width: $mobile-medium) {
+    //height: 120px;
+    //width: 120px;
+  //}
+}
+
+// -----------------------------------------
+// Text & Typography
+// -----------------------------------------
+.login-title {
+  font-family: Arial, sans-serif;
+  font-size: 28px;
+  font-weight: bold;
+  color: #2B2D86;
+  margin-bottom: 10px;
+
+  //@media (max-width: $mobile-small),
+  //(max-width: $mobile-medium) {
+    //font-size: 22px;
+  //}
+}
+
+.login-subtitle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  margin-bottom: 10px;
+
+  //@media (max-width: $mobile-small),
+  //(max-width: $mobile-medium) {
+    //font-size: 12px;
+  //}
+}
+
+.sub-title-cfm {
+  font-size: 14px;
+  color: dimgrey;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  //@media (max-width: $mobile-small),
+  //(max-width: $mobile-medium) {
+   // font-size: 13px;
+  //}
+}
+
+.custom-subtitle {
+  //@media (max-width: $mobile-small),
+  //(max-width: $mobile-medium) {
+   // font-size: 13px;
+  //}
+}
+
+// -----------------------------------------
+// Form & Buttons
+// -----------------------------------------
+.form-check-input {
+  border: 2px solid #7e83b7;
+}
+
+.custom-login {
+  display: flex;
+  justify-content: center;
+  margin-top: 20px;
+}
+
+.mydigitalid-btn {
+  background-color: white;
+  border: 1px solid #ccc;
+  padding: 10px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.mydigitalid-btn img {
+  height: 32px;
+  width: auto;
+}
+
+// -----------------------------------------
+// Utility Classes
+// -----------------------------------------
+.secure-word-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: solid 1px #e9ecef;
+  border-radius: 5px;
+  padding: 3px;
+  background-color: whitesmoke;
+}
+
+.overlay {
+  background: rgba(43, 45, 134, 0.85);
+  color: white;
+  padding: 40px;
+  height: 100%;
+  border-radius: 0 16px 16px 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+}
+
+p {
+  width: 100%;
+  text-align: center;
+  border-radius: 5px;
+  border-bottom: 1px solid #e9ecef;
+  line-height: 0.1em;
+  margin: 10px 0 20px;
+
+  span {
+    background: #fff;
+    padding: 0 10px;
+  }
+}
+
+
+
+

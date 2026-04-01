@@ -1,0 +1,58 @@
+// SMS Logs component styles
+// Add any specific styles here if needed
+.modal-body {
+  font-family: 'Inter', 'Segoe UI', Roboto, sans-serif;
+  color: #1e1e1e;
+
+  .label {
+    font-weight: 600;
+    font-size: 14px;
+    color: #343a40;
+    margin-bottom: 2px;
+  }
+
+  .value {
+    font-size: 14px;
+    font-weight: 400;
+    color: #212529;
+    word-break: break-word;
+  }
+
+  .row > div {
+    padding: 8px 12px;
+  }
+}
+
+.modal-content {
+  font-size: 14px;
+  border-radius: 10px;
+}
+
+.modal-header h5 {
+  font-weight: 600;
+  font-family: 'Inter', 'Segoe UI', Roboto, sans-serif;
+}
+
+.btn-secondary {
+  font-weight: 500;
+  letter-spacing: 0.3px;
+}
+
+.text-transform-none {
+  text-transform: none !important;
+}
+
+.mw-color-info {
+  background-color: #27AAE1;
+  color: white;
+}
+
+.custom-btn {
+  background-color: var(--bs-secondary);
+  color: #FFFFFF;
+}
+
+.mw-color-info {
+  background-color: #27AAE1;
+  color: white;
+}

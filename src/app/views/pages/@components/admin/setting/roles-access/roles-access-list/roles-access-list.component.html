@@ -1,0 +1,152 @@
+<div class="d-flex align-items-center justify-content-between p-3 border-bottom tx-16">
+    <div class="d-flex align-items-center">
+        <h4 class="mb-0">{{'admin.roleAccess.title'|translate}}</h4>
+    </div>
+
+    <!-- Export Button -->
+    <div class="btn-group" role="group" ngbDropdown>
+        <button type="button"
+                class="btn custom-btn dropdown-toggle rounded-pill py-2"
+                ngbDropdownToggle>
+            <i class="bx bx-download me-1"></i> {{ 'common.btnExport' | translate }}
+        </button>
+
+        <div ngbDropdownMenu>
+            <a class="dropdown-item" (click)="openExportModal('csv')">
+                <i class="bx bx-file me-2"></i> {{ 'common.btnExportExcel' | translate }}
+            </a>
+            <a class="dropdown-item" (click)="openExportModal('pdf')">
+                <i class="bx bx-file me-2"></i> {{ 'common.btnExportPdf' | translate }}
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="p-4">
+    <!-- Table Section -->
+    <div class="row mb-3 justify-content-between">
+        <div class="col-12 d-flex flex-column">
+            <div class="table-responsive pt-3">
+                <table class="table table-striped">
+                    <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>{{'admin.roleAccess.date'|translate}}</th>
+                        <th>{{'admin.roleAccess.name'|translate}}</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr *ngFor="let data of page?.content; let i = index">
+                        <td>{{ (currentPage - 1) * pageSize + i + 1 }}</td>
+                        <td>{{ data?.updateTime ? data?.updateTime : data.creationTime | date:'dd MMMM yyyy':'':'ms'}}</td>
+                        <td>
+                            <a href="#" (click)="view(data); $event.preventDefault()">
+                                {{data?.name}}
+                            </a>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            <div class="d-flex flex-column flex-lg-row align-items-center justify-content-between gap-3 mt-2 w-100">
+                <div class="d-flex flex-wrap align-items-center justify-content-between justify-content-lg-start gap-3 w-100">
+                    <div class="d-flex align-items-center gap-2">
+                        <label class="form-label mb-0 text-secondary text-nowrap text-transform-none">
+                            {{ 'admin.withdrawal.list.lblItemPerPage' | translate }}:
+                        </label>
+                        <select
+                                class="form-select form-select-sm w-auto"
+                                [(ngModel)]="pageSize"
+                                (change)="onPageSizeChange()">
+                            <option *ngFor="let size of pageSizes" [value]="size">{{ size }}</option>
+                        </select>
+                    </div>
+                    <div class="text-sm text-secondary d-flex align-items-center gap-1 flex-nowrap">
+                        <span class="fw-bold text-dark">{{ resultStart }}</span>
+                        -
+                        <span class="fw-bold text-dark">{{ resultEnd }}</span>
+                        <span class="mx-1">{{ 'admin.withdrawal.list.Of' | translate }}</span>
+                        <span class="fw-bold text-primary">{{ page?.totalElements || 0 }}</span>
+                        <span class="ms-1">{{ 'admin.withdrawal.list.results' | translate }}</span>
+                    </div>
+                </div>
+                <div class="d-flex justify-content-center justify-content-lg-end w-100 w-lg-auto">
+                    <ngb-pagination
+                            class="d-flex justify-content-end pagination-rounded"
+                            [collectionSize]="page?.totalElements"
+                            [(page)]="currentPage"
+                            [boundaryLinks]="true"
+                            [pageSize]="page?.size"
+                            [maxSize]="3"
+                            [rotate]="true"
+                            (pageChange)="getPage()">
+                    </ngb-pagination>
+                </div>
+            </div>
+
+            @if (isLoading) {
+                <app-spinner [start]="isLoading"></app-spinner>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- Export Modal with Column Selection -->
+<div class="modal fade shadow-sm"
+     [class.show]="showExportModal"
+     [style.display]="showExportModal ? 'block' : 'none'"
+     style="background: rgba(0,0,0,0.5); z-index: 1050;"
+     tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 500px;">
+        <div class="modal-content border-0 rounded-3">
+            <div class="modal-header border-bottom p-3">
+                <h5 class="modal-title fw-bold">{{'inquiry.selectColumnTitle'|translate}}</h5>
+                <button type="button" class="btn-close shadow-none" (click)="closeExportModal()"></button>
+            </div>
+
+            <div class="modal-body p-4" style="max-height: 450px; overflow-y: auto;">
+                <div class="form-check mb-3">
+                    <input class="form-check-input custom-checkbox shadow-none"
+                           type="checkbox"
+                           id="selectAll"
+                           [checked]="isAllSelected"
+                           (change)="onSelectAll()">
+                    <label class="form-check-label fw-bold ms-2" for="selectAll" style="cursor: pointer">
+                        {{'inquiry.selectAll'|translate}}
+                    </label>
+                </div>
+
+                <div class="d-flex flex-column gap-2">
+                    <div class="form-check" *ngFor="let column of availableColumns; let idx = index">
+                        <input class="form-check-input custom-checkbox shadow-none"
+                               type="checkbox"
+                               [id]="'col-' + idx"
+                               [checked]="column.selected"
+                               (change)="toggleColumnSelection(column)">
+                        <label class="form-check-label ms-2" [for]="'col-' + idx" style="cursor: pointer">
+                            {{ column.label | translate }}
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer border-top p-3 d-flex gap-1">
+                <button type="button"
+                        class="btn btn-outline-secondary px-4 py-2"
+                        (click)="closeExportModal()">
+                    {{'common.cancel'|translate}}
+                </button>
+                <button type="button"
+                        class="btn btn-primary px-4 py-2"
+                        [disabled]="isExporting || !hasSelectedColumns()"
+                        (click)="onExport()">
+                    <span *ngIf="isExporting" class="spinner-border spinner-border-sm me-2"></span>
+                    {{'common.btnExport'|translate}}
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+

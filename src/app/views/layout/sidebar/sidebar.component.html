@@ -1,0 +1,95 @@
+<nav class="sidebar">
+    <div class="sidebar-body">
+        <ul class="sidebar-nav">
+            <ng-container *ngFor="let item of items">
+                <li class="sidebar-item" [class.open]="item.open">
+
+                    <!-- Top-level clickable item -->
+                    <a class="sidebar-link"
+                       [routerLink]="!item.external && !item.subMenus?.length ? item.link : null"
+                       [href]="item.external ? item.link : null"
+                       [attr.target]="item.external ? '_blank' : null"
+                       routerLinkActive="active"
+                       (click)="onTopItemClick(item, $event)">
+                        <i class="sidebar-icon" [ngClass]="item.icon"></i>
+
+                        <span class="sidebar-text">
+                          {{ item.translate ? (item.translate | translate) : item.label }}
+                        </span>
+
+                        <span *ngIf="item.subMenus?.length" class="sidebar-caret">▾</span>
+                    </a>
+
+                    <!-- Recursive submenu rendering -->
+                    <ng-container *ngIf="item.subMenus?.length">
+                        <ul class="sidebar-subnav">
+                            <ng-container *ngFor="let sm of item.subMenus">
+                                <ng-container
+                                        *ngFor="let child of sm.subMenuItems"
+                                >
+                                    <ng-container>
+                                        <ng-container
+                                                *ngTemplateOutlet="recursiveMenu; context:{ $implicit: child }"
+                                        ></ng-container>
+                                    </ng-container>
+                                </ng-container>
+                            </ng-container>
+                        </ul>
+                    </ng-container>
+
+                </li>
+            </ng-container>
+        </ul>
+    </div>
+</nav>
+
+<!-- ========================================================= -->
+<!-- RECURSIVE TEMPLATE -->
+<!-- ========================================================= -->
+<ng-template #recursiveMenu let-item>
+    <li class="sidebar-subitem" [class.open]="item.open">
+
+        <!-- Title-only items -->
+        <div *ngIf="item.isTitle" class="sidebar-sublink title-only">
+      <span class="sidebar-text">
+        {{ item.translate ? (item.translate | translate) : item.label }}
+      </span>
+        </div>
+
+        <!-- Clickable submenu item -->
+        <ng-container *ngIf="!item.isTitle">
+            <a
+                    class="sidebar-sublink"
+                    [routerLink]="!item.external && !item.subMenus?.length ? item.link : null"
+                    [fragment]="item.fragment || null"
+                    [href]="item.external ? item.link : null"
+                    [attr.target]="item.external ? '_blank' : null"
+                    routerLinkActive="active"
+                    (click)="onTopItemClick(item, $event)"
+            >
+                <!--                <span class="sidebar-sub-bullet"></span>-->
+                <span class="sidebar-text fw-bold">
+          {{ item.translate ? (item.translate | translate) : item.label }}
+        </span>
+
+                <span *ngIf="item.badge?.text" class="sidebar-badge">
+          {{ item.badge.text }}
+        </span>
+
+                <span *ngIf="item.subMenus?.length" class="sidebar-caret">▾</span>
+            </a>
+        </ng-container>
+
+        <!-- CHILDREN (recursive) -->
+        <ul *ngIf="item.subMenus?.length && item.open" class="sidebar-subnav">
+            <ng-container *ngFor="let sm of item.subMenus">
+                <ng-container *ngFor="let child of sm.subMenuItems">
+                    <ng-container
+                            *ngTemplateOutlet="recursiveMenu; context:{ $implicit: child }"
+                    ></ng-container>
+                </ng-container>
+            </ng-container>
+        </ul>
+    </li>
+</ng-template>
+

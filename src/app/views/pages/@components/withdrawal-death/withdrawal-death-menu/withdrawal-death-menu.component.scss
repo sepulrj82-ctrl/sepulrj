@@ -1,0 +1,75 @@
+.menu-card {
+  position: relative;
+  width: 100%;                // fills the Bootstrap column width
+  aspect-ratio: 4 / 3;        // adjust ratio as needed (e.g., 4:3, 16:9)
+  overflow: hidden;
+  border: none;
+  border-radius: 0.5rem;
+  animation: fadeIn 0.6s ease-out both;
+  cursor: pointer;
+
+  .card-bg {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-size: cover;
+    background-position: center;
+    z-index: 1;
+    transform: scale(1);
+    transition: transform 0.6s ease;
+  }
+
+  .overlay {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-color: rgba(43, 45, 134, 0.85);  // semi-transparent overlay
+    z-index: 2;
+    opacity: 1;
+    transition: opacity 0.5s ease;
+  }
+
+  .card-img-overlay {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;          // full height for centering
+    width: 100%;
+    padding: 0;
+    text-align: center;
+
+    h5.card-title {
+      font-weight: bold;
+      color: #fff;
+      font-size: 1.2rem;
+      margin: 0;
+      transform: translateY(0);
+      transition: transform 0.4s ease;
+    }
+  }
+
+  &:hover {
+    .card-bg {
+      transform: scale(1.08);
+    }
+
+    .overlay {
+      opacity: 0.6;
+    }
+
+    .card-img-overlay h5 {
+      transform: translateY(-10px);
+    }
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

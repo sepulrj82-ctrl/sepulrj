@@ -1,0 +1,215 @@
+<div class="d-flex justify-content-between align-items-center flex-wrap grid-margin">
+    <div class="d-flex justify-content-between align-items-center gap-3">
+        <h4 class="mb-3 mb-md-0">{{ 'admin.benefitProgram.voucherSettings.title'|translate }}</h4>
+        <span *ngIf="benefitProgramTitle" class="text-muted">{{ benefitProgramTitle }}</span>
+    </div>
+
+    <div class="d-flex align-items-center gap-2">
+        <app-btn-spinner type="button" [start]="isSubmitting"
+                         text="{{'admin.benefitProgram.voucherSettings.btnBack'|translate}}" icon="bx bx-arrow-back"
+                         btnClass="btn-secondary" [disabled]="isSubmitting" (click)="onBack()">
+        </app-btn-spinner>
+    </div>
+</div>
+
+<app-card>
+    <app-card-header>
+        {{ 'admin.benefitProgram.voucherSettings.cardTitle'|translate }}
+    </app-card-header>
+
+    <app-card-content>
+        <!-- Warning: No Settings Yet -->
+        <div *ngIf="!hasSettings && !isLoading && !hasError" class="alert alert-warning alert-dismissible fade show"
+             role="alert">
+            <i class="bx bx-info-circle me-2"></i>
+            <strong>{{ 'admin.benefitProgram.voucherSettings.warning.title'|translate }}</strong> {{ 'admin.benefitProgram.voucherSettings.warning.message'|translate }}
+        </div>
+
+        <!-- Error State -->
+        <div *ngIf="hasError && !isLoading" class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bx bx-error-circle me-2"></i>
+            <strong>{{ 'admin.benefitProgram.voucherSettings.error.title'|translate }}</strong> {{ errorMessage }}
+            <button type="button" class="btn btn-sm btn-outline-danger ms-3" (click)="onRetry()">
+                <i class="bx bx-refresh me-1"></i> {{ 'admin.benefitProgram.voucherSettings.btnRetry'|translate }}
+            </button>
+        </div>
+
+        <!-- Form -->
+        <div class="position-relative">
+            <form [formGroup]="voucherSettingsForm" (ngSubmit)="onSubmit()">
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <label for="voucherCode" class="form-label">
+                            {{ 'admin.benefitProgram.voucherSettings.form.voucherCode'|translate }} <span
+                                class="text-danger">*</span>
+                        </label>
+                        <input
+                                type="text"
+                                id="voucherCode"
+                                class="form-control"
+                                formControlName="voucherCode"
+                                maxlength="64"
+                                placeholder="{{'admin.benefitProgram.voucherSettings.form.voucherCodePlaceholder'|translate}}"
+                                [class.is-invalid]="voucherSettingsForm.get('voucherCode')?.invalid && voucherSettingsForm.get('voucherCode')?.touched">
+                        <div class="invalid-feedback"
+                             *ngIf="voucherSettingsForm.get('voucherCode')?.hasError('required') && voucherSettingsForm.get('voucherCode')?.touched">
+                            {{ 'admin.benefitProgram.voucherSettings.validation.voucherCodeRequired'|translate }}
+                        </div>
+                        <div class="invalid-feedback"
+                             *ngIf="voucherSettingsForm.get('voucherCode')?.hasError('maxlength')">
+                            {{ 'admin.benefitProgram.voucherSettings.validation.voucherCodeMax'|translate }}
+                        </div>
+                        <small class="form-text text-muted">
+                            {{ 'admin.benefitProgram.voucherSettings.form.voucherCodeHelp'|translate }}
+                        </small>
+                    </div>
+                </div>
+
+                <!-- Expiry Policy -->
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <label for="expiryPolicy" class="form-label">
+                            {{ 'admin.benefitProgram.voucherSettings.form.expiryPolicy'|translate }} <span
+                                class="text-danger">*</span>
+                        </label>
+                        <select
+                                id="expiryPolicy"
+                                class="form-select"
+                                formControlName="expiryPolicy"
+                                [class.is-invalid]="voucherSettingsForm.get('expiryPolicy')?.invalid && voucherSettingsForm.get('expiryPolicy')?.touched">
+                            <option [value]="ExpiryPolicyEnum.Duration">{{ 'admin.benefitProgram.voucherSettings.form.expiryPolicyDuration'|translate }}</option>
+                            <option [value]="ExpiryPolicyEnum.FixedDate">{{ 'admin.benefitProgram.voucherSettings.form.expiryPolicyFixed'|translate }}</option>
+                        </select>
+                        <div class="invalid-feedback"
+                             *ngIf="voucherSettingsForm.get('expiryPolicy')?.invalid && voucherSettingsForm.get('expiryPolicy')?.touched">
+                            {{ 'admin.benefitProgram.voucherSettings.validation.expiryPolicyRequired'|translate }}
+                        </div>
+                        <small class="form-text text-muted">
+                            {{ 'admin.benefitProgram.voucherSettings.form.expiryPolicyHelp'|translate }}
+                        </small>
+                    </div>
+                </div>
+
+                <!-- Duration Days (conditional) -->
+                <div class="row mb-4"
+                     *ngIf="voucherSettingsForm.get('expiryPolicy')?.value === ExpiryPolicyEnum.Duration">
+                    <div class="col-md-6">
+                        <label for="durationDays" class="form-label">
+                            {{ 'admin.benefitProgram.voucherSettings.form.durationDays'|translate }} <span
+                                class="text-danger">*</span>
+                        </label>
+                        <input
+                                type="number"
+                                id="durationDays"
+                                class="form-control"
+                                formControlName="durationDays"
+                                min="1"
+                                max="3650"
+                                placeholder="{{'admin.benefitProgram.voucherSettings.form.durationDaysPlaceholder'|translate}}"
+                                [class.is-invalid]="voucherSettingsForm.get('durationDays')?.invalid && voucherSettingsForm.get('durationDays')?.touched">
+                        <div class="invalid-feedback"
+                             *ngIf="voucherSettingsForm.get('durationDays')?.hasError('required') && voucherSettingsForm.get('durationDays')?.touched">
+                            {{ 'admin.benefitProgram.voucherSettings.validation.durationRequired'|translate }}
+                        </div>
+                        <div class="invalid-feedback" *ngIf="voucherSettingsForm.get('durationDays')?.hasError('min')">
+                            {{ 'admin.benefitProgram.voucherSettings.validation.durationMin'|translate }}
+                        </div>
+                        <div class="invalid-feedback" *ngIf="voucherSettingsForm.get('durationDays')?.hasError('max')">
+                            {{ 'admin.benefitProgram.voucherSettings.validation.durationMax'|translate }}
+                        </div>
+                        <small class="form-text text-muted">
+                            {{ 'admin.benefitProgram.voucherSettings.form.durationDaysHelp'|translate }}
+                        </small>
+                    </div>
+                </div>
+
+                <!-- Fixed Expiry Date (conditional) -->
+                <div class="row mb-4"
+                     *ngIf="voucherSettingsForm.get('expiryPolicy')?.value === ExpiryPolicyEnum.FixedDate">
+                    <div class="col-md-6">
+                        <label for="fixedExpiryDate" class="form-label">
+                            {{ 'admin.benefitProgram.voucherSettings.form.fixedExpiryDate'|translate }} <span
+                                class="text-danger">*</span>
+                        </label>
+                        <input
+                                type="date"
+                                id="fixedExpiryDate"
+                                class="form-control"
+                                formControlName="fixedExpiryDate"
+                                [class.is-invalid]="voucherSettingsForm.get('fixedExpiryDate')?.invalid && voucherSettingsForm.get('fixedExpiryDate')?.touched">
+                        <div class="invalid-feedback"
+                             *ngIf="voucherSettingsForm.get('fixedExpiryDate')?.invalid && voucherSettingsForm.get('fixedExpiryDate')?.touched">
+                            {{ 'admin.benefitProgram.voucherSettings.validation.fixedExpiryDateRequired'|translate }}
+                        </div>
+                        <small class="form-text text-muted">
+                            {{ 'admin.benefitProgram.voucherSettings.form.fixedExpiryDateHelp'|translate }}
+                        </small>
+                    </div>
+                </div>
+
+                <!-- Max Total Per User -->
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <label for="maxTotalPerUser" class="form-label">
+                            {{ 'admin.benefitProgram.voucherSettings.form.maxTotalPerUser'|translate }} <span
+                                class="text-danger">*</span>
+                        </label>
+                        <input
+                                type="number"
+                                id="maxTotalPerUser"
+                                class="form-control"
+                                formControlName="maxTotalPerUser"
+                                min="1"
+                                max="1000"
+                                placeholder="{{'admin.benefitProgram.voucherSettings.form.maxTotalPerUserPlaceholder'|translate}}"
+                                [class.is-invalid]="voucherSettingsForm.get('maxTotalPerUser')?.invalid && voucherSettingsForm.get('maxTotalPerUser')?.touched">
+                        <div class="invalid-feedback"
+                             *ngIf="voucherSettingsForm.get('maxTotalPerUser')?.hasError('required') && voucherSettingsForm.get('maxTotalPerUser')?.touched">
+                            {{ 'admin.benefitProgram.voucherSettings.validation.maxTotalPerUserRequired'|translate }}
+                        </div>
+                        <div class="invalid-feedback"
+                             *ngIf="voucherSettingsForm.get('maxTotalPerUser')?.hasError('min')">
+                            {{ 'admin.benefitProgram.voucherSettings.validation.maxTotalPerUserMin'|translate }}
+                        </div>
+                        <div class="invalid-feedback"
+                             *ngIf="voucherSettingsForm.get('maxTotalPerUser')?.hasError('max')">
+                            {{ 'admin.benefitProgram.voucherSettings.validation.maxTotalPerUserMax'|translate }}
+                        </div>
+                        <small class="form-text text-muted">
+                            {{ 'admin.benefitProgram.voucherSettings.form.maxTotalPerUserHelp'|translate }}
+                        </small>
+                    </div>
+                </div>
+
+                <!-- Form Actions -->
+                <div class="row mt-4">
+                    <div class="col-12">
+                        <div class="d-flex gap-2">
+                            <app-btn-spinner
+                                    type="submit"
+                                    [start]="isSubmitting"
+                                    text="{{'admin.benefitProgram.voucherSettings.btnSave'|translate}}"
+                                    icon="bx bx-save"
+                                    [disabled]="!canSave || isSubmitting">
+                            </app-btn-spinner>
+
+                            <app-btn-spinner
+                                    type="button"
+                                    [start]="false"
+                                    text="{{'admin.benefitProgram.voucherSettings.btnReset'|translate}}"
+                                    icon="bx bx-reset"
+                                    btnClass="btn-outline-secondary"
+                                    [disabled]="isLoading || isSubmitting || !isFormDirty"
+                                    (click)="onReset()">
+                            </app-btn-spinner>
+                        </div>
+                    </div>
+                </div>
+            </form>
+
+            @if (isLoading) {
+                <app-spinner [start]="isLoading"></app-spinner>
+            }
+        </div>
+    </app-card-content>
+</app-card>

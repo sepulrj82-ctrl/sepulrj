@@ -1,0 +1,39 @@
+<div class="row g-3">
+    @for (doc of withdrawalDocuments; track doc.code) {
+        <div class="col-md-12">
+            <div class="mb-1 fw-bold d-flex align-items-center">
+                <span>
+                    {{ doc.code }} - {{ doc.title }}
+                    <span *ngIf="isDocumentRequired(doc)" class="text-danger">
+                        ({{'withdrawal2.document.compulsory'|translate}})
+                    </span>
+                </span>
+
+                <button *ngIf="hasActiveSample(doc.code)"
+                        type="button"
+                        class="btn btn-sm btn-outline-info ms-2 rounded-circle"
+                        title="Lihat Contoh Dokumen"
+                        style="width: 24px; height: 24px; padding: 0; line-height: 0;"
+                        (click)="viewSample(doc.code, doc.title)">
+                    ?
+                </button>
+
+                <button type="button"
+                        class="btn btn-sm btn-outline-primary ms-2"
+                        (click)="addUploader(doc.code)">
+                    +
+                </button>
+            </div>
+
+            <ng-container *ngFor="let idx of [].constructor(fileUploadCounts[doc.code]); let i = index">
+                <app-file-upload2
+                        [doc]="doc"
+                        [existingEntry]="getExistingFileByIndex(doc.code, i)"
+                        [isRequired]="doc.checklistRequirement == 'REQUIRED' && i == 0"
+                        (uploadedEvt)="onFileUploaded(doc.code, $event, i)"
+                        (removedEvt)="removeUploader(doc.code, i)">
+                </app-file-upload2>
+            </ng-container>
+        </div>
+    }
+</div>

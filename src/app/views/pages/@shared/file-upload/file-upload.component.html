@@ -1,0 +1,152 @@
+<!-- ============================= -->
+<!-- 1) Title & Instructions at the Top -->
+<!-- ============================= -->
+<div class="mb-3">
+    <label class="form-label mb-1">
+        {{ "common.fileUpload.uploadFile" | translate }}
+    </label>
+<!--    <div class="text-muted small">-->
+<!--        <div>-->
+<!--            <strong>{{ "common.fileUpload.recommendedSize" | translate }}</strong>-->
+<!--        </div>-->
+<!--        <div>-->
+<!--            <strong>{{ "common.fileUpload.fileSize" | translate }}</strong>-->
+<!--        </div>-->
+<!--    </div>-->
+</div>
+
+<!-- ============================= -->
+<!-- 2) Single Dashed‐Border Drop Zone -->
+<!-- ============================= -->
+<div class="drop-zone p-3">
+    <!-- Underlying ngx‐file‐upload control (drag & drop or click) -->
+    <div *ngIf="showFileUpload">
+        <div class="mb-3">
+            <label for="fileInput" class="form-label">Muat Naik Fail</label>
+            <input
+                    type="file"
+                    class="form-control"
+                    id="fileInput"
+                    [attr.accept]="acceptFiles"
+                    [multiple]="multiple"
+                    (change)="onFileChange($event)"
+                    [required]="isRequired"
+            >
+        </div>
+    </div>
+
+    <!-- ============================= -->
+    <!-- 3) Validation Messages -->
+    <!-- ============================= -->
+    <!-- 3a) Max‐file‐size error for newly selected files -->
+    <div class="text-danger mt-2" *ngIf="fileSizeError">
+        Error: {{ fileSizeError.fileName }} is too large.
+        Maximum allowed:
+        {{ (fileSizeError.maxAllowed / (1024 * 1024)).toFixed(1) }} MB,
+        actual size:
+        {{ (fileSizeError.actualSize / (1024 * 1024)).toFixed(1) }} MB.
+    </div>
+
+    <!-- ============================= -->
+    <!-- 4) Unified File Preview List (Existing + New) -->
+    <!-- ============================= -->
+    <div class="file-list-container mt-3">
+        <ul class="list-unstyled mb-0">
+            <!-- One <li> per entry in allEntries -->
+            <li
+                    class="file-item d-flex justify-content-between align-items-center py-2"
+                    *ngFor="let entry of existingEntries"
+            >
+                <!-- Left side: icon/thumbnail + label (clickable for existing) -->
+                <div class="d-flex align-items-center gap-2">
+                    <!-- EXISTING ENTRY -->
+                    <ng-container *ngIf="entry.type === 'existing';">
+                        <i class='bx bx-file fs-4 text-secondary' *ngIf="entry.dto.publicLink"></i>
+
+                        <!-- Clickable link (publicLink) for existing entries -->
+                        <div class="uploaded-link-container">
+
+                            <button (click)="openLink(entry.dto.publicLink)"
+                                    class="file-link text-truncate btn w-100"
+                            >
+                                Click to open
+                            </button>
+<!--
+                            <a
+                                    class="file-link text-truncate"
+                                    [href]="entry.dto.publicLink"
+                                    target="_blank"
+                                    [title]="entry.dto.publicLink"
+                            >
+                                {{ entry.dto.publicLink }}
+                            </a>
+-->
+                        </div>
+                    </ng-container>
+
+                    <!-- NEW PREVIEW ENTRY -->
+<!--
+                    <ng-template #newPreviewBlock>
+                        &lt;!&ndash; If new + it’s an image → show a thumbnail preview &ndash;&gt;
+                        <ng-container *ngIf="isImageFile(entry.previewUrl); else newBoxIcon">
+                            <img
+                                    [src]="entry.previewUrl"
+                                    alt="thumb"
+                                    class="img-thumbnail file-thumb"
+                            />
+                        </ng-container>
+                        &lt;!&ndash; If new + NOT an image → show Bootstrap “box” icon &ndash;&gt;
+                        <ng-template #newBoxIcon>
+                            <i class="bi bi-box fs-4 text-secondary"></i>
+                        </ng-template>
+
+                        &lt;!&ndash; Show local File.name (not clickable) &ndash;&gt;
+                        <div
+                                class="file-name text-truncate"
+                                [title]="entry.file.name"
+                        >
+                            {{ entry.file.name }}
+                        </div>
+                    </ng-template>
+-->
+                </div>
+
+                <!-- Right side: spinner if uploading, else Remove button -->
+                <div class="d-flex align-items-center gap-2">
+                    <!-- If in‐flight, show spinner -->
+                    <ng-container *ngIf="entry.uploading">
+                        <div
+                                class="spinner-border spinner-border-sm text-primary"
+                                role="status"
+                        >
+                            <span class="visually-hidden">Uploading...</span>
+                        </div>
+                    </ng-container>
+
+                    <!-- If not uploading, show one Remove button -->
+                    <ng-container *ngIf="!entry.uploading">
+                        <button
+                                type="button"
+                                class="btn btn-sm btn-outline-danger"
+                                (click)="onRemoveEntry(entry)"
+                        >
+                            <i class='bx bx-trash' ></i>
+                        </button>
+                    </ng-container>
+                </div>
+            </li>
+
+            <!-- If there are no files at all, show a placeholder row -->
+            <li *ngIf="allEntries.length === 0" class="text-center text-muted py-4">
+                <em>Tiada fail dimuat naik lagi.</em>
+            </li>
+        </ul>
+    </div>
+</div>
+<!-- 3b) Required‐file error (only if no existingEntries and no new picks) -->
+@if (isRequired){
+    <div class="text-danger mt-2" *ngIf="!hasAnyFile">
+        You must select at least one file.
+    </div>
+}
+

@@ -1,0 +1,33 @@
+// Component-specific styles for voucher settings
+.alert {
+  border-radius: 0.375rem;
+}
+
+.form-label {
+  font-weight: 500;
+  margin-bottom: 0.5rem;
+}
+
+.form-text {
+  display: block;
+  margin-top: 0.25rem;
+}
+
+.invalid-feedback {
+  display: block;
+  margin-top: 0.25rem;
+}
+
+// Ensure consistent button sizing
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+// Loading state overlay
+:host ::ng-deep app-card.loading {
+  position: relative;
+  pointer-events: none;
+  opacity: 0.6;
+}

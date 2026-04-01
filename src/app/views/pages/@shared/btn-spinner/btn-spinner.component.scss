@@ -1,0 +1,11 @@
+.btn-grey-disabled,
+.btn:disabled,
+.btn.disabled {
+  background-color: #e0e0e0 !important;  // Light grey
+  color: #8a8a8a !important;            // Medium grey text
+  border-color: #cfcfcf !important;     // Slightly darker border
+  cursor: not-allowed !important;
+  pointer-events: none !important;
+}
+
+

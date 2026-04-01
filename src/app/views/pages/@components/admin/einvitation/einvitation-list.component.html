@@ -1,0 +1,166 @@
+<div class="d-flex justify-content-between align-items-center flex-wrap grid-margin">
+    <div class="d-flex justify-content-between align-items-center gap-3">
+        <h4 class="mb-3 mb-md-0">{{ "admin.einvitation.list.title" | translate }}</h4>
+    </div>
+</div>
+
+<app-card>
+    <app-card-content>
+        <div class="row">
+            <div class="col-md-4">
+                <label class="form-label">{{ 'admin.einvitation.list.lblFilterSearch' | translate }}:</label>
+                <input
+                        type="text"
+                        class="form-control"
+                        [(ngModel)]="filter"
+                        [placeholder]="'admin.einvitation.list.lblSearchPlaceholder' | translate"
+                        (keyup.enter)="onFilterChange()"/>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label my-auto">{{ 'admin.einvitation.list.lblFilterStatus' | translate }}:</label>
+                <select class="form-select" [(ngModel)]="filterStatus" (change)="onFilterChange()">
+                    <option value="">{{ 'admin.einvitation.list.lblAllStatus' | translate }}</option>
+                    <option *ngFor="let opt of filteredStatusOptions" [value]="opt.value">{{ opt.label }}</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="row mt-3">
+            <div class="col-md-4">
+                <label class="form-label">{{ 'admin.einvitation.list.lblStartDate' | translate }}:</label>
+                <input type="date" class="form-control" [(ngModel)]="filterStartDate" (change)="onFilterChange()"/>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">{{ 'admin.einvitation.list.lblEndDate' | translate }}:</label>
+                <input type="date" class="form-control" [(ngModel)]="filterEndDate" (change)="onFilterChange()"/>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="d-flex justify-content-end mt-3 gap-2">
+                <button type="button" class="btn btn-link d-flex align-items-center flex-shrink-0" (click)="onReset()">
+                    <i class='bx bx-reset me-2 fs-5'></i>{{ 'admin.einvitation.list.btnReset' | translate }}
+                </button>
+                <app-btn-spinner [start]="loading" text="{{'admin.einvitation.list.btnSearch' | translate}}" icon="bx bx-search" (click)="onFilterChange()"></app-btn-spinner>
+
+                <div class="btn-group" role="group" ngbDropdown>
+                    <button type="button"
+                            class="btn custom-btn text-white dropdown-toggle rounded-pill py-2"
+                            ngbDropdownToggle
+                            [disabled]="exportLoading">
+                        <span *ngIf="!exportLoading">
+                            <i class="feather icon-download me-1"></i> {{ 'common.btnExport' | translate }}
+                        </span>
+                        <span *ngIf="exportLoading">
+                            <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+                            {{ 'common.loading' | translate }}
+                        </span>
+                    </button>
+                    <div ngbDropdownMenu>
+                        <a class="dropdown-item" href="#" (click)="openExportModal(exportModal, 'csv'); $event.preventDefault()">
+                            <i class="bx bx-file me-2"></i> {{ 'common.btnExportExcel' | translate }}
+                        </a>
+                        <a class="dropdown-item" href="#" (click)="openExportModal(exportModal, 'pdf'); $event.preventDefault()">
+                            <i class="bx bx-file me-2"></i> {{ 'common.btnExportPdf' | translate }}
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </app-card-content>
+</app-card>
+
+<app-card class="mt-3">
+    <app-card-content>
+        <div class="table-responsive" *ngIf="!loading">
+            <table class="table table-hover">
+                <thead>
+                <tr>
+                    <th>#</th>
+                    <th>{{ "admin.einvitation.list.columnCreationTime" | translate }}</th>
+                    <th>{{ "admin.einvitation.list.columnReferenceNo" | translate }}</th>
+                    <th class="col-event-name">{{ "admin.einvitation.list.columnEventName" | translate }}</th>
+                    <th>{{ "admin.einvitation.list.columnMilitaryNo" | translate }}</th>
+                    <th>{{ "admin.einvitation.list.columnStartDate" | translate }}</th>
+                    <th>{{ "admin.einvitation.list.columnEndDate" | translate }}</th>
+                    <th>{{ "admin.einvitation.list.columnStatus" | translate }}</th>
+                    <th>{{ "admin.einvitation.list.columnActions" | translate }}</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr *ngFor="let invitation of invitations; let i = index">
+                    <td>{{ (currentPage - 1) * pageSize + i + 1 }}</td>
+                    <td>{{ invitation.creationTime | date: "dd/MM/yyyy HH:mm" }}</td>
+                    <td>{{ invitation.referenceNo || "-" }}</td>
+                    <td class="col-event-name">{{ invitation.eventName || "-" }}</td>
+                    <td>{{ invitation.militaryNo || "-" }}</td>
+                    <td>{{ invitation.startDate | date: "dd/MM/yyyy HH:mm" }}</td>
+                    <td>{{ invitation.endDate | date: "dd/MM/yyyy HH:mm" }}</td>
+                    <td><span class="badge" [ngClass]="getStatusBadgeClass(invitation.status)">{{ getStatusLabel(invitation.status) }}</span></td>
+                    <td><a [routerLink]="['/admin/einvitation', invitation.id]" class="btn btn-sm btn-outline-primary"><i class="bx bx-show"></i></a></td>
+                </tr>
+                <tr *ngIf="invitations.length === 0">
+                    <td colspan="9" class="text-center py-4">{{ "admin.einvitation.list.noData" | translate }}</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div *ngIf="loading" class="text-center py-5"><app-spinner [start]="loading"></app-spinner></div>
+        <div class="d-flex justify-content-between mt-3" *ngIf="total > pageSize && !loading">
+            <div class="col-md-6 text-start">
+                <div class="d-flex align-items-center">
+                    <label class="me-2">{{ 'admin.einvitation.list.lblItemPerPage' | translate }}:</label>
+                    <select class="form-select w-auto" [(ngModel)]="pageSize" (change)="onPageSizeChange()">
+                        <option *ngFor="let size of pageSizes" [value]="size">{{ size }}</option>
+                    </select>
+                </div>
+            </div>
+            <ngb-pagination class="pagination-rounded" [collectionSize]="total" [(page)]="currentPage" [pageSize]="pageSize" [maxSize]="3" [rotate]="true" (pageChange)="onPageChange($event)"></ngb-pagination>
+        </div>
+    </app-card-content>
+</app-card>
+
+<ng-template #exportModal let-modal>
+    <div class="modal-header border-bottom">
+        <h5 class="modal-title">{{ 'inquiry.selectColumnTitle' | translate }} </h5>
+        <button type="button" class="btn-close" (click)="modal.dismiss()"></button>
+    </div>
+    <div class="modal-body">
+        <div class="form-check mb-4">
+            <input
+                    class="form-check-input"
+                    type="checkbox"
+                    id="selectAll"
+                    [checked]="isAllSelected()"
+                    (change)="toggleAll($event)">
+            <label class="form-check-label fw-bold" for="selectAll">
+                {{ 'inquiry.selectAll' | translate }}
+            </label>
+        </div>
+
+        <div class="row">
+            <div class="col-12" *ngFor="let col of exportColumns">
+                <div class="form-check mb-3">
+                    <input
+                            class="form-check-input"
+                            type="checkbox"
+                            [(ngModel)]="col.selected"
+                            [id]="col.id"
+                            (change)="onColumnChange()">
+                    <label class="form-check-label w-100" [for]="col.id">
+                        {{ col.labelKey | translate }}
+                    </label>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal-footer border-top">
+        <button type="button" class="btn btn-light" (click)="modal.close()">
+            {{ 'admin.einvitation.detail.btnCancel' | translate }}
+        </button>
+        <button type="button" class="btn btn-primary" (click)="confirmExport()" [disabled]="exportLoading">
+            <span *ngIf="exportLoading" class="spinner-border spinner-border-sm me-1"></span>
+            {{ 'common.btnExport' | translate }}
+        </button>
+    </div>
+</ng-template>

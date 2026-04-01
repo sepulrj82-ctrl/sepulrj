@@ -1,0 +1,83 @@
+/* Ensure positioning for absolute children */
+.modal-body {
+  position: relative;
+  padding: 1rem;
+}
+
+@media (max-width: 576px) {
+  .modal-body {
+    padding: 0 !important;
+  }
+}
+
+/* Floating Close Button */
+.floating-close-btn {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background-color: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  border: none;
+  font-size: 1.5rem;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1050;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.floating-close-btn:hover {
+  background-color: rgba(0, 0, 0, 0.85);
+}
+
+.floating-close-btn.mobile {
+  top: 0.5rem;
+  right: 0.5rem;
+  font-size: 1.25rem;
+  width: 32px;
+  height: 32px;
+}
+
+/* Wrapper to handle image alignment and overflow */
+.picsum-img-wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  width: 100%;
+}
+
+/* Banner Image Styles */
+.banner-img {
+  width: 100%;
+  max-height: 70vh;
+  height: auto;
+  object-fit: contain;
+  border-radius: 1.5%;
+  display: block;
+  margin: 0 auto;
+}
+
+/* Responsive Adjustments */
+@media (max-width: 1024px) {
+  .banner-img {
+    max-height: 60vh;
+  }
+}
+
+@media (max-width: 768px) {
+  .banner-img {
+    max-height: 50vh;
+  }
+}
+
+@media (max-width: 576px) {
+  .banner-img {
+    max-height: 40vh;
+  }
+}

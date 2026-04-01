@@ -1,0 +1,213 @@
+<div class="modal-header">
+    <div class="d-flex justify-content-between align-items-center gap-3">
+        <h5 class="modal-title">{{ "profileCompletion.title" | translate }}</h5>
+        <span class="badge badge-info" *ngIf="profileTask?.reviewCount">
+            {{ 'profileCompletion.reviewCount' | translate:{ count: getOrdinalNumber(profileTask.reviewCount) } }}
+        </span>
+    </div>
+</div>
+
+<div class="modal-body">
+    <app-spinner *ngIf="isLoading"></app-spinner>
+
+    <div *ngIf="!isLoading && profileTask">
+        <!-- HISTORY / SELECTION (jika ada lebih dari 1 rekod) 
+        <div *ngIf="allProfileTasks && allProfileTasks.length > 1" class="mb-3">
+            <small>
+                {{ 'profileCompletion.historyLabel' | translate }}:
+                <ng-container *ngFor="let t of allProfileTasks; let i = index">
+                    <button class="btn btn-link p-0" (click)="selectTask(i)">
+                        {{ getOrdinalNumber(t.reviewCount) || ('#' + t.reviewCount) }}
+                    </button>
+                    <span *ngIf="i < allProfileTasks.length - 1"> | </span>
+                </ng-container>
+            </small>
+        </div>-->
+
+        <!-- BAHAGIAN PROFIL -->
+        <div class="card mb-3">
+            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                <h6 class="mb-0 text-white">{{ "profileCompletion.profileInfo" | translate }}</h6>
+                <span class="badge" [ngClass]="profileProgress.verified === profileProgress.total ? 'bg-success' : 'bg-warning'">
+                    {{ 'profileCompletion.progressProfile' | translate: profileProgress }}
+                </span>
+            </div>
+            <div class="card-body">
+                <p class="mb-3 text-muted small">{{ "profileCompletion.verifyFieldInstruction" | translate }}</p>
+
+                <div class="d-flex align-items-center mb-2 pb-2 border-bottom header-row-hide">
+                     <div class="content-section ml-2"><strong>Maklumat</strong></div>
+                     <div class="radio-box"><strong>Ya</strong></div>
+                     <div class="radio-box" style="width: 90px;"><strong>Tidak</strong></div>
+                </div>
+
+                <!-- Military No -->
+                <div class="verification-item">
+                     <div class="content-section">
+                        <label class="mb-0"><strong>{{ 'profileCompletion.militaryNo' | translate }}:</strong> {{ profileTask?.militaryNo || '-' }}</label>
+                    </div>
+                    <div class="radio-section">
+                        <div class="radio-box">
+                            <input type="radio" class="form-check-input" name="verifyMilitaryNo" [value]="true" [(ngModel)]="fieldVerification.profile.militaryNo.verified" (ngModelChange)="onFieldVerificationChange('profile', 'militaryNo')" />
+                            <span class="d-sm-none small">Ya</span>
+                        </div>
+                        <div class="radio-box" style="width: 90px;">
+                            <input type="radio" class="form-check-input" name="verifyMilitaryNo" [value]="false" [(ngModel)]="fieldVerification.profile.militaryNo.verified" (ngModelChange)="onFieldVerificationChange('profile', 'militaryNo')" />
+                            <span class="d-sm-none small">Tidak</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Name -->
+                <div class="verification-item">
+                    <div class="content-section">
+                        <label class="mb-0"><strong>{{ 'profileCompletion.name' | translate }}:</strong> {{ profileTask?.name || '-' }}</label>
+                    </div>
+                    <div class="radio-section">
+                        <div class="radio-box">
+                            <input type="radio" class="form-check-input" name="verifyName" [value]="true" [(ngModel)]="fieldVerification.profile.name.verified" (ngModelChange)="onFieldVerificationChange('profile', 'name')" />
+                            <span class="d-sm-none small">Ya</span>
+                        </div>
+                        <div class="radio-box" style="width: 90px;">
+                            <input type="radio" class="form-check-input" name="verifyName" [value]="false" [(ngModel)]="fieldVerification.profile.name.verified" (ngModelChange)="onFieldVerificationChange('profile', 'name')" />
+                            <span class="d-sm-none small">Tidak</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- NRIC -->
+                <div class="verification-item">
+                     <div class="content-section">
+                        <label class="mb-0"><strong>{{ 'profileCompletion.nricNo' | translate }}:</strong> {{ profileTask?.nricNo || '-' }}</label>
+                    </div>
+                    <div class="radio-section">
+                        <div class="radio-box">
+                            <input type="radio" class="form-check-input" name="verifyNricNo" [value]="true" [(ngModel)]="fieldVerification.profile.nricNo.verified" (ngModelChange)="onFieldVerificationChange('profile', 'nricNo')" />
+                            <span class="d-sm-none small">Ya</span>
+                        </div>
+                        <div class="radio-box" style="width: 90px;">
+                            <input type="radio" class="form-check-input" name="verifyNricNo" [value]="false" [(ngModel)]="fieldVerification.profile.nricNo.verified" (ngModelChange)="onFieldVerificationChange('profile', 'nricNo')" />
+                            <span class="d-sm-none small">Tidak</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- BAHAGIAN PERKHIDMATAN -->
+        <div class="card mb-3">
+            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                <h6 class="mb-0 text-white">{{ "profileCompletion.serviceInfo" | translate }}</h6>
+                <span class="badge" [ngClass]="serviceProgress.verified === serviceProgress.total ? 'bg-success' : 'bg-warning'">
+                    {{ 'profileCompletion.progressService' | translate: serviceProgress }}
+                </span>
+            </div>
+            <div class="card-body">
+                <p class="mb-3 text-muted small">{{ "profileCompletion.verifyFieldInstruction" | translate }}</p>
+
+                <div class="d-flex align-items-center mb-2 pb-2 border-bottom header-row-hide">
+                    <div class="content-section ml-2"><strong>Maklumat</strong></div>
+                    <div class="radio-box"><strong>Ya</strong></div>
+                    <div class="radio-box" style="width: 90px;"><strong>Tidak</strong></div>
+                </div>
+
+                <!-- Status Pencen -->
+                <div class="verification-item">
+                    <div class="content-section">
+                        <label class="mb-0"><strong>{{ 'profileCompletion.pensionStatus' | translate }}:</strong> {{ getNewPensionStatus(profileTask.newPensionStatus) | translate }}</label>
+                    </div>
+                    <div class="radio-section">
+                        <div class="radio-box">
+                            <input type="radio" class="form-check-input" name="verifyPensionStatus" [value]="true" [(ngModel)]="fieldVerification.service.pensionStatus.verified" (ngModelChange)="onFieldVerificationChange('service', 'pensionStatus')" [disabled]="isNewPensionStatusUnknown()" />
+                            <span class="d-sm-none small">Ya</span>
+                        </div>
+                        <div class="radio-box" style="width: 90px;">
+                            <input type="radio" class="form-check-input" name="verifyPensionStatus" [value]="false" [(ngModel)]="fieldVerification.service.pensionStatus.verified" (ngModelChange)="onFieldVerificationChange('service', 'pensionStatus')" [disabled]="isNewPensionStatusUnknown()" />
+                            <span class="d-sm-none small">Tidak</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tarikh Mula -->
+                <div class="verification-item">
+                     <div class="content-section">
+                        <label class="mb-0"><strong>{{ 'profileCompletion.serviceStartDate' | translate }}:</strong> {{ profileTask?.serviceStartDate ? (profileTask.serviceStartDate | date: "dd/MM/yyyy") : "-" }}</label>
+                    </div>
+                    <div class="radio-section">
+                        <div class="radio-box">
+                            <input type="radio" class="form-check-input" name="verifyStartDate" [value]="true" [(ngModel)]="fieldVerification.service.serviceStartDate.verified" (ngModelChange)="onFieldVerificationChange('service', 'serviceStartDate')" />
+                            <span class="d-sm-none small">Ya</span>
+                        </div>
+                        <div class="radio-box" style="width: 90px;">
+                            <input type="radio" class="form-check-input" name="verifyStartDate" [value]="false" [(ngModel)]="fieldVerification.service.serviceStartDate.verified" (ngModelChange)="onFieldVerificationChange('service', 'serviceStartDate')" />
+                            <span class="d-sm-none small">Tidak</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tarikh Tamat -->
+                <div class="verification-item">
+                     <div class="content-section">
+                        <label class="mb-0"><strong>{{ 'profileCompletion.serviceEndDate' | translate }}:</strong> {{ profileTask?.serviceEndDate ? (profileTask.serviceEndDate | date: "dd/MM/yyyy") : "-" }}</label>
+                    </div>
+                    <div class="radio-section">
+                        <div class="radio-box">
+                            <input type="radio" class="form-check-input" name="verifyEndDate" [value]="true" [(ngModel)]="fieldVerification.service.serviceEndDate.verified" (ngModelChange)="onFieldVerificationChange('service', 'serviceEndDate')" />
+                            <span class="d-sm-none small">Ya</span>
+                        </div>
+                        <div class="radio-box" style="width: 90px;">
+                            <input type="radio" class="form-check-input" name="verifyEndDate" [value]="false" [(ngModel)]="fieldVerification.service.serviceEndDate.verified" (ngModelChange)="onFieldVerificationChange('service', 'serviceEndDate')" />
+                            <span class="d-sm-none small">Tidak</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tempoh Diakui -->
+                <div class="verification-item">
+                    <div class="content-section">
+                        <label class="mb-0"><strong>{{ 'profileCompletion.serviceReckonableDate' | translate }}:</strong> 
+                            {{ profileTask?.serviceReckonableYear }} Thn {{ profileTask?.serviceReckonableMonth }} Bln {{ profileTask?.serviceReckonableDay }} Hri
+                        </label>
+                    </div>
+                    <div class="radio-section">
+                        <div class="radio-box">
+                            <input type="radio" class="form-check-input" name="verifyReckonable" [value]="true" [(ngModel)]="fieldVerification.service.serviceReckonableDate.verified" (ngModelChange)="onFieldVerificationChange('service', 'serviceReckonableDate')" />
+                            <span class="d-sm-none small">Ya</span>
+                        </div>
+                        <div class="radio-box" style="width: 90px;">
+                            <input type="radio" class="form-check-input" name="verifyReckonable" [value]="false" [(ngModel)]="fieldVerification.service.serviceReckonableDate.verified" (ngModelChange)="onFieldVerificationChange('service', 'serviceReckonableDate')" />
+                            <span class="d-sm-none small">Tidak</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div *ngIf="profileTask.processStatus === ProcessStatusEnum.Completed" class="alert alert-success" role="alert">
+            <i class="feather icon-check-circle me-2"></i>
+            {{ "profileCompletion.allVerified" | translate }}
+        </div>
+    </div>
+
+    <!-- Penafian -->
+    <div *ngIf="profileTask?.processStatus !== ProcessStatusEnum.Completed" class="card border-warning mb-0">
+        <div class="card-body">
+            <div class="form-check d-flex align-items-center">
+                <input type="checkbox" class="form-check-input me-2" [(ngModel)]="disclaimerAccepted" id="disclaimerCheckbox" />
+                <label class="form-check-label" for="disclaimerCheckbox">
+                    <strong>{{ "profileCompletion.disclaimer.title" | translate }}</strong> <span class="text-danger">*</span>
+                </label>
+            </div>
+            <p class="text-muted small mt-2 mb-0 ms-4">
+                {{ "profileCompletion.disclaimer.content" | translate }}
+            </p>
+        </div>
+    </div>
+</div>
+
+<div class="modal-footer">
+    <button type="button" class="btn btn-primary" (click)="submitVerification()" [disabled]="isSubmitting || !disclaimerAccepted || profileTask?.processStatus === ProcessStatusEnum.Completed">
+        <span *ngIf="isSubmitting" class="spinner-border spinner-border-sm me-2"></span>
+        {{ "profileCompletion.submit" | translate }}
+    </button>
+</div>

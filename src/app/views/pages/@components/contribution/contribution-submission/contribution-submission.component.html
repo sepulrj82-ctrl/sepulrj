@@ -1,0 +1,114 @@
+<div class="container py-5">
+    <div class="row align-items-center gx-5">
+        <!-- Left panel -->
+        <div class="col-12 col-lg-6 mb-5 mb-lg-0">
+            <div class="text-center px-4">
+                <div class="icon-wrapper mb-4">
+                    <i class="bx bx-check-circle text-white"></i>
+                </div>
+                <h2 class="fw-bold mb-2">{{'contribution.submission.title'|translate}}</h2>
+                <h4 class="fw-bold mb-2">{{'contribution.submission.subtitle'|translate}}</h4>
+                <p class="text-muted mb-2">
+                    {{'contribution.submission.message1'|translate}}
+                    <span class="text-uppercase">
+                    {{ contributionDto?.requestedDate  | customDate:'dd MMMM yyyy h:mm a' }}
+                    </span>
+                </p>
+                <div class="alert p-4 rounded text-start mb-0">
+                    <h6 class="mb-3"><strong>{{'contribution.submission.note'|translate}}:</strong></h6>
+                    <ul class="ps-3 mb-2">
+                        <li>{{'contribution.submission.message2'|translate}}</li>
+                        <li>{{ 'contribution.disclaimer.dateBefore15' | translate }}</li>
+                        <li>{{ 'contribution.disclaimer.dateAfter15' | translate }}</li>
+                    </ul>
+
+                    <ngb-alert [dismissible]="false" [type]="'danger'">
+                        <h6 class="alert-heading">
+                            <p class="mb-0">
+                                <strong *ngIf="contributionDto?.contributionType === 'VOLUNTARY'">{{'contribution.disclaimer.coolingPeriodVC' | translate }}
+                                </strong>
+                                <strong *ngIf="contributionDto?.contributionType === 'TCA'"><strong>{{ 'contribution.disclaimer.coolingPeriodTCA' | translate }}</strong>
+                                </strong>
+                            </p>
+                        </h6>
+                    </ngb-alert>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right panel -->
+        <div class="col-12 col-lg-6">
+            <div class="card status-card shadow-sm">
+                <div class="card-body">
+                    <p class="text-primary small mb-1 text-center">{{'contribution.submission.status.title' | translate }}</p>
+                    <h3 class="text-center mb-4">{{'contribution.submission.status.inProcess' | translate }}</h3>
+                    <hr>
+
+                    <dl class="row mb-4">
+                        <dt class="col-4">{{'contribution.summary.fullName' | translate }}</dt>
+                        <dd class="col-8 text-end">{{ contributionDto?.fullName }}</dd>
+
+                        <dt class="col-4">{{'contribution.summary.militaryNo' | translate }}</dt>
+                        <dd class="col-8 text-end">{{ contributionDto?.militaryNo }}</dd>
+
+                        <dt class="col-4">{{'contribution.summary.fullName' | translate }}</dt>
+                        <dd class="col-8 text-end">{{ contributionDto?.phone }}</dd>
+
+                        <dt class="col-4">{{'contribution.summary.email' | translate }}</dt>
+                        <dd class="col-8 text-end">{{ contributionDto?.email }}</dd>
+
+                        <dt class="col-4">{{'contribution.summary.refNo' | translate }}</dt>
+                        <dd class="col-8 text-end">{{ contributionDto.referenceNo }}</dd>
+
+                        <dt class="col-4">{{'contribution.summary.fullName' | translate }}</dt>
+                        <dd class="col-8 text-end" *ngIf="contributionDto.contributionType === 'TCA'">TAMBAHAN CARUMAN AHLI</dd>
+                        <dd class="col-8 text-end" *ngIf="contributionDto.contributionType === 'VOLUNTARY'">CARUMAN SUKARELA</dd>
+
+                        <dt class="col-4">{{'contribution.summary.type' | translate }}</dt>
+                        <dd class="col-8 text-end" *ngIf="contributionDto.revisionAction === 'start'">MULA CARUMAN</dd>
+                        <dd class="col-8 text-end" *ngIf="contributionDto.revisionAction === 'amend'">PERUBAHAN CARUMAN</dd>
+                        <dd class="col-8 text-end" *ngIf="contributionDto.revisionAction === 'stop'">TAMAT CARUMAN</dd>
+                        <dd class="col-8 text-end" *ngIf="contributionDto.revisionAction === 'resume'">MENERUSKAN CARUMAN</dd>
+
+                        @if(contributionDto.contributionType === 'TCA') {
+                            <dt class="col-6" *ngIf="contributionDto.revisionAction === 'stop'">{{'contribution.summary.effectiveMonth.tca.stop' | translate }}</dt>
+                            <dt class="col-6" *ngIf="contributionDto.revisionAction !== 'stop'">{{'contribution.summary.effectiveMonth.tca.start' | translate }}</dt>
+                        }
+                        @if(contributionDto.contributionType === 'VOLUNTARY') {
+                        <dt class="col-6" *ngIf="contributionDto.revisionAction === 'stop'">{{'contribution.summary.effectiveMonth.voluntary.stop' | translate }}</dt>
+                            <dt class="col-6" *ngIf="contributionDto.revisionAction !== 'stop'">{{'contribution.summary.effectiveMonth.voluntary.start' | translate }}</dt>
+                        }
+                        <dd class="col-6 text-end text-uppercase">{{contributionDto.selectedDate | customDate : 'MMMM yyyy'}}</dd>
+
+                        @if(contributionDto.contributionType === 'VOLUNTARY') {
+                            <dt class="col-6" *ngIf="contributionDto.revisionAction === 'amend'">{{'contribution.summary.amount.voluntary.existing' | translate }}</dt>
+                            <dd class="col-6 text-end" *ngIf="contributionDto.revisionAction === 'amend'">RM {{ (contributionDto.existingAmount || 0 | number:'1.2-2') }}</dd>
+
+                            <dt class="col-6" *ngIf="contributionDto.revisionAction === 'start'">{{'contribution.summary.amount.voluntary.start' | translate }}</dt>
+                            <dt class="col-6" *ngIf="contributionDto.revisionAction === 'amend'">{{'contribution.summary.amount.voluntary.amend' | translate }}</dt>
+                            <dt class="col-6" *ngIf="contributionDto.revisionAction === 'resume'">{{'contribution.summary.amount.voluntary.resume' | translate }}</dt>
+                            <dd class="col-6 text-end" *ngIf="contributionDto.revisionAction !== 'stop'">RM {{ (contributionDto.amount || 0 | number:'1.2-2' ) }}</dd>
+                        }
+
+                        @if(contributionDto.contributionType === 'TCA') {
+                            <dt class="col-6" *ngIf="contributionDto.revisionAction === 'amend'">{{'contribution.summary.amount.tca.existing' | translate }}</dt>
+                            <dd class="col-6 text-end" *ngIf="contributionDto.revisionAction === 'amend'">RM {{ (contributionDto.existingAmount || 0 | number:'1.2-2') }}</dd>
+
+                            <dt class="col-6" *ngIf="contributionDto.revisionAction === 'start'">{{'contribution.summary.amount.tca.start' | translate }}</dt>
+                            <dt class="col-6" *ngIf="contributionDto.revisionAction === 'amend'">{{'contribution.summary.amount.tca.amend' | translate }}</dt>
+                            <dd class="col-6 text-end" *ngIf="contributionDto.revisionAction !== 'stop'">RM {{ (contributionDto.amount || 0 | number:'1.2-2' ) }}</dd>
+                        }
+                    </dl>
+
+                    <div class="d-grid gap-3">
+                        <button class="btn btn-primary rounded-pill px-4 px-sm-5 w-100 w-sm-auto"
+                                    type="button"
+                                    (click)="backToMain()">
+                           {{'contribution.submission.btnBack'|translate}}
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

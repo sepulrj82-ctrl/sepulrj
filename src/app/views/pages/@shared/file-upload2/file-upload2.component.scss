@@ -1,0 +1,239 @@
+/* ============================= */
+/* Single dashed border around   */
+/* both the drop‐zone & file list*/
+/* ============================= */
+.drop-zone {
+  border: 2px dashed #ced4da;
+  border-radius: 4px;
+  background-color: #f8f9fa;
+}
+
+/* Style each row (item) in the list */
+.file-item {
+  border-bottom: 1px solid #e9ecef;
+  padding-left: 0.5rem;
+  padding-right: 0.5rem;
+}
+.file-item:last-child {
+  border-bottom: none;
+}
+
+/* Thumbnail styling: fixed 40×40, object‐fit cover */
+.file-thumb {
+  width: 40px;
+  height: 40px;
+  object-fit: cover;
+  border: 1px solid #dee2e6;
+  border-radius: 2px;
+}
+
+/* Filename text: truncated with ellipsis */
+.file-name {
+  max-width: 200px; /* adjust as needed */
+  font-size: 0.95rem;
+  line-height: 1.2;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* Default: mobile (extra‐small screens) */
+.uploaded-link-container {
+  display: flex;
+  align-items: center;
+
+  /* On very small screens, let it fill 100% of its parent’s width */
+  width: 160px;
+}
+
+/* Small screens (≥576px) */
+@media (min-width: 576px) {
+  .uploaded-link-container {
+    /* e.g. limit to 200px wide on “sm” and up */
+    width: 200px;
+  }
+}
+
+/* Medium screens (≥768px) */
+@media (min-width: 768px) {
+  .uploaded-link-container {
+    /* e.g. increase to 300px wide on “md” and up */
+    width: 300px;
+  }
+}
+
+/* Large screens (≥992px) */
+@media (min-width: 992px) {
+  .uploaded-link-container {
+    /* e.g. use 400px on large screens */
+    width: 400px;
+  }
+}
+
+/* (Optional) Extra‐large screens (≥1200px) */
+@media (min-width: 1200px) {
+  .uploaded-link-container {
+    /* e.g. max out at 500px on xl and higher */
+    width: 500px;
+  }
+}
+
+.uploaded-link-container .file-link {
+  display: block;       /* allow truncation to work */
+  flex: 1;              /* let it take all remaining space beside the delete‐icon */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.drop-zone.uploaded {
+  border: 2px dashed #28a745;
+}
+
+.image-popup-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.65);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1050; // lebih tinggi dari layout biasa
+}
+
+.image-popup-wrapper {
+  background: #222;
+  border-radius: 8px;
+  width: 500px;        /* Kecilkan lebar supaya nampak tegak */
+  max-width: 90vw;     /* Jangan bagi lebih lebar skrin */
+  height: 85vh;        /* Tinggikan kotak ni (85% daripada tinggi skrin) */
+  max-height: 800px;   /* Hadkan tinggi supaya tak melampau sangat */
+  box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.image-popup-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 10px;
+  background: #111;
+  color: #f5f5f5;
+  font-size: 0.9rem;
+}
+
+.image-popup-body {
+  flex: 1;             /* Biar body ambil semua ruang kosong */
+  padding: 15px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: #f9f9f9;
+}
+
+.image-popup-img {
+  width: auto;
+  height: 100%;        /* Paksa imej ikut tinggi kotak */
+  max-width: 100%;     /* Jangan biar dia terkeluar kalau imej tu lebar */
+  object-fit: contain; /* Kekalkan ratio gambar supaya tak penyek */
+}
+
+.preset-group {
+  display: flex;
+  align-items: center;
+  margin-bottom: 8px;
+  gap: 8px;
+}
+
+.preset-label {
+  width: 90px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.preset-group button {
+  width: 40px;
+  height: 32px;
+  border: 1px solid #bbb;
+  border-radius: 6px;
+  background: #f8f9fa;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.preset-group button:hover {
+  background: #e4e4e4;
+}
+
+.preset-group button.active {
+  background: #0d6efd;
+  color: #fff;
+  border-color: #0a58ca;
+  box-shadow: 0 0 4px rgba(13, 110, 253, 0.6);
+}
+
+.camera-controls {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.preset-group {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.preset-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #444;
+  margin-bottom: 2px;
+  white-space: nowrap;
+}
+
+.preset-buttons {
+  display: flex;
+  gap: 4px;
+}
+
+.preset-buttons button {
+  width: 26px;
+  height: 24px;
+  border-radius: 4px;
+  border: 1px solid #bfbfbf;
+  background: #f4f4f4;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0;
+}
+
+.preset-buttons button.active {
+  background: #0d6efd;
+  color: #fff;
+  border-color: #0954c6;
+  box-shadow: 0 0 3px rgba(13, 110, 253, 0.5);
+}
+
+.preset-buttons button:active {
+  transform: scale(0.92);
+}
+.lamp-off-btn {
+  background-color: #dc3545 !important; /* merah */
+  color: #fff !important;
+  border: none;
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.lamp-off-btn:hover {
+  background-color: #bb2d3b !important;
+}
+
+.lamp-off-btn:active {
+  background-color: #a52834 !important;
+}

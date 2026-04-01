@@ -1,0 +1,92 @@
+/* ============================= */
+/* Single dashed border around   */
+/* both the drop‐zone & file list*/
+/* ============================= */
+.drop-zone {
+  border: 2px dashed #ced4da;
+  border-radius: 4px;
+  background-color: #f8f9fa;
+}
+
+/* Some spacing above the file list */
+.file-list-container {
+  margin-top: 1rem;
+}
+
+/* Style each row (item) in the list */
+.file-item {
+  border-bottom: 1px solid #e9ecef;
+  padding-left: 0.5rem;
+  padding-right: 0.5rem;
+}
+.file-item:last-child {
+  border-bottom: none;
+}
+
+/* Thumbnail styling: fixed 40×40, object‐fit cover */
+.file-thumb {
+  width: 40px;
+  height: 40px;
+  object-fit: cover;
+  border: 1px solid #dee2e6;
+  border-radius: 2px;
+}
+
+/* Filename text: truncated with ellipsis */
+.file-name {
+  max-width: 200px; /* adjust as needed */
+  font-size: 0.95rem;
+  line-height: 1.2;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* Default: mobile (extra‐small screens) */
+.uploaded-link-container {
+  display: flex;
+  align-items: center;
+
+  /* On very small screens, let it fill 100% of its parent’s width */
+  width: 160px;
+}
+
+/* Small screens (≥576px) */
+@media (min-width: 576px) {
+  .uploaded-link-container {
+    /* e.g. limit to 200px wide on “sm” and up */
+    width: 200px;
+  }
+}
+
+/* Medium screens (≥768px) */
+@media (min-width: 768px) {
+  .uploaded-link-container {
+    /* e.g. increase to 300px wide on “md” and up */
+    width: 300px;
+  }
+}
+
+/* Large screens (≥992px) */
+@media (min-width: 992px) {
+  .uploaded-link-container {
+    /* e.g. use 400px on large screens */
+    width: 400px;
+  }
+}
+
+/* (Optional) Extra‐large screens (≥1200px) */
+@media (min-width: 1200px) {
+  .uploaded-link-container {
+    /* e.g. max out at 500px on xl and higher */
+    width: 500px;
+  }
+}
+
+.uploaded-link-container .file-link {
+  display: block;       /* allow truncation to work */
+  flex: 1;              /* let it take all remaining space beside the delete‐icon */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

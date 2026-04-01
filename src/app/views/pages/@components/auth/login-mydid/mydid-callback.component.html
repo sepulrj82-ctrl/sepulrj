@@ -1,0 +1,13 @@
+@if (errorMessage) {
+    <div class="alert alert-danger">
+        {{ errorMessage }}
+    </div>
+
+    <p>
+        <a routerLink="/auth/login" class="btn btn-primary">Back to Login</a>
+    </p>
+} @else {
+    <p>
+        Authorizing... Please do not close this page.
+    </p>
+}

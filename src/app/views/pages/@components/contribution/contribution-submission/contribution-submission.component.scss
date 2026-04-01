@@ -1,0 +1,41 @@
+.container {
+  background-color: #e2ecff; // light blue page background
+}
+
+.icon-wrapper {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #27AAE1;
+  border: 3px solid #27a9e0;
+  border-radius: 50%;
+  width: 100px;
+  height: 100px;
+  font-size: 4rem;
+  color: #f1c40f; // gold check
+  animation: popIn .6s ease-out;
+}
+
+.color-account-3 {
+  background-color: #27AAE1;
+}
+
+@keyframes popIn {
+  from { transform: scale(0.5); opacity: 0; }
+  to   { transform: scale(1); opacity: 1; }
+}
+
+.status-card {
+  border-radius: 1rem;
+}
+
+.status-card dt {
+  font-weight: 500;
+  color: #6c757d;
+}
+
+.status-card dd {
+  margin-bottom: 1rem;
+  font-weight: 600;
+  color: #212529;
+}

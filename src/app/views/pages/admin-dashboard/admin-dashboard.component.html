@@ -1,0 +1,201 @@
+<div class="alert alert-info" role="alert">
+  This page is under progress. Come back later for more features.
+</div>
+<!--<div class="row">
+  <div class="col-md-6 grid-margin stretch-card">
+    <div class="card">
+      <div class="card-body">
+        <h4 class="card-title">Admin Statistics</h4>
+        <div class="d-flex flex-column gap-2">
+          <div *ngIf="adminStats; else loading">
+            <div class="d-flex align-items-center gap-2">
+              <i class="bx bx-user text-primary"></i>
+              <p class="mb-0">Active Admins: {{ adminStats.active }}</p>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              <i class="bx bx-user text-secondary"></i>
+              <p class="mb-0">Inactive Admins: {{ adminStats.inactive }}</p>
+            </div>
+          </div>
+          <ng-template #loading>
+            <p>Loading admin statistics...</p>
+          </ng-template>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-6 grid-margin stretch-card">
+    <div class="card">
+      <div class="card-body">
+        <h4 class="card-title">Contributor Statistics</h4>
+        <div class="d-flex flex-column gap-2" *ngIf="contributorStats; else loadingContributors">
+          <div class="d-flex align-items-center gap-2">
+            <i class="bx bx-group text-primary"></i>
+            <p class="mb-0">Active Contributors: {{ contributorStats.active }}</p>
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <i class="bx bx-group text-secondary"></i>
+            <p class="mb-0">Inactive Contributors: {{ contributorStats.inactive }}</p>
+          </div>
+        </div>
+        <ng-template #loadingContributors>
+          <p>Loading contributor statistics...</p>
+        </ng-template>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-6 grid-margin stretch-card">
+    <div class="card">
+      <div class="card-body">
+        <h4 class="card-title">Withdrawal Statistics</h4>
+        <div class="d-flex flex-column gap-2" *ngIf="withdrawalStats">
+          <div class="d-flex align-items-center gap-2">
+            <i class="bx bx-list-check text-primary"></i>
+            <p class="mb-0">Total Submissions: {{ withdrawalStats.total }}</p>
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <i class="bx bx-check-circle text-success"></i>
+            <p class="mb-0">Approved: {{ withdrawalStats.approved }}</p>
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <i class="bx bx-x-circle text-danger"></i>
+            <p class="mb-0">Rejected: {{ withdrawalStats.rejected }}</p>
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <i class="bx bx-time text-warning"></i>
+            <p class="mb-0">Pending: {{ withdrawalStats.pending }}</p>
+          </div>
+        </div>
+        <div *ngIf="!withdrawalStats">
+          <p>Loading withdrawal statistics...</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-6 grid-margin stretch-card">
+    <div class="card">
+      <div class="card-body">
+        <h4 class="card-title">Inquiry Statistics</h4>
+        <div *ngIf="inquiryStats" class="d-flex flex-column gap-2">
+          <div class="d-flex align-items-center gap-2">
+            <i class="bx bx-list-check text-primary"></i>
+            <p class="mb-0">New Inquiries: {{ inquiryStats.new }}</p>
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <i class="bx bx-check-circle text-success"></i>
+            <p class="mb-0">In Progress Inquiries: {{ inquiryStats.inProgress }}</p>
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <i class="bx bx-x-circle text-danger"></i>
+            <p class="mb-0">Resolved Inquiries: {{ inquiryStats.resolved }}</p>
+          </div>
+        </div>
+        <div *ngIf="!inquiryStats">
+          <p>Loading inquiry statistics...</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-6 grid-margin stretch-card">
+    <div class="card">
+      <div class="card-body">
+        <h4 class="card-title">Recent Registered Users</h4>
+        <div *ngIf="recentRegisteredUsers && recentRegisteredUsers.length > 0">
+          <div class="table-responsive">
+            <table class="table table-hover">
+              <thead>
+                <tr>
+                  <th>Username</th>
+                  <th>Full Name</th>
+                  <th>Registration Date</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let user of recentRegisteredUsers">
+                  <td>{{ user.username }}</td>
+                  <td>{{ user.fullName }}</td>
+                  <td>{{ user.registrationDate }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div *ngIf="!recentRegisteredUsers || recentRegisteredUsers.length === 0">
+          <p>No recent registered user data available.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-6 grid-margin stretch-card">
+    <div class="card">
+      <div class="card-body">
+        <h4 class="card-title">Last 10 Logged-in Users</h4>
+        <div *ngIf="lastLoginUsers && lastLoginUsers.length > 0">
+          <div class="table-responsive">
+            <table class="table table-hover">
+              <thead>
+                <tr>
+                  <th>Username</th>
+                  <th>Military No</th>
+                  <th>Full Name</th>
+                  <th>Login Date/Time</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let user of lastLoginUsers">
+                  <td>{{ user.username }}</td>
+                  <td>{{ user.militaryNo }}</td>
+                  <td>{{ user.fullName }}</td>
+                  <td>{{ user.loginDateTime }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div *ngIf="!lastLoginUsers || lastLoginUsers.length === 0">
+          <p>No recent login data available.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-12 grid-margin stretch-card">
+    <div class="card">
+      <div class="card-body">
+        <h4 class="card-title">Latest Inquiries</h4>
+        <div *ngIf="latestInquiries && latestInquiries.length > 0">
+          <div class="table-responsive">
+            <table class="table table-hover">
+              <thead>
+                <tr>
+                  <th>Ticket No</th>
+                  <th>Subject</th>
+                  <th>From</th>
+                  <th>Date</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let inquiry of latestInquiries">
+                  <td>{{ inquiry.ticketNo }}</td>
+                  <td>{{ inquiry.subject }}</td>
+                  <td>{{ inquiry.from }}</td>
+                  <td>{{ inquiry.date }}</td>
+                  <td>{{ inquiry.status }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div *ngIf="!latestInquiries || latestInquiries.length === 0">
+          <p>No recent inquiry data available.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>-->

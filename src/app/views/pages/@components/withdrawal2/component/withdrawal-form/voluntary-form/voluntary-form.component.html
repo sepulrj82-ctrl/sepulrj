@@ -1,0 +1,155 @@
+<form #form="ngForm" (ngSubmit)="onSubmit()" novalidate>
+    <div class="row g-3">
+        <!-- Amount Field -->
+        <div class="col-md-12">
+            <label class="form-label">
+                {{'withdrawal2.voluntary.totalWithdrawal'|translate}} <span class="text-danger">*</span> :
+            </label>
+
+            <div class="input-group flex-wrap">
+                <span class="input-group-text">RM</span>
+                <input
+                        type="number"
+                        class="form-control"
+                        name="amount"
+                        [(ngModel)]="withdrawalDto.amount"
+                        required
+                        [min]="minimumAmount"
+                        [max]="currentBalance"
+                        #amount="ngModel"
+                        (ngModelChange)="onAmountChange()"
+                        [ngClass]="{
+                            'is-invalid': (form.submitted || amount.touched) &&
+                                          (amount.invalid || withdrawalDto.amount < minimumAmount || withdrawalDto.amount > currentBalance || (!isFullAmount() && !isMultipleOf50(withdrawalDto.amount)))
+                          }"
+                />
+                <span class="input-group-text text-nowrap d-none d-sm-flex">
+                  / RM {{ currentBalance | number:'1.2-2' }}
+                </span>
+
+                <!-- Button will wrap on mobile -->
+                <div class="mt-2 mt-sm-0 ms-sm-2 w-100 w-sm-auto">
+                    <button
+                            type="button"
+                            class="btn btn-outline-primary w-100 w-sm-auto"
+                            (click)="setFullAmount()"
+                    >
+                        {{'withdrawal2.voluntary.fullWithdrawal'|translate}}
+                    </button>
+                </div>
+            </div>
+
+            <!-- Validation Messages -->
+            <div class="invalid-feedback d-block" *ngIf="withdrawalDto.amount > currentBalance">
+                {{'withdrawal2.voluntary.exceedCurrentBalance'|translate}}: RM {{ currentBalance | number:'1.2-2' }}
+            </div>
+            <div class="invalid-feedback d-block" *ngIf="withdrawalDto.amount < minimumAmount">
+                {{'withdrawal2.voluntary.exceedMin'|translate}} RM {{ minimumAmount | number:'1.2-2' }}
+            </div>
+            <div class="invalid-feedback d-block" *ngIf="!isFullAmount() && !isMultipleOf50(withdrawalDto.amount)">
+                {{'withdrawal2.voluntary.multipleOf50'|translate}}
+            </div>
+        </div>
+
+        <!-- Caruman Sukarela Field -->
+        <div class="col-md-12 mb-3">
+            <label class="form-label mb-0">
+                {{'withdrawal2.voluntary.voluntaryContribution.title'|translate}} <span class="text-danger">*</span> :
+            </label>
+            <div class="d-flex mt-2">
+                <div class="form-check form-check-inline me-4">
+                    <input
+                            class="form-check-input"
+                            type="radio"
+                            name="voluntaryContribution"
+                            id="voluntaryStop"
+                            [(ngModel)]="withdrawalDto.stoppage"
+                            [value]="true"
+                            required
+                            #stoppage="ngModel"
+                    />
+                    <label class="form-check-label" for="voluntaryStop">
+                        {{'withdrawal2.voluntary.voluntaryContribution.stop'|translate}}
+                    </label>
+                </div>
+                <div class="form-check form-check-inline">
+                    <input
+                            class="form-check-input"
+                            type="radio"
+                            name="voluntaryContribution"
+                            id="voluntaryContinue"
+                            [(ngModel)]="withdrawalDto.stoppage"
+                            [value]="false"
+                            required
+                    />
+                    <label class="form-check-label" for="voluntaryContinue">
+                        {{'withdrawal2.voluntary.voluntaryContribution.resume'|translate}}
+                    </label>
+                </div>
+            </div>
+            <div class="text-danger small" *ngIf="(form.submitted || stoppage.touched) && stoppage.invalid">
+                {{'common.requiredField' | translate}}
+            </div>
+        </div>
+
+        <!-- Closure Field (only when FULL) -->
+        <div class="col-md-12" *ngIf="isFullAmount()">
+            <label class="form-label mb-0">
+                {{'withdrawal2.voluntary.voluntaryAccount.title'|translate}} <span class="text-danger">*</span> :
+            </label>
+            <div class="d-flex mt-2">
+                <div class="form-check form-check-inline me-4">
+                    <input
+                            class="form-check-input"
+                            type="radio"
+                            name="closure"
+                            id="closureTut"
+                            [(ngModel)]="withdrawalDto.closure"
+                            [value]="true"
+                            required
+                            #closure="ngModel"
+                    />
+                    <label class="form-check-label" for="closureTut">
+                        {{'withdrawal2.voluntary.voluntaryAccount.close'|translate}}
+                    </label>
+                </div>
+                <div class="form-check form-check-inline">
+                    <input
+                            class="form-check-input"
+                            type="radio"
+                            name="closure"
+                            id="closureBuk"
+                            [(ngModel)]="withdrawalDto.closure"
+                            [value]="false"
+                            required
+                    />
+                    <label class="form-check-label" for="closureBuk">
+                        {{'withdrawal2.voluntary.voluntaryAccount.open'|translate}}
+                    </label>
+                </div>
+            </div>
+            <div class="text-danger small" *ngIf="(form.submitted || closure.touched) && closure.invalid">
+                {{'common.requiredField' | translate}}
+            </div>
+        </div>
+
+    </div>
+
+    <div class="col-md-12">
+        <div class="card border-0 shadow-md rounded-4 text-center py-4 px-3 mb-4"
+             style="background: linear-gradient(135deg, #f8f9fa, #ffffff);">
+            <div class="card-body">
+                <div class="text-uppercase text-muted small letter-spacing mb-2">
+                    {{'withdrawal2.voluntary.totalEligibleWithdrawal'|translate}}
+                </div>
+                <h2 class="fw-bold text-primary mb-3 mt-3">
+                    {{ currentBalance | currency:'RM ':'symbol':'1.2-2' }}
+                </h2>
+                <p class="text-secondary small mt-2">
+                    {{'withdrawal2.voluntary.maxMsg'|translate}}
+                </p>
+            </div>
+        </div>
+    </div>
+
+</form>

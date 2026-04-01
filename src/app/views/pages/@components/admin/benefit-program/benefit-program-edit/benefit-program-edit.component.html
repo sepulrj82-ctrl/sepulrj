@@ -1,0 +1,662 @@
+<div class="d-flex justify-content-between align-items-center flex-wrap grid-margin">
+    <div class="d-flex justify-content-between align-items-center gap-3">
+        <h4 class="mb-3 mb-md-0">{{ 'admin.benefitProgram.detail.title' | translate }}</h4>
+    </div>
+</div>
+
+<ng-container *ngIf="isEditMode">
+    <ul ngbNav #nav="ngbNav" [(activeId)]="activeTab" class="nav-tabs mb-3">
+        <li [ngbNavItem]="1">
+            <a ngbNavLink>
+                <i class="bx bx-download me-1"></i>
+                {{ 'admin.benefitProgram.detail.programInfo' | translate }}
+            </a>
+            <ng-template ngbNavContent>
+
+                <form #form="ngForm" (ngSubmit)="onSubmit(form)">
+                    <app-card [isLoading]="isLoading">
+                        <app-card-header>
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <div class="row text-center text-md-start">
+                                        <div class="col-12 col-md-4 d-flex align-items-center justify-content-center justify-content-md-start gap-2">
+                                            <span>{{ 'admin.benefitProgram.detail.status' | translate }}:</span>
+                                            <span class="badge rounded-pill bg-{{benefitProgramDto?.status ? 'success': 'danger'}}">
+                                            {{ benefitProgramDto?.status ? ('admin.benefitProgram.detail.active' | translate) : ('admin.benefitProgram.detail.inactive' | translate) }}
+                                        </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </app-card-header>
+
+                        <app-card-content>
+                            <div class="row" *ngIf="benefitProgramDto">
+
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label"
+                                           [ngClass]="{'text-danger': (form.submitted || titleEn.touched) && !titleEn.valid}">
+                                        {{ 'admin.benefitProgram.detail.titleLabel' | translate }} (EN) <span class="text-danger">*</span>
+                                    </label>
+                                    <input class="form-control" name="titleEn"
+                                           [(ngModel)]="benefitProgramDto.titleEn"
+                                           required #titleEn="ngModel"
+                                           [ngClass]="{'is-invalid': (form.submitted || titleEn.touched) && titleEn.invalid}"/>
+                                    <div *ngIf="(form.submitted || titleEn.touched) && titleEn.invalid"
+                                         class="text-danger small">
+                                        <span *ngIf="titleEn.errors?.required">{{ 'error.isRequired' | translate }} (English)</span>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label"
+                                           [ngClass]="{'text-danger': (form.submitted || titleBm.touched) && !titleBm.valid}">
+                                        {{ 'admin.benefitProgram.detail.titleLabel' | translate }} (BM) <span class="text-danger">*</span>
+                                    </label>
+                                    <input class="form-control" name="titleBm"
+                                           [(ngModel)]="benefitProgramDto.titleBm"
+                                           required #titleBm="ngModel"
+                                           [ngClass]="{'is-invalid': (form.submitted || titleBm.touched) && titleBm.invalid}"/>
+                                    <div *ngIf="(form.submitted || titleBm.touched) && titleBm.invalid"
+                                         class="text-danger small">
+                                        <span *ngIf="titleBm.errors?.required">{{ 'error.isRequired' | translate }} (Bahasa Melayu)</span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label"
+                                           [ngClass]="{'text-danger': (form.submitted || category.touched) && !category.valid}">
+                                        {{ 'admin.benefitProgram.detail.category' | translate }} <span
+                                            class="text-danger">*</span>
+                                    </label>
+                                    <select class="form-select" name="category"
+                                            [(ngModel)]="selectedCategoryName"
+                                            required #category="ngModel"
+                                            [ngClass]="{'is-invalid': (form.submitted || category.touched) && category.invalid}">
+                                        <option value="">{{ 'admin.benefitProgram.detail.selectCategory' | translate }}</option>
+                                        <option *ngFor="let cat of categories" [value]="cat.name">{{ cat.name }}
+                                        </option>
+                                    </select>
+                                    <div *ngIf="(form.submitted || category.touched) && category.invalid"
+                                         class="text-danger small">
+                                        <span *ngIf="category.errors?.required">{{ 'error.isRequired' | translate }}</span>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label"
+                                           [ngClass]="{'text-danger': (form.submitted || vendor.touched) && !vendor.valid}">
+                                        {{ 'admin.benefitProgram.detail.vendor' | translate }} <span class="text-danger">*</span>
+                                    </label>
+
+                                    <div class="input-group">
+                                        <select class="form-select" name="vendorId"
+                                                [(ngModel)]="benefitProgramDto.vendorId"
+                                                required #vendor="ngModel"
+                                                [ngClass]="{'is-invalid': (form.submitted || vendor.touched) && vendor.invalid}">
+
+                                            <option [ngValue]="null">{{ 'admin.benefitProgram.detail.selectVendor' | translate }}</option>
+                                            <option *ngFor="let ven of vendors" [ngValue]="ven.id">{{ ven.name }}</option>
+                                        </select>
+
+                                        <div *ngIf="(form.submitted || vendor.touched) && vendor.invalid" class="invalid-feedback d-block">
+                                            <span *ngIf="vendor.errors?.required">{{ 'error.isRequired' | translate }}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label"
+                                           [ngClass]="{'text-danger': (form.submitted || startDate.touched) && !startDate.valid}">
+                                        {{ 'admin.benefitProgram.detail.startDate' | translate }} <span
+                                            class="text-danger">*</span>
+                                    </label>
+                                    <input type="date" class="form-control"
+                                           name="startDate"
+                                           [(ngModel)]="benefitProgramDto.effectiveStartDate"
+                                           [ngModel]="benefitProgramDto.effectiveStartDate | date:'yyyy-MM-dd'"
+                                           required #startDate="ngModel"
+                                           [ngClass]="{'is-invalid': (form.submitted || startDate.touched) && startDate.invalid}">
+                                    <div *ngIf="(form.submitted || startDate.touched) && startDate.invalid"
+                                         class="text-danger small">
+                                        {{ 'error.isRequired' | translate }}
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label"
+                                           [ngClass]="{'text-danger': (form.submitted || endDate.touched) && !endDate.valid}">
+                                        {{ 'admin.benefitProgram.detail.endDate' | translate }} <span
+                                            class="text-danger">*</span>
+                                    </label>
+                                    <input type="date" class="form-control" name="endDate"
+                                           [(ngModel)]="benefitProgramDto.effectiveEndDate"
+                                           [ngModel]="benefitProgramDto.effectiveEndDate | date:'yyyy-MM-dd'"
+                                           [min]="benefitProgramDto.effectiveStartDate"
+                                           required #endDate="ngModel"
+                                           [ngClass]="{'is-invalid': (form.submitted || endDate.touched) && endDate.invalid}"/>
+                                    <div *ngIf="(form.submitted || endDate.touched) && endDate.invalid"
+                                         class="text-danger small">
+                                        <span *ngIf="endDate.errors?.required">{{ 'error.isRequired' | translate }}</span>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-12 mb-3 mt-3">
+                                    <label class="form-label fw-bold">
+                                        {{ 'admin.benefitProgram.detail.description' | translate }}
+                                    </label>
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label"
+                                           [ngClass]="{'text-danger': (form.submitted || descriptionEn.touched) && !descriptionEn.valid}">
+                                        {{ 'admin.benefitProgram.detail.description' | translate }} (EN) <span class="text-danger">*</span>
+                                    </label>
+                                    <angular-editor id="descriptionEn"
+                                                    name="descriptionEn"
+                                                    [(ngModel)]="benefitProgramDto.descriptionEn"
+                                                    [config]="editorConfig"
+                                                    #descriptionEn="ngModel"
+                                                    required>
+                                    </angular-editor>
+                                    <div *ngIf="(form.submitted || descriptionEn.touched) && descriptionEn.invalid"
+                                         class="text-danger small">
+                                        <span *ngIf="descriptionEn.errors?.required">{{ 'error.isRequired' | translate }} (English)</span>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label"
+                                           [ngClass]="{'text-danger': (form.submitted || descriptionBm.touched) && !descriptionBm.valid}">
+                                        {{ 'admin.benefitProgram.detail.description' | translate }} (BM) <span class="text-danger">*</span>
+                                    </label>
+                                    <angular-editor id="descriptionBm"
+                                                    name="descriptionBm"
+                                                    [(ngModel)]="benefitProgramDto.descriptionBm"
+                                                    [config]="editorConfig"
+                                                    #descriptionBm="ngModel"
+                                                    required>
+                                    </angular-editor>
+                                    <div *ngIf="(form.submitted || descriptionBm.touched) && descriptionBm.invalid"
+                                         class="text-danger small">
+                                        <span *ngIf="descriptionBm.errors?.required">{{ 'error.isRequired' | translate }} (Bahasa Melayu)</span>
+                                    </div>
+                                </div>
+                                <div class="col-md-12 mb-3 mt-3">
+                                    <label class="form-label fw-bold">
+                                        {{ 'admin.benefitProgram.detail.eligibilityCriteria' | translate }}
+                                    </label>
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label"
+                                           [ngClass]="{'text-danger': (form.submitted || eligibilityCriteriaEn.touched) && !eligibilityCriteriaEn.valid}">
+                                        {{ 'admin.benefitProgram.detail.eligibilityCriteria' | translate }} (EN) <span class="text-danger">*</span>
+                                    </label>
+                                    <angular-editor id="eligibilityCriteriaEn"
+                                                    name="eligibilityCriteriaEn"
+                                                    [(ngModel)]="benefitProgramDto.eligibilityCriteriaEn"
+                                                    [config]="editorConfig"
+                                                    #eligibilityCriteriaEn="ngModel"
+                                                    required>
+                                    </angular-editor>
+                                    <div *ngIf="(form.submitted || eligibilityCriteriaEn.touched) && eligibilityCriteriaEn.invalid"
+                                         class="text-danger small">
+                                        <span *ngIf="eligibilityCriteriaEn.errors?.required">{{ 'error.isRequired' | translate }} (English)</span>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label"
+                                           [ngClass]="{'text-danger': (form.submitted || eligibilityCriteriaBm.touched) && !eligibilityCriteriaBm.valid}">
+                                        {{ 'admin.benefitProgram.detail.eligibilityCriteria' | translate }} (BM) <span class="text-danger">*</span>
+                                    </label>
+                                    <angular-editor id="eligibilityCriteriaBm"
+                                                    name="eligibilityCriteriaBm"
+                                                    [(ngModel)]="benefitProgramDto.eligibilityCriteriaBm"
+                                                    [config]="editorConfig"
+                                                    #eligibilityCriteriaBm="ngModel"
+                                                    required>
+                                    </angular-editor>
+                                    <div *ngIf="(form.submitted || eligibilityCriteriaBm.touched) && eligibilityCriteriaBm.invalid"
+                                         class="text-danger small">
+                                        <span *ngIf="eligibilityCriteriaBm.errors?.required">{{ 'error.isRequired' | translate }} (Bahasa Melayu)</span>
+                                    </div>
+                                </div>
+
+
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label"
+                                           [ngClass]="{'text-danger': (form.submitted || instructionEn.touched) && !instructionEn.valid}">
+                                        {{ 'admin.benefitProgram.detail.instructionLabel' | translate }} (EN) <span class="text-danger">*</span>
+                                    </label>
+                                    <angular-editor id="instructionEn"
+                                                    name="instructionEn"
+                                                    [(ngModel)]="benefitProgramDto.instructionEn"
+                                                    [config]="editorConfig"
+                                                    #instructionEn="ngModel"
+                                                    required>
+                                    </angular-editor>
+                                    <div *ngIf="(form.submitted || instructionEn.touched) && instructionEn.invalid"
+                                         class="text-danger small">
+                                        <span *ngIf="instructionEn.errors?.required">{{ 'error.isRequired' | translate }} (English)</span>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label"
+                                           [ngClass]="{'text-danger': (form.submitted || instructionBm.touched) && !instructionBm.valid}">
+                                        {{ 'admin.benefitProgram.detail.instructionLabel' | translate }} (BM) <span class="text-danger">*</span>
+                                    </label>
+                                    <angular-editor id="instructionBm"
+                                                    name="instructionBm"
+                                                    [(ngModel)]="benefitProgramDto.instructionBm"
+                                                    [config]="editorConfig"
+                                                    #instructionBm="ngModel"
+                                                    required>
+                                    </angular-editor>
+                                    <div *ngIf="(form.submitted || instructionBm.touched) && instructionBm.invalid"
+                                         class="text-danger small">
+                                        <span *ngIf="instructionBm.errors?.required">{{ 'error.isRequired' | translate }} (Bahasa Melayu)</span>
+                                    </div>
+                                </div>
+                                <div class="col-md-12 mb-3">
+                                    <label class="form-label">
+                                        {{ 'admin.benefitProgram.detail.contactInfo' | translate }}
+                                    </label>
+                                    <textarea class="form-control" name="contactInfo" rows="3"
+                                              [(ngModel)]="benefitProgramDto.contactInfo">
+                    </textarea>
+                                </div>
+
+                                <div class="col-md-12 mb-3">
+                                    <label class="form-label">
+                                        {{ 'admin.benefitProgram.detail.uploadBannerImage' | translate }}
+                                        <span style="text-transform: none">(4:3) 1600px x 1200px</span>
+                                    </label>
+                                    <app-file-upload2
+                                            [existingEntry]="existingBannerImage"
+                                            (uploadedEvt)="getUploadResultBanner($event)"
+                                            (removedEvt)="removeUploader()">
+                                    </app-file-upload2>
+                                </div>
+
+                                <div class="col-md-12 mb-3">
+                                    <label class="form-label">
+                                        {{ 'admin.benefitProgram.detail.uploadThumbnailImage' | translate }}
+                                        <span style="text-transform: none">(4:3) 800px x 600px</span>
+                                    </label>
+                                    <app-file-upload2
+                                            [existingEntry]="existingThumbnailImage"
+                                            (uploadedEvt)="getUploadResultThumbnail($event)"
+                                            (removedEvt)="removeUploader()">
+                                    </app-file-upload2>
+                                </div>
+                            </div>
+                        </app-card-content>
+
+                        <app-card-footer>
+                            <div class="text-end d-flex align-items-center justify-content-center gap-2">
+                                <app-btn-process type="button"
+                                                 [btnClass]="'btn-light'"
+                                                 [text]="'common.btnBack' | translate"
+                                                 (click)="onBack()">
+                                </app-btn-process>
+                                <app-btn-process type="submit"
+                                                 [start]="isSubmitting"
+                                                 [text]="'common.btnUpdate' | translate"
+                                                 icon="bx bx-edit"
+                                                 (click)="onSubmit(form)">
+                                </app-btn-process>
+                            </div>
+                        </app-card-footer>
+                    </app-card>
+                </form>
+            </ng-template>
+        </li>
+
+        <li [ngbNavItem]="2">
+            <a ngbNavLink>
+                <i class="bx bx-cog me-1"></i>
+                {{ 'admin.benefitProgram.detail.voucherSettings' | translate }}
+            </a>
+            <ng-template ngbNavContent>
+                <app-benefit-program-voucher-settings [benefitProgramId]="id"></app-benefit-program-voucher-settings>
+            </ng-template>
+        </li>
+
+        <li [ngbNavItem]="3">
+            <a ngbNavLink>
+                <i class="bx bx-cog me-1"></i>
+                {{ 'admin.benefitProgram.detail.voucherList' | translate }}
+            </a>
+            <ng-template ngbNavContent>
+                <app-benefit-program-voucher-downloads [benefitProgramId]="id"></app-benefit-program-voucher-downloads>
+            </ng-template>
+        </li>
+    </ul>
+
+    <div [ngbNavOutlet]="nav"></div>
+</ng-container>
+
+<form #form="ngForm" (ngSubmit)="onSubmit(form)" *ngIf="!isEditMode">
+    <app-card [isLoading]="isLoading">
+        <app-card-header>
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="row text-center text-md-start">
+                        <div class="col-12 col-md-4 d-flex align-items-center justify-content-center justify-content-md-start gap-2 mb-2">
+                            <span>{{ 'admin.benefitProgram.detail.status' | translate }}:</span>
+                            <span class="badge rounded-pill bg-{{benefitProgramDto?.status ? 'success': 'danger'}}">
+                                {{ benefitProgramDto?.status ? ('admin.benefitProgram.detail.active' | translate) : ('admin.benefitProgram.detail.inactive' | translate) }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </app-card-header>
+
+        <app-card-content>
+            <div class="row" *ngIf="benefitProgramDto">
+
+
+                <div class="col-md-6 mb-3">
+                    <label class="form-label"
+                           [ngClass]="{'text-danger': (form.submitted || titleEn.touched) && !titleEn.valid}">
+                        {{ 'admin.benefitProgram.detail.titleLabel' | translate }} (EN) <span class="text-danger">*</span>
+                    </label>
+                    <input class="form-control" name="titleEn"
+                           [(ngModel)]="benefitProgramDto.titleEn"
+                           required #titleEn="ngModel"
+                           [ngClass]="{'is-invalid': (form.submitted || titleEn.touched) && titleEn.invalid}"/>
+                    <div *ngIf="(form.submitted || titleEn.touched) && titleEn.invalid"
+                         class="text-danger small">
+                        <span *ngIf="titleEn.errors?.required">{{ 'error.isRequired' | translate }} (English)</span>
+                    </div>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label class="form-label"
+                           [ngClass]="{'text-danger': (form.submitted || titleBm.touched) && !titleBm.valid}">
+                        {{ 'admin.benefitProgram.detail.titleLabel' | translate }} (BM) <span class="text-danger">*</span>
+                    </label>
+                    <input class="form-control" name="titleBm"
+                           [(ngModel)]="benefitProgramDto.titleBm"
+                           required #titleBm="ngModel"
+                           [ngClass]="{'is-invalid': (form.submitted || titleBm.touched) && titleBm.invalid}"/>
+                    <div *ngIf="(form.submitted || titleBm.touched) && titleBm.invalid"
+                         class="text-danger small">
+                        <span *ngIf="titleBm.errors?.required">{{ 'error.isRequired' | translate }} (Bahasa Melayu)</span>
+                    </div>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label"
+                           [ngClass]="{'text-danger': (form.submitted || category.touched) && !category.valid}">
+                        {{ 'admin.benefitProgram.detail.category' | translate }} <span class="text-danger">*</span>
+                    </label>
+                    <select class="form-select" name="category"
+                            [(ngModel)]="selectedCategoryName"
+                            required #category="ngModel"
+                            [ngClass]="{'is-invalid': (form.submitted || category.touched) && category.invalid}">
+                        <option value="">{{ 'admin.benefitProgram.detail.selectCategory' | translate }}</option>
+                        <option *ngFor="let cat of categories" [value]="cat.name">{{ cat.name }}</option>
+                    </select>
+                    <div *ngIf="(form.submitted || category.touched) && category.invalid" class="text-danger small">
+                        <span *ngIf="category.errors?.required">{{ 'error.isRequired' | translate }}</span>
+                    </div>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label class="form-label"
+                           [ngClass]="{'text-danger': (form.submitted || vendor.touched) && !vendor.valid}">
+                        {{ 'admin.benefitProgram.detail.vendor' | translate }} <span class="text-danger">*</span>
+                    </label>
+
+                    <div class="input-group">
+                        <select class="form-select" name="vendorId"
+                                [(ngModel)]="benefitProgramDto.vendorId"
+                                required #vendor="ngModel"
+                                [ngClass]="{'is-invalid': (form.submitted || vendor.touched) && vendor.invalid}">
+
+                            <option [ngValue]="null">{{ 'admin.benefitProgram.detail.selectVendor' | translate }}</option>
+                            <option *ngFor="let ven of vendors" [ngValue]="ven.id">{{ ven.name }}</option>
+                        </select>
+
+                        <div *ngIf="(form.submitted || vendor.touched) && vendor.invalid" class="invalid-feedback d-block">
+                            <span *ngIf="vendor.errors?.required">{{ 'error.isRequired' | translate }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label class="form-label"
+                           [ngClass]="{'text-danger': (form.submitted || startDate.touched) && !startDate.valid}">
+                        {{ 'admin.benefitProgram.detail.startDate' | translate }} <span class="text-danger">*</span>
+                    </label>
+                    <input type="date" class="form-control"
+                           name="startDate"
+                           [(ngModel)]="benefitProgramDto.effectiveStartDate"
+                           [ngModel]="benefitProgramDto.effectiveStartDate | date:'yyyy-MM-dd'"
+                           required #startDate="ngModel"
+                           [ngClass]="{'is-invalid': (form.submitted || startDate.touched) && startDate.invalid}">
+                    <div *ngIf="(form.submitted || startDate.touched) && startDate.invalid" class="text-danger small">
+                        {{ 'error.isRequired' | translate }}
+                    </div>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label"
+                           [ngClass]="{'text-danger': (form.submitted || endDate.touched) && !endDate.valid}">
+                        {{ 'admin.benefitProgram.detail.endDate' | translate }} <span class="text-danger">*</span>
+                    </label>
+                    <input type="date" class="form-control" name="endDate"
+                           [(ngModel)]="benefitProgramDto.effectiveEndDate"
+                           [ngModel]="benefitProgramDto.effectiveEndDate | date:'yyyy-MM-dd'"
+                           [min]="benefitProgramDto.effectiveStartDate"
+                           required #endDate="ngModel"
+                           [ngClass]="{'is-invalid': (form.submitted || endDate.touched) && endDate.invalid}"/>
+                    <div *ngIf="(form.submitted || endDate.touched) && endDate.invalid" class="text-danger small">
+                        <span *ngIf="endDate.errors?.required">{{ 'error.isRequired' | translate }}</span>
+                    </div>
+                </div>
+
+
+                <div class="col-md-6 mb-3">
+                    <label class="form-label"
+                           [ngClass]="{'text-danger': (form.submitted || descriptionEn.touched) && !descriptionEn.valid}">
+                        {{ 'admin.benefitProgram.detail.description' | translate }} (EN) <span class="text-danger">*</span>
+                    </label>
+                    <angular-editor id="descriptionEn"
+                                    name="descriptionEn"
+                                    [(ngModel)]="benefitProgramDto.descriptionEn"
+                                    [config]="editorConfig"
+                                    #descriptionEn="ngModel"
+                                    required>
+                    </angular-editor>
+                    <div *ngIf="(form.submitted || descriptionEn.touched) && descriptionEn.invalid"
+                         class="text-danger small">
+                        <span *ngIf="descriptionEn.errors?.required">{{ 'error.isRequired' | translate }} (English)</span>
+                    </div>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label class="form-label"
+                           [ngClass]="{'text-danger': (form.submitted || descriptionBm.touched) && !descriptionBm.valid}">
+                        {{ 'admin.benefitProgram.detail.description' | translate }} (BM) <span class="text-danger">*</span>
+                    </label>
+                    <angular-editor id="descriptionBm"
+                                    name="descriptionBm"
+                                    [(ngModel)]="benefitProgramDto.descriptionBm"
+                                    [config]="editorConfig"
+                                    #descriptionBm="ngModel"
+                                    required>
+                    </angular-editor>
+                    <div *ngIf="(form.submitted || descriptionBm.touched) && descriptionBm.invalid"
+                         class="text-danger small">
+                        <span *ngIf="descriptionBm.errors?.required">{{ 'error.isRequired' | translate }} (Bahasa Melayu)</span>
+                    </div>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label class="form-label"
+                           [ngClass]="{'text-danger': (form.submitted || eligibilityCriteriaEn.touched) && !eligibilityCriteriaEn.valid}">
+                        {{ 'admin.benefitProgram.detail.eligibilityCriteria' | translate }} (EN) <span class="text-danger">*</span>
+                    </label>
+                    <angular-editor id="eligibilityCriteriaEn"
+                                    name="eligibilityCriteriaEn"
+                                    [(ngModel)]="benefitProgramDto.eligibilityCriteriaEn"
+                                    [config]="editorConfig"
+                                    #eligibilityCriteriaEn="ngModel"
+                                    required>
+                    </angular-editor>
+                    <div *ngIf="(form.submitted || eligibilityCriteriaEn.touched) && eligibilityCriteriaEn.invalid"
+                         class="text-danger small">
+                        <span *ngIf="eligibilityCriteriaEn.errors?.required">{{ 'error.isRequired' | translate }} (English)</span>
+                    </div>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label class="form-label"
+                           [ngClass]="{'text-danger': (form.submitted || eligibilityCriteriaBm.touched) && !eligibilityCriteriaBm.valid}">
+                        {{ 'admin.benefitProgram.detail.eligibilityCriteria' | translate }} (BM) <span class="text-danger">*</span>
+                    </label>
+                    <angular-editor id="eligibilityCriteriaBm"
+                                    name="eligibilityCriteriaBm"
+                                    [(ngModel)]="benefitProgramDto.eligibilityCriteriaBm"
+                                    [config]="editorConfig"
+                                    #eligibilityCriteriaBm="ngModel"
+                                    required>
+                    </angular-editor>
+                    <div *ngIf="(form.submitted || eligibilityCriteriaBm.touched) && eligibilityCriteriaBm.invalid"
+                         class="text-danger small">
+                        <span *ngIf="eligibilityCriteriaBm.errors?.required">{{ 'error.isRequired' | translate }} (Bahasa Melayu)</span>
+                    </div>
+                </div>
+
+
+                <div class="col-md-6 mb-3">
+                    <label class="form-label"
+                           [ngClass]="{'text-danger': (form.submitted || instructionEn.touched) && !instructionEn.valid}">
+                        {{ 'admin.benefitProgram.detail.instructionLabel' | translate }} (EN) <span class="text-danger">*</span>
+                    </label>
+                    <angular-editor id="instructionEn"
+                                    name="instructionEn"
+                                    [(ngModel)]="benefitProgramDto.instructionEn"
+                                    [config]="editorConfig"
+                                    #instructionEn="ngModel"
+                                    required>
+                    </angular-editor>
+                    <div *ngIf="(form.submitted || instructionEn.touched) && instructionEn.invalid"
+                         class="text-danger small">
+                        <span *ngIf="instructionEn.errors?.required">{{ 'error.isRequired' | translate }} (English)</span>
+                    </div>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label class="form-label"
+                           [ngClass]="{'text-danger': (form.submitted || instructionBm.touched) && !instructionBm.valid}">
+                        {{ 'admin.benefitProgram.detail.instructionLabel' | translate }} (BM) <span class="text-danger">*</span>
+                    </label>
+                    <angular-editor id="instructionBm"
+                                    name="instructionBm"
+                                    [(ngModel)]="benefitProgramDto.instructionBm"
+                                    [config]="editorConfig"
+                                    #instructionBm="ngModel"
+                                    required>
+                    </angular-editor>
+                    <div *ngIf="(form.submitted || instructionBm.touched) && instructionBm.invalid"
+                         class="text-danger small">
+                        <span *ngIf="instructionBm.errors?.required">{{ 'error.isRequired' | translate }} (Bahasa Melayu)</span>
+                    </div>
+                </div>
+                <div class="col-md-12 mb-3">
+                    <label class="form-label">
+                        {{ 'admin.benefitProgram.detail.contactInfo' | translate }}
+                    </label>
+                    <textarea class="form-control" name="contactInfo" rows="3"
+                              [(ngModel)]="benefitProgramDto.contactInfo">
+                    </textarea>
+                </div>
+
+                <div class="col-md-12 mb-3">
+                    <label class="form-label">
+                        {{ 'admin.benefitProgram.detail.uploadBannerImage' | translate }}
+                        <span style="text-transform: none">(4:3) 1600px x 1200px</span>
+                    </label>
+                    <app-file-upload2
+                            [existingEntry]="existingBannerImage"
+                            (uploadedEvt)="getUploadResultBanner($event)"
+                            (removedEvt)="removeUploader()">
+                    </app-file-upload2>
+                </div>
+
+                <div class="col-md-12 mb-3">
+                    <label class="form-label">
+                        {{ 'admin.benefitProgram.detail.uploadThumbnailImage' | translate }}
+                        <span style="text-transform: none">(4:3) 800px x 600px</span>
+                    </label>
+                    <app-file-upload2
+                            [existingEntry]="existingThumbnailImage"
+                            (uploadedEvt)="getUploadResultThumbnail($event)"
+                            (removedEvt)="removeUploader()">
+                    </app-file-upload2>
+                </div>
+            </div>
+        </app-card-content>
+
+        <app-card-footer>
+            <div class="text-end d-flex align-items-center justify-content-center gap-2">
+                <app-btn-process type="button"
+                                 [btnClass]="'btn-light'"
+                                 [text]="'common.btnBack' | translate"
+                                 (click)="onBack()">
+                </app-btn-process>
+                <app-btn-process type="submit"
+                                 [start]="isSubmitting"
+                                 [text]="'common.btnUpdate' | translate"
+                                 icon="bx bx-edit"
+                                 (click)="onSubmit(form)">
+                </app-btn-process>
+            </div>
+        </app-card-footer>
+    </app-card>
+</form>
+
+<ng-template #addVendorModal let-modal>
+    <div class="modal-header border-0 pb-0">
+        <h5 class="modal-title fw-bold">
+            {{ 'admin.benefitProgram.detail.addVendorTitle' | translate }}
+        </h5>
+        <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss()"></button>
+    </div>
+
+    <div class="modal-body pt-3 pb-3">
+        <form (submit)="saveNewVendor()">
+            <div class="form-group">
+                <label for="newVendorName" class="form-label fw-bold small text-muted text-uppercase">
+                    {{ 'admin.benefitProgram.detail.vendorNameLabel' | translate }} <span class="text-danger">*</span>
+                </label>
+                <input type="text"
+                       class="form-control form-control-lg"
+                       id="newVendorName"
+                       [(ngModel)]="newVendorName"
+                       name="newVendorName"
+                       placeholder="e.g. Shell"
+                       autocomplete="off"
+                       (keydown.enter)="saveNewVendor()">
+            </div>
+        </form>
+    </div>
+
+    <div class="modal-footer border-0 justify-content-center pb-4 gap-2">
+        <button type="button" class="btn btn-danger px-4" (click)="modal.dismiss()">
+            Cancel
+        </button>
+
+        <button type="button" class="btn btn-primary px-4"
+                style="background-color: #303f9f; border-color: #303f9f;"
+                [disabled]="!newVendorName || isAddingVendor"
+                (click)="saveNewVendor()">
+
+            <span *ngIf="isAddingVendor" class="spinner-border spinner-border-sm me-1"></span>
+            Save
+        </button>
+    </div>
+</ng-template>

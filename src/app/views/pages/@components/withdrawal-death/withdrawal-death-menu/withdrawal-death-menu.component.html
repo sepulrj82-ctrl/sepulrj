@@ -1,0 +1,35 @@
+<div class="mb-3 position-absolute top-0 start-0 p-3">
+    <p class="small text-muted d-flex align-items-center gap-2">
+        <i class="bx bx-arrow-back"></i>
+        <a (click)="backToLogin()" style="cursor: pointer;">Kembali ke Log Masuk</a>
+    </p>
+</div>
+<div class="container py-4 mt-5">
+    <!-- Page title -->
+    <h2 class="page-title text-center mb-5">{{'withdrawal2.death.menuTitle'|translate}}</h2>
+
+    <!-- Menu cards -->
+    <div class="row justify-content-center">
+        <div [ngClass]="{
+                'col-12 col-sm-6 col-md-3 mb-4': items.length > 1,
+                'col-12 d-flex justify-content-center mb-4': items.length === 1
+              }"
+                *ngFor="let item of items">
+            <div
+                    class="card menu-card text-white shadow-lg mb-5"
+                    (click)="openPage(item.route)">
+                <div
+                        class="card-bg"
+                        [ngStyle]="{ 'background-image': 'url(' + item.imageUrl + ')' }"
+                ></div>
+                <div class="overlay"></div>
+                <div class="card-img-overlay d-flex align-items-center justify-content-center">
+                    <h5 class="card-title text-center">{{ item.title | translate }}</h5>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<app-spinner [start]="isLoading"></app-spinner>

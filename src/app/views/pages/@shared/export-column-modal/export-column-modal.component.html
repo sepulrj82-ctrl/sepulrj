@@ -1,0 +1,23 @@
+<div class="modal-header">
+    <h4 class="modal-title">{{ "inquiry.selectColumnTitle" | translate}}</h4>
+    <button type="button" class="btn-close" (click)="activeModal.dismiss()"></button>
+</div>
+
+<div class="modal-body">
+    <div class="form-check mb-4">
+        <input type="checkbox" class="form-check-input" id="selectAll" [checked]="allSelected" (change)="toggleSelectAll($event)">
+        <label for="selectAll" class="form-check-label fw-bold">{{'inquiry.selectAll' | translate}}</label>
+    </div>
+
+    <div *ngFor="let column of columns">
+        <div class="form-check mb-3">
+            <input type="checkbox" class="form-check-input" [id]="column.key" [(ngModel)]="column.selected" (change)="onIndividualChange()">
+            <label class="form-check-label" [for]="column.key">{{ column.label | translate }}</label>
+        </div>
+    </div>
+</div>
+
+<div class="modal-footer">
+    <button class="btn btn-outline-secondary" (click)="activeModal.dismiss()">{{ "common.btnCancel" | translate}}</button>
+    <button class="btn btn-primary" (click)="confirm()" [disabled]="!hasSelectedColumn()">{{ "common.btnExport" | translate}}</button>
+</div>

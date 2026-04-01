@@ -1,0 +1,33 @@
+.nav-pills .nav-link {
+  color: #2e378e;
+  border-radius: 0.375rem;
+  transition: all 0.2s ease-in-out;
+  
+  &:hover {
+    background-color: rgba(46, 55, 142, 0.1);
+    color: #2e378e;
+  }
+  
+  &.active {
+    background-color: #2e378e;
+    color: white;
+    
+    i {
+      color: white;
+    }
+  }
+}
+
+.card-header {
+  background: linear-gradient(135deg, #2e378e 0%, #252f7a 100%);
+  color: white;
+  border-bottom: 2px solid #252f7a;
+  
+  .card-title {
+    color: white;
+  }
+}
+
+.border-start {
+  border-color: #dee2e6 !important;
+}

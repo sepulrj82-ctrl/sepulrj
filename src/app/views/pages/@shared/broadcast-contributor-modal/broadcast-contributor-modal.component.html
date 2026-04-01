@@ -1,0 +1,143 @@
+<div class="modal-header">
+    <h5 class="modal-title">Senarai Pencarum</h5>
+    <button type="button" class="btn-close" aria-label="Close" (click)="activeModal.dismiss()"></button>
+</div>
+
+<div class="modal-body">
+    <!-- Search Bar -->
+    <div class="row mb-3">
+        <div class="col-md-6 mb-2">
+            <label class="form-label">Jantina : </label>
+            <select class="form-select" [(ngModel)]="filterGender" (change)="onSearch()">
+                <option [value]=null>Semua</option>
+                <option [value]=GenderEnum.Male>Lelaki</option>
+                <option [value]=GenderEnum.Male>Perempuan</option>
+            </select>
+        </div>
+
+        <div class="col-md-6 mb-2">
+            <label class="form-label">Agama : </label>
+            <select class="form-select" [(ngModel)]="filterReligion" (change)="onSearch()">
+                <option [value]=null>Semua</option>
+                <option [value]=ReligionEnum.Islam>Islam</option>
+                <option [value]=ReligionEnum.Kristian>Kristian</option>
+                <option [value]=ReligionEnum.Buddha>Buddha</option>
+                <option [value]=ReligionEnum.Hindu>Hindu</option>
+                <option [value]=ReligionEnum.Sikh>Sikh</option>
+                <option [value]=ReligionEnum.Confucius>Confucius</option>
+                <option [value]=ReligionEnum.Other>Lain-lain</option>
+            </select>
+        </div>
+
+        <div class="col-md-6 mb-2">
+            <label class="form-label">Kumpulan Pencarum: </label>
+            <select class="form-select" [(ngModel)]="filterMilitaryService" (change)="onSearch()">
+                <option [value]=null>Semua</option>
+                <option [value]="'TDM'">TDM</option>
+                <option [value]="'TLDM'">TLDM</option>
+                <option [value]="'TUDM'">TUDM</option>
+            </select>
+        </div>
+
+        <div class="col-md-6 mb-2">
+            <label class="form-label">Tapis Pencarum: </label>
+            <select class="form-select" [(ngModel)]="isSpecificUsers" (change)="onSearch()">
+                <option [ngValue]="false">Semua</option>
+                <option [ngValue]="true">Pilih Pencarum</option>
+            </select>
+        </div>
+
+
+        <p class="fs-5 text-muted text-right mt-4">
+            Jumlah pencarum: <strong class="text-primary">{{ page?.totalElements }}</strong>
+        </p>
+
+
+
+<!--        <div class="col-12 d-flex justify-content-end mt-3">-->
+<!--            <button type="button" class="btn btn-link me-2" (click)="onReset()">-->
+<!--                <i class="bx bx-reset me-2 fs-5"></i>-->
+<!--                {{ 'admin.contributor.list.btnResetText' | translate }}-->
+<!--            </button>-->
+
+<!--            <app-btn-spinner type="submit"-->
+<!--                             [start]="isLoading"-->
+<!--                             text="{{ 'admin.contributor.list.btnSearchText' | translate }}"-->
+<!--                             icon="bx bx-search-alt-2"-->
+<!--                             (click)="onSearch()">-->
+<!--            </app-btn-spinner>-->
+<!--        </div>-->
+    </div>
+
+    @if (isSpecificUsers){
+        <div class="col-12 mb-2">
+            <label class="form-label">{{ 'admin.contributor.list.btnSearchText' | translate }}</label>
+            <input type="text" class="form-control"
+                   placeholder="{{ 'admin.contributor.list.searchVal' | translate }}"
+                   [(ngModel)]="filterSearch"
+                   (keyup.enter)="onSearch()">
+        </div>
+        <!-- Table -->
+        <div class="table-responsive">
+            <table class="table table-striped align-middle">
+                <thead>
+                <tr>
+                    <th>#</th>
+                    <th>No Tentera</th>
+                    <th>Nama</th>
+                    <th class="text-center">Pilih</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr *ngFor="let data of page?.content; let i = index">
+                    <td>{{ (currentPage - 1) * pageSize + i + 1 }}</td>
+                    <td>{{ data?.userProfile?.militaryNo || '-' }}</td>
+                    <td>{{ data?.userProfile?.fullName || '-' }}</td>
+                    <td class="text-center">
+                        <button type="button"
+                                class="btn btn-sm"
+                                [ngClass]="isSelected(data) ? 'btn-danger' : 'btn-primary'"
+                                (click)="toggleSelection(data)">
+                            <i [class]="isSelected(data) ? 'bx bx-minus' : 'bx bx-plus'"></i>
+                            {{ isSelected(data) ? 'Buang' : 'Pilih' }}
+                        </button>
+                    </td>
+                </tr>
+                <tr *ngIf="!isLoading && (!page?.content?.length)">
+                    <td colspan="4" class="text-center text-muted">Tiada rekod ditemui</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        <div class="d-flex justify-content-between align-items-center flex-wrap mt-3">
+            <div>
+                <label class="me-2 mb-0">{{ 'admin.contributor.list.lblItemPerPage' | translate }}:</label>
+                <select class="form-select w-auto d-inline-block"
+                        [(ngModel)]="pageSize"
+                        (change)="onPageSizeChange()">
+                    <option *ngFor="let size of pageSizes" [value]="size">{{ size }}</option>
+                </select>
+            </div>
+
+            <ngb-pagination class="pagination-rounded"
+                            [collectionSize]="page?.totalElements || 0"
+                            [(page)]="currentPage"
+                            [pageSize]="pageSize"
+                            [maxSize]="3"
+                            [boundaryLinks]="true"
+                            [rotate]="true"
+                            (pageChange)="getPage()">
+            </ngb-pagination>
+        </div>
+    }
+
+    <!-- Spinner -->
+    <app-spinner *ngIf="isLoading" [start]="isLoading"></app-spinner>
+</div>
+
+<div class="modal-footer">
+    <button class="btn btn-secondary" (click)="activeModal.dismiss()">Tutup</button>
+    <button class="btn btn-primary" (click)="confirmSelection()">Sahkan Pilihan</button>
+</div>

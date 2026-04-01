@@ -1,0 +1,40 @@
+<div class="container py-4">
+    <!-- Page title -->
+    <h1 class="page-title text-center mb-5">
+        {{ 'common.menu.contribution.mainMenuTitle' | translate }}
+    </h1>
+
+    <!-- Menu cards -->
+    <div class="row justify-content-center" *ngIf="isShowModule">
+        <ng-container *ngFor="let item of itemsFilteredByAccountType">
+            <div [ngClass]="{
+                'col-12 col-sm-6 col-md-3 mb-4': itemsFilteredByAccountType.length > 1,
+                'col-12 d-flex justify-content-center mb-4': itemsFilteredByAccountType.length === 1
+              }">
+                <div class="card menu-card text-white shadow-lg" (click)="openPage(item.route)">
+                    <div class="card-bg" [ngStyle]="{ 'background-image': 'url(' + item.imageUrl + ')' }">
+
+                    </div>
+                    <div class="overlay"></div>
+                    <div class="card-img-overlay d-flex align-items-center justify-content-center">
+                        <h5 class="card-title text-center">
+                            {{ item.title | translate }}
+                        </h5>
+                    </div>
+                </div>
+            </div>
+        </ng-container>
+    </div>
+
+    <ngb-alert
+            [dismissible]="false"
+            [type]="'fill-light'"
+            class="text-center"
+            *ngIf="isShowModule === false">
+        <div class="d-flex flex-column align-items-center">
+            <div><i class="feather icon-info mb-2"></i>
+                {{ 'common.noItem' | translate }}
+            </div>
+        </div>
+    </ngb-alert>
+</div>

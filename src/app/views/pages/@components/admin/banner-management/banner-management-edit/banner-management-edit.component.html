@@ -1,0 +1,301 @@
+<div class="d-flex justify-content-between align-items-center flex-wrap grid-margin">
+    <div class="d-flex justify-content-between align-items-center gap-3">
+        <h4 class="mb-3 mb-md-0">{{ 'admin.bannerManagement.detail.title' | translate }}</h4>
+    </div>
+</div>
+
+<form #form="ngForm">
+    <app-card [isLoading]="isLoading">
+        <app-card-header>
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="row text-center text-md-start">
+                        <div class="col-12 col-md-4 d-flex align-items-center justify-content-center justify-content-md-start gap-2 mb-2">
+                            <span class="fw-bold">{{ 'admin.bannerManagement.detail.status' | translate }}:</span>
+                            <span class="badge rounded-pill bg-{{(appMediaDto?.status === 'ACTIVE' || appMediaDto?.status === 'active') ? 'success': 'danger'}}">
+                {{ (appMediaDto?.status === 'ACTIVE' || appMediaDto?.status === 'active') ? ('admin.bannerManagement.detail.active' | translate) : ('admin.bannerManagement.detail.inactive' | translate) }}
+              </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </app-card-header>
+
+        <app-card-content>
+            <div class="row" *ngIf="appMediaDto">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label"
+                           [ngClass]="{'text-danger': (form.submitted || startDate.touched) && !startDate.valid}">
+                        {{ 'admin.bannerManagement.detail.startDate' | translate }} <span class="text-danger">*</span>
+                    </label>
+                    <input type="date" class="form-control"
+                           name="startDate"
+                           [(ngModel)]="appMediaDto.startDate"
+                           [ngModel]="appMediaDto.startDate | date:'yyyy-MM-dd'"
+                           required #startDate="ngModel"
+                           [ngClass]="{'is-invalid': (form.submitted || startDate.touched) && startDate.invalid}">
+                    <div *ngIf="(form.submitted || startDate.touched) && startDate.invalid" class="text-danger small">
+                        {{ 'error.isRequired' | translate }}
+                    </div>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label class="form-label"
+                           [ngClass]="{'text-danger': (form.submitted || endDate.touched) && !endDate.valid}">
+                        {{ 'admin.bannerManagement.detail.endDate' | translate }} <span class="text-danger">*</span>
+                    </label>
+                    <input type="date" class="form-control" name="endDate"
+                           [(ngModel)]="appMediaDto.endDate"
+                           [ngModel]="appMediaDto.endDate | date:'yyyy-MM-dd'"
+                           [min]="appMediaDto.startDate"
+                           required #endDate="ngModel"
+                           [ngClass]="{'is-invalid': (form.submitted || endDate.touched) && endDate.invalid}"/>
+                    <div *ngIf="(form.submitted || endDate.touched) && endDate.invalid" class="text-danger small">
+                        <span *ngIf="endDate.errors?.required">{{ 'error.isRequired' | translate }}</span>
+                    </div>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label class="form-label"
+                           [ngClass]="{'text-danger': (form.submitted || category.touched) && !category.valid}">
+                        {{ 'admin.bannerManagement.detail.category' | translate }} <span class="text-danger">*</span>
+                    </label>
+                    <select class="form-select" name="category"
+                            [(ngModel)]="selectedCategoryName"
+                            (ngModelChange)="onCategoryChange()"
+                            required #category="ngModel"
+                            [ngClass]="{'is-invalid': (form.submitted || category.touched) && category.invalid}">
+                        <option value="">{{ 'admin.bannerManagement.detail.selectCategory' | translate }}</option>
+                        <option *ngFor="let cat of categories" [value]="cat.id">
+                            {{ langService.currentLocale == 'Malay' ? (cat.descriptionMs || cat.id) : (cat.descriptionEn || cat.id) }}
+                        </option>
+                    </select>
+                    <div *ngIf="(form.submitted || category.touched) && category.invalid" class="text-danger small">
+                        <span *ngIf="category.errors?.required">{{ 'error.isRequired' | translate }}</span>
+                    </div>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label class="form-label"
+                           [ngClass]="{'text-danger': (form.submitted || module.touched) && !module.valid}">
+                        {{ 'admin.bannerManagement.detail.module' | translate }} <span class="text-danger">*</span>
+                    </label>
+                    <select class="form-select" name="module"
+                            [(ngModel)]="selectedModuleId"
+                            (ngModelChange)="onModuleChange()"
+                            [disabled]="!selectedCategoryName || modules.length === 0"
+                            required #module="ngModel"
+                            [ngClass]="{'is-invalid': (form.submitted || module.touched) && module.invalid}">
+                        <option value="">{{ selectedCategoryName ? ('admin.bannerManagement.detail.selectModule' | translate) : ('admin.bannerManagement.detail.selectCategoryFirst' | translate) }}</option>
+                        <option *ngFor="let mod of modules" [value]="mod.id">
+                            {{ langService.currentLocale == 'Malay' ? (mod.descriptionMs || mod.id) : (mod.descriptionEn || mod.id) }}
+                        </option>
+                    </select>
+                    <div *ngIf="(form.submitted || module.touched) && module.invalid" class="text-danger small">
+                        <span *ngIf="module.errors?.required">{{ 'error.isRequired' | translate }}</span>
+                    </div>
+                </div>
+
+                <div class="col-md-3 mb-3" *ngIf="selectedCategoryName === 'MC001'">
+                    <label class="form-label">
+                        Masa <span class="text-danger">*</span>
+                    </label>
+                    <div class="input-group" style="max-width: 200px;">
+                        <button class="btn btn-outline-secondary" type="button" (click)="decrementTimer()">
+                            <i class="bx bx-minus"></i>
+                        </button>
+                        <input type="number" class="form-control text-center" name="timer"
+                               [(ngModel)]="timerValue"
+                               [min]="1"
+                               [required]="selectedCategoryName === 'MC001'"
+                               #timer="ngModel"
+                               style="width: 60px;"
+                               [ngClass]="{'is-invalid': (form.submitted || timer.touched) && timer.invalid}"/>
+                        <span class="input-group-text">s</span>
+                        <button class="btn btn-outline-secondary" type="button" (click)="incrementTimer()">
+                            <i class="bx bx-plus"></i>
+                        </button>
+                    </div>
+                    <div *ngIf="(form.submitted || timer.touched) && timer.invalid" class="text-danger small">
+                        <span *ngIf="timer.errors?.required">{{ 'error.isRequired' | translate }}</span>
+                        <span *ngIf="timer.errors?.min">{{ 'error.minValue' | translate }}</span>
+                    </div>
+                </div>
+                <div class="col-12 d-flex justify-content-end">
+                    <div (click)="!isSubmitting && onSubmit(form)" [style.cursor]="isSubmitting ? 'not-allowed' : 'pointer'">
+                        <app-btn-process type="submit"
+                                         [start]="isSubmitting"
+                                         [text]="(isEditMode ? 'common.btnUpdate' : 'common.btnSave') | translate"
+                                         [icon]="isEditMode ? 'bx bx-edit' : 'bx bx-save'">
+                        </app-btn-process>
+                    </div>
+                </div>
+            </div>
+        </app-card-content>
+    </app-card>
+
+    <!--Table details banner image -->
+    <app-card [isLoading]="isLoading" *ngIf="appMediaDto">
+        <app-card-content>
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>POSTER</th>
+                            <th>JENIS PERANTI</th>
+                            <th>BAHASA</th>
+                            <th>SUSUNAN</th>
+                            <th>TINDAKAN</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let detail of appMediaDto?.mediaDetails; let i = index">
+                            <td>{{ i + 1 }}</td>
+                            <td>
+                                <img 
+                                    [src]="detail?.fileUrl" 
+                                    alt="Poster"
+                                    class="img-thumbnail"
+                                    style="max-width: 100px; max-height: 150px; object-fit: contain;"
+                                    onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'100\' height=\'150\'%3E%3Crect width=\'100\' height=\'150\' fill=\'%23ddd\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' text-anchor=\'middle\' dy=\'.3em\' fill=\'%23999\'%3ENo Image%3C/text%3E%3C/svg%3E'"
+                                />
+                            </td>
+                            <td>{{ getDeviceTypeDisplayById(detail?.deviceDensityId) }}</td>
+                            <td>{{ detail?.language === 'ms' ? 'Melayu' : detail?.language === 'en' ? 'English' : '-' }}</td>
+                            <td>{{ detail?.seqNo || '-' }}</td>
+                            <td>
+                                <button class="btn btn-sm btn-outline-danger" type="button" (click)="onDeleteBannerDetail(detail?.id)">
+                                    <i class="bx bx-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                        <tr *ngIf="!appMediaDto?.mediaDetails || appMediaDto.mediaDetails.length === 0">
+                            <td colspan="6" class="text-center text-muted py-4">
+                                Tiada data banner image
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="d-flex justify-content-end mt-3">
+                <button class="btn btn-primary" type="button" (click)="openAddBannerModal()">
+                    <i class="bx bx-plus me-1"></i> Tambah
+                </button>
+            </div>
+            <div class="container py-3">
+                <div class="alert alert-secondary" role="alert">
+                    <h5 class="mb-3 fw-semibold">{{ 'common.fileUpload.requirements' | translate }}</h5>
+                    <ul class="mb-0 ps-3">
+                        <li>{{ "common.fileUpload.fileType" | translate }}</li>
+                        <li>{{ "common.fileUpload.fileSize" | translate }}</li>
+                        <li>{{ 'common.fileUpload.recommendedSize' | translate }}:
+                            <ul class="mt-1">
+                                <li>{{ 'common.fileUpload.desktopResolution' | translate }}</li>
+                                <li>{{ 'common.fileUpload.tabletResolution' | translate }}</li>
+                                <li>{{ 'common.fileUpload.mobileResolution' | translate }}</li>
+                                <li>{{ 'common.fileUpload.thumbnailResolution' | translate }}</li>
+                                <li>{{ 'common.fileUpload.imageTextResolution' | translate }}</li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </app-card-content>
+    </app-card>
+
+</form>
+
+<!-- Modal Tambah Banner Image -->
+<ng-template #addBannerModal let-modal>
+    <div class="modal-header">
+        <h5 class="modal-title">Tambah Banner Image</h5>
+        <button type="button" class="btn-close" (click)="closeAddBannerModal()" [disabled]="isSubmitting"></button>
+    </div>
+    <div class="modal-body">
+        <form #addBannerForm="ngForm">
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label"
+                           [ngClass]="{'text-danger': (addBannerForm.submitted || modalLanguage.touched) && !modalLanguage.valid}">
+                        {{ 'admin.bannerManagement.detail.language' | translate }} <span class="text-danger">*</span>
+                    </label>
+                    <select class="form-select" name="modalLanguage"
+                            [(ngModel)]="modalSelectedLanguage"
+                            required #modalLanguage="ngModel"
+                            [ngClass]="{'is-invalid': (addBannerForm.submitted || modalLanguage.touched) && modalLanguage.invalid}">
+                        <option value="">{{ 'admin.bannerManagement.detail.selectLanguage' | translate }}</option>
+                        <option value="ms">Bahasa Melayu</option>
+                        <option value="en">English</option>
+                    </select>
+                    <div *ngIf="(addBannerForm.submitted || modalLanguage.touched) && modalLanguage.invalid" class="text-danger small">
+                        <span *ngIf="modalLanguage.errors?.required">{{ 'error.isRequired' | translate }}</span>
+                    </div>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label class="form-label"
+                           [ngClass]="{'text-danger': (addBannerForm.submitted || modalDeviceType.touched) && !modalDeviceType.valid}">
+                        {{ 'admin.bannerManagement.detail.deviceType' | translate }} <span class="text-danger">*</span>
+                    </label>
+                    <select class="form-select" name="modalDeviceType"
+                            [(ngModel)]="modalSelectedDeviceTypeId"
+                            required #modalDeviceType="ngModel"
+                            [ngClass]="{'is-invalid': (addBannerForm.submitted || modalDeviceType.touched) && modalDeviceType.invalid}">
+                        <option [ngValue]="null">{{ 'admin.bannerManagement.detail.selectDeviceType' | translate }}</option>
+                        <option *ngFor="let device of deviceTypes" [ngValue]="device.id">
+                            {{ getDeviceTypeDisplay(device) }}
+                        </option>
+                    </select>
+                    <div *ngIf="(addBannerForm.submitted || modalDeviceType.touched) && modalDeviceType.invalid" class="text-danger small">
+                        <span *ngIf="modalDeviceType.errors?.required">{{ 'error.isRequired' | translate }}</span>
+                    </div>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label class="form-label"
+                           [ngClass]="{'text-danger': (addBannerForm.submitted || modalOrderByField.touched) && !modalOrderByField.valid}">
+                        {{ 'admin.bannerManagement.detail.orderBy' | translate }} <span class="text-danger">*</span>
+                    </label>
+                    <div class="input-group">
+                        <button class="btn btn-outline-secondary" type="button" (click)="decrementModalOrderBy()">
+                            <i class="bx bx-minus"></i>
+                        </button>
+                        <input type="number" class="form-control text-center" name="modalOrderBy"
+                               [(ngModel)]="modalOrderBy"
+                               [min]="0"
+                               required #modalOrderByField="ngModel"
+                               [ngClass]="{'is-invalid': (addBannerForm.submitted || modalOrderByField.touched) && modalOrderByField.invalid}"/>
+                        <button class="btn btn-outline-secondary" type="button" (click)="incrementModalOrderBy()">
+                            <i class="bx bx-plus"></i>
+                        </button>
+                    </div>
+                    <div *ngIf="(addBannerForm.submitted || modalOrderByField.touched) && modalOrderByField.invalid" class="text-danger small">
+                        <span *ngIf="modalOrderByField.errors?.required">{{ 'error.isRequired' | translate }}</span>
+                        <span *ngIf="modalOrderByField.errors?.min">{{ 'error.minValue' | translate }}</span>
+                    </div>
+                </div>
+
+                <div class="col-md-12 mb-3">
+                    <app-file-upload2
+                            [existingEntry]="modalExistingFilesDesktop"
+                            (uploadedEvt)="getModalUploadResultDesktop($event)"
+                            (removedEvt)="removeModalUploader()">
+                    </app-file-upload2>
+                </div>
+            </div>
+        </form>
+    </div>
+    <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="closeAddBannerModal()" [disabled]="isSubmitting">
+            Batal
+        </button>
+        <button type="button" class="btn btn-primary" (click)="onSubmitAddBanner(addBannerForm)" [disabled]="isSubmitting">
+            <span *ngIf="isSubmitting" class="spinner-border spinner-border-sm me-2"></span>
+            Simpan
+        </button>
+    </div>
+</ng-template>

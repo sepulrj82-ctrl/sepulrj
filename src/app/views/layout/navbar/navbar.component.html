@@ -1,0 +1,327 @@
+<div class="horizontal-menu mb-3px" xmlns="http://www.w3.org/1999/html">
+    <nav class="navbar top-navbar bg-ltat sticky-top">
+        <div class="container-fluid px-3 px-md-3 px-lg-5">
+            <div class="navbar-content">
+
+                <a (click)="onHomePage()" class="navbar-brand">
+                    <img class="custom-logo" src="images/logo/MyWIRA_Logo_Horizontal_Outline.png" alt="logo">
+                </a>
+
+                <!-- Logo-mini for small screen devices (mobile/tablet) -->
+                <div class="logo-mini-wrapper" (click)="onHomePage()">
+                    <img src="images/logo/ltat-logo-dark.webp" class="logo-mini logo-mini-light" alt="logo">
+                    <img src="images/logo/ltat-logo-dark.webp" class="logo-mini logo-mini-dark" alt="logo">
+                    <div class="mywira">
+                        MyWIRA</div>
+                </div>
+
+
+
+                <ul class="navbar-nav">
+                    <li class="nav-item" ngbDropdown *ngIf="userRole === UserDto.RoleEnum.RoleContributor"
+                        tourAnchor="menu.changeAccount">
+                        <button class="dropdown-item py-2 d-flex ms-0" (click)="onChangeAccount(accountSwitchModal)">
+                            <i class="feather icon-users me-2 icon-md text-white"></i>
+
+
+                            <div class="d-flex gap-2 align-items-center">
+                                <span class="text-white">{{ selectedAccount?.accountNo }}</span>
+                                <span class="badge rounded-pill text-bg-warning mobile-hide">{{ selectedAccount?.accountType }}</span>
+                                <span class="badge rounded-pill mobile-hide"
+                                      [ngClass]="selectedAccount?.accountStatus == 'OPENED' ? 'text-bg-success' : 'text-bg-secondary'">{{ selectedAccount?.accountStatus }}</span>
+                            </div>
+                        </button>
+                    </li>
+                    <li class="nav-item nav-profile" ngbDropdown tourAnchor="menu.subMenuProfile">
+                        <a class="nav-link d-flex align-items-center" ngbDropdownToggle id="profileDropdown">
+                            <span class="w-30px h-30px rounded-circle bg-primary text-white d-flex align-items-center justify-content-center">
+                                {{ userInitials }}
+                            </span>
+                            <span class="ms-2 d-none d-md-inline-block text-white">{{ this.userDto.fullName }}</span>
+                        </a>
+
+                        <div ngbDropdownMenu class="px-0" aria-labelledby="profileDropdown">
+                            <div class="d-flex flex-column align-items-center border-bottom px-5 py-3">
+                                <div class="mb-3">
+                                    <span class="w-80px h-80px rounded-circle bg-primary text-white d-flex align-items-center justify-content-center fs-3">
+                                    {{ userInitials }}
+                                    </span>
+                                </div>
+                                <div class="text-center">
+                                    <p class="tx-16 fw-bolder">{{ this.userDto.fullName }}</p>
+                                </div>
+                            </div>
+                            <ul class="list-unstyled p-1">
+                                <li tourAnchor="menu.profile">
+                                    <a routerLink="/user-profile" class="dropdown-item py-2 d-flex ms-0">
+                                        <i class="feather icon-user me-2 icon-md"></i>
+                                        <span>{{ "common.profile" | translate }}</span>
+                                    </a>
+                                </li>
+                                <li class="nav-item dropdown" ngbDropdown>
+                                    <a
+                                            class="nav-link py-2 ms-2 d-flex align-items-center"
+                                            ngbDropdownToggle
+                                            id="languageDropdown"
+                                            role="button"
+                                            aria-expanded="false"
+                                    >
+                                        <img
+                                                [src]="langService.currentLocale === 'Malay' ? 'images/flags/my.svg' : 'images/flags/uk.svg'"
+                                                class="me-2"
+                                                width="20"
+                                                height="14"
+                                                [alt]="langService.currentLocale"
+                                        />
+                                        <span class="text-capitalize">{{ langService.currentLocale }}</span>
+                                    </a>
+
+                                    <div
+                                            ngbDropdownMenu
+                                            aria-labelledby="languageDropdown"
+                                            class="dropdown-menu position-absolute mt-0"
+                                            style="top: 70%; left: 0;"
+                                    >
+                                        @for (lang of langService.languageList; track lang.code) {
+                                        <a
+                                                ngbDropdownItem
+                                                class="dropdown-item d-flex align-items-center"
+                                                (click)="langService.setLanguage(lang.value)"
+                                        >
+                                            <img
+                                                    [src]="'images/flags/' + lang.flag + '.svg'"
+                                                    width="20"
+                                                    height="14"
+                                                    class="me-2"
+                                                    [alt]="lang.label"
+                                            />
+                                            <span class="text-capitalize">{{ lang.label }}</span>
+                                            </a>
+                                        }
+                                    </div>
+                                </li>
+
+
+                                <hr class="stepper-divider m-0"/>
+                                <li class="theme-switcher-wrapper nav-item mt-3 mb-3">
+                                    <input type="checkbox" (change)="onThemeCheckboxChange($event)" value=""
+                                           id="theme-switcher">
+                                    <label for="theme-switcher">
+                                        <div class="box">
+                                            <div class="ball"></div>
+                                            <div class="icons">
+                                                <i class="feather icon-sun"></i>
+                                                <i class="feather icon-moon"></i>
+                                            </div>
+                                        </div>
+                                    </label>
+                                </li>
+
+                                <hr class="stepper-divider m-0"/>
+                                <li>
+                                    <a (click)="onLogout($event)" class="dropdown-item py-2 d-flex ms-0">
+                                        <i class="feather icon-log-out me-2 icon-md"></i>
+                                        <span>{{ "common.logOut" | translate }}</span>
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                    </li>
+                </ul>
+
+                <!-- Navbar-menu-toggle on small devices (mobile/tablet) -->
+                <div data-toggle="horizontal-menu-toggle" class="navbar-toggler d-lg-none align-self-center white-bars"
+                     (click)="toggleHeaderMenu()" *ngIf="typeLogin === 'portal' && !isAdmin">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+
+                <div data-toggle="horizontal-menu-toggle" class="navbar-toggler d-lg-none align-self-center white-bars"
+                     (click)="onMenuClick()" *ngIf="typeLogin === 'portal' && isAdmin">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+
+            </div>
+        </div>
+    </nav>
+
+    <nav class="bottom-navbar" *ngIf="typeLogin === 'portal' && !isAdmin">
+        <div class="container-fluid px-3 px-md-3 px-lg-5">
+            <!--- Menu -->
+            <ul class="nav page-navigation d-flex flex-wrap flex-lg-nowrap gx-0 gx-lg-4">
+                @for (item of menuItems; track item.translate) {
+
+                <!-- Nav item with a mega menu -->
+                @if (item.isMegaMenu) {
+                <li class="nav-item mega-menu me-2" [routerLinkActive]="['active']" #navItemMegaMenu
+                    (click)="toggleSubmenuOnSmallDevices(navItemMegaMenu)"
+                    [ngClass]="{'show-submenu': currentlyOpenedNavItem === navItemMegaMenu}">
+                    <a href="javascript:void(0);" class="nav-link">
+                        @if (item.icon) {
+<!--                        <i class="link-icon" [attr.data-feather]="item.icon" appFeatherIcon></i>-->
+                        }
+                        <span class="menu-title">{{ item.translate | translate}}</span>
+                        <i class="link-arrow"></i>
+                    </a>
+                    <div class="submenu">
+                        <div class="row">
+                            @for (subMenu of item.subMenus; track $index) {
+                            <div class="col-md-3">
+                                <ul class="submenu-item">
+                                    @for (subMenuItem of subMenu.subMenuItems; track subMenuItem.translate)
+                            {
+                            @if (subMenuItem.isTitle) {
+                            <li class="category-heading">{{ subMenuItem.translate | translate }}</li>
+                            } @else {
+                            <li class="nav-item">
+                                @if (subMenuItem.external) {
+                            <button class="nav-link btn btn-link"
+                               (click)="onExternalClick($event, subMenuItem.link)">
+                                {{ subMenuItem.translate | translate }} </button>
+                            } @else {
+                            <a class="nav-link" [routerLinkActive]="['active']"
+                               [fragment]="subMenuItem.fragment"
+                               [routerLink]="subMenuItem.link">{{ subMenuItem.translate | translate }}</a>
+                            }
+                            </li>
+                            }
+                            }
+                            </ul>
+                        </div>
+                            }
+                        </div>
+                    </div>
+                </li>
+                }
+                @else {
+                <!-- Nav item with no mega menu -->
+                <li class="nav-item me-2" [routerLinkActive]="['active']" #navItem
+                    (click)="toggleSubmenuOnSmallDevices(navItem)"
+                    [ngClass]="{'show-submenu': currentlyOpenedNavItem === navItem}">
+
+                    <!-- Nav link with a submenu -->
+                    @if (hasItems(item)) {
+                    <a href="javascript:void(0);" class="nav-link">
+                        @if (item.icon) {
+<!--                    <i class="link-icon" [attr.data-feather]="item.icon" appFeatherIcon></i>-->
+                    }
+                    <span class="menu-title">{{ item.translate | translate }}</span>
+                                    <i class="link-arrow"></i>
+                                </a>
+                                <div class="submenu">
+                                    @for (subMenu of item.subMenus; track $index) {
+                    <ul class="submenu-item">
+                        @for (subMenuItem of subMenu.subMenuItems; track subMenuItem.translate) {
+                        @if (subMenuItem.isTitle) {
+                        <li class="category-heading">{{ subMenuItem.translate | translate }}</li>
+                        } @else {
+                            @if (subMenuItem.external) {
+                                <li class="nav-link btn btn-link"
+                                        (click)="onExternalClick($event, subMenuItem.link)">
+                                    {{ subMenuItem.translate | translate }} </li>
+                            } @else {
+                                <li class="nav-item">
+                                    <a class="nav-link" [routerLinkActive]="['active']"
+                                       [routerLink]="subMenuItem.link">{{ subMenuItem.translate | translate }}</a>
+                                    @if (subMenuItem.badge) {
+                                        <span class="badge bg-{{subMenuItem.badge.variant}}">{{ subMenuItem.badge.text }}</span>
+                                    }
+                                </li>
+                            }
+                        }
+                        }
+                    </ul>
+                    }
+                    </div>
+                    }
+                    @else {
+                    <!-- Nav link with no submenu  -->
+                    @if (item.external) {
+                    <a class="nav-link" [href]="item.link" target="_blank">
+                        @if (item.icon) {
+<!--                        <i class="link-icon" [attr.data-feather]="item.icon" appFeatherIcon></i>-->
+                        }
+                        <span class="menu-title">{{ item.translate | translate }}</span>
+                    </a>
+                    } @else {
+                    <a class="nav-link" [routerLink]="item.link">
+                        @if (item.icon) {
+<!--                        <i class="link-icon" [attr.data-feather]="item.icon" appFeatherIcon></i>-->
+                        }
+                        <span class="menu-title">{{ item.translate | translate }}</span>
+                    </a>
+                    }
+                    }
+
+                </li>
+                }
+
+                }
+
+                <li class="nav-item" style="margin-left: auto;">
+                    <!--                    <a href="https://www.ltat.gov.my/" target="_blank" class="nav-link">-->
+                    <!--                        &lt;!&ndash;                        <img class="custom-second-logo" src="images/logo/MyWiraLogo2.png" alt="logo">&ndash;&gt;-->
+                    <!--                        <img class="custom-second-logo rounded-circle img-fluid img-thumbnail"-->
+                    <!--                             src="images/logo/MyWiraLogo2.png" alt="logo" height="50">-->
+                    <!--                        <span class="menu-title">Lembaga Tabung Angkatan Tentera</span></a>-->
+                </li>
+
+                {{ this.result }}
+
+            </ul>
+        </div>
+    </nav>
+</div>
+
+<ng-template #accountSwitchModal let-modal>
+    <div class="modal-header">
+        <h5 class="modal-title" id="exampleModalLabel">{{ 'common.switchAccount' | translate }}</h5>
+        <button type="button" class="btn-close" (click)="modal.close('by: close icon')" aria-label="Close"></button>
+    </div>
+
+    <div class="modal-body">
+        <form class="forms-sample">
+            <h5 class="form-label">{{ 'common.accountNo' | translate }}</h5>
+
+            <div>
+                @for (account of contributorAccounts; track account.accountNo) {
+                    <div class="mb-3">
+                        <div class="card shadow-sm"
+                             style="cursor: pointer;"
+                             [class.border-primary]="selectedAccountNo === account.accountNo"
+                             [class.bg-light]="selectedAccountNo === account.accountNo"
+                             (click)="selectedAccountNo = account.accountNo">
+                            <div class="card-body">
+                                <h5 class="card-title fw-bold">{{ account.accountNo }}</h5>
+                                <span class="badge rounded-pill text-bg-warning me-2">{{ account.accountType }}</span>
+                                <span *ngIf="account.accountStatus !== 'OPENED'" class="badge rounded-pill bg-secondary">
+                                                    {{ account.accountStatus }}</span>
+                                <span *ngIf="account.accountStatus === 'OPENED'" class="badge rounded-pill bg-success">
+                                                    {{ account.accountStatus }}</span>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </form>
+    </div>
+
+    <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="modal.close('by: close button')">No</button>
+        <button type="button"
+                class="btn btn-primary"
+                [disabled]="!selectedAccountNo"
+                (click)="confirmSwitch(modal)">
+            Yes
+        </button>
+    </div>
+</ng-template>
+
+
+
+

@@ -1,0 +1,670 @@
+<div class="d-flex flex-wrap justify-content-between align-items-start align-items-md-center grid-margin">
+    <div class="flex-grow-1">
+        <h4 class="mb-2">{{ 'dashboard.welcome' | translate }}!</h4>
+
+        <div class="user-accounts-container mb-2">
+            <h5 class="user-name mb-1">
+                <a href="#" (click)="viewUserProfile(); $event.preventDefault()" class="text-decoration-none">
+                    {{ (userDto?.userProfile?.salutation ?? '') | uppercase }} {{ rank | uppercase }} {{ user?.userProfile?.fullName | uppercase }}
+                </a>
+            </h5>
+
+            <h5 class="accounts mb-1 d-flex flex-wrap" *ngIf="accounts.length > 0">
+                @for (account of accounts; track account.accountNo) {
+                <span
+                  class="badge rounded-pill me-2 mb-1"
+                  [ngClass]="{
+                'text-bg-light': currentAccount?.accountNo !== account.accountNo,
+                'text-bg-primary': currentAccount?.accountNo === account.accountNo
+                }"
+            (click)="switchAccount(account)"
+            style="cursor: pointer;">
+                {{ account.accountNo }}
+                </span>
+                }
+            </h5>
+        </div>
+        <span class="text-muted d-flex align-items-end">{{ 'dashboard.lastLogin' | translate }}
+            {{lastLoginDate | date:'dd MMM yyyy h:mm a':'':'ms'}} </span>
+    </div>
+
+    <button class="btn floating-button"
+            (click)="toggleTotalVisibility()">
+        <i class="feather"
+           [ngClass]="isShowAmount ? 'icon-eye' : 'icon-eye-off'">
+        </i>
+    </button>
+</div>
+
+
+<!--<div class="row g-4 align-items-stretch mb-4">-->
+<!--    &lt;!&ndash; Left: Army Profile &ndash;&gt;-->
+<!--    <div class="col-12 col-lg-6 d-flex">-->
+<!--        <div class="card profile-card flex-fill h-100 shadow-sm border overflow-hidden">-->
+
+<!--            &lt;!&ndash; Short banner &ndash;&gt;-->
+<!--            <div class="profile-header"></div>-->
+
+<!--            &lt;!&ndash; Smaller, less-overlapping avatar &ndash;&gt;-->
+<!--            <div class="avatar-container">-->
+<!--                <img-->
+<!--                        *ngIf="!avatarError"-->
+<!--                        [src]="profile.photoUrl"-->
+<!--                        alt="{{ profile.fullName }}"-->
+<!--                        class="profile-avatar"-->
+<!--                        (error)="avatarError = true"-->
+<!--                />-->
+<!--                <div *ngIf="avatarError" class="avatar-placeholder">-->
+<!--                    {{ getInitials(profile.fullName) }}-->
+<!--                </div>-->
+<!--            </div>-->
+
+<!--            &lt;!&ndash; Body: Name, Rank & Details &ndash;&gt;-->
+<!--            <div class="card-body text-center pt-4">-->
+<!--                <h5 class="profile-name text-dark">{{ profile.fullName }}</h5>-->
+<!--                <p class="profile-rank text-muted mb-3">{{ profile.rank }}</p>-->
+<!--                <ul class="profile-details list-unstyled text-dark mb-3">-->
+<!--                    <li class="mb-1"><strong>Service No:</strong> {{ profile.serviceNo }}</li>-->
+<!--                    <li><strong>Unit:</strong> {{ profile.unit }}</li>-->
+<!--                </ul>-->
+<!--                <div class="profile-contact d-flex justify-content-center gap-3 text-muted">-->
+<!--                    <a [href]="'mailto:' + profile.contact.email" aria-label="Email">-->
+<!--                        <i class="bi bi-envelope-fill"></i>-->
+<!--                    </a>-->
+<!--                    <a [href]="'tel:' + profile.contact.phone" aria-label="Phone">-->
+<!--                        <i class="bi bi-telephone-fill"></i>-->
+<!--                    </a>-->
+<!--                </div>-->
+<!--            </div>-->
+
+<!--        </div>-->
+<!--    </div>-->
+
+
+
+<!--    &lt;!&ndash; Right: Info Cards &ndash;&gt;-->
+<!--    <div class="col-12 col-lg-6 d-flex flex-column gap-4">-->
+<!--        <div class="card info-card flex-fill h-100 shadow-sm border d-flex">-->
+<!--            <div class="border-start border-3 border-primary pe-3 me-3"></div>-->
+<!--            <div class="card-body p-4 d-flex justify-content-between align-items-center">-->
+<!--                <div>-->
+<!--                    <h6 class="text-muted mb-1">Total Contribution</h6>-->
+<!--                    <h3 class="mb-0 text-dark">-->
+<!--                        RM {{ data?.totalContribution ? (data.totalContribution | number:'1.2') : '0.00' }}-->
+<!--                        <app-spinner *ngIf="!data?.totalContribution" [start]="true"></app-spinner>-->
+<!--                    </h3>-->
+<!--                </div>-->
+<!--                <div class="text-end text-muted">-->
+<!--                    <small>Latest: {{ latestMonth }}</small>-->
+<!--                </div>-->
+<!--            </div>-->
+<!--        </div>-->
+
+<!--        <div class="card info-card flex-fill h-100 shadow-sm border d-flex">-->
+<!--            <div class="border-start border-3 border-secondary pe-3 me-3"></div>-->
+<!--            <div class="card-body p-4 d-flex justify-content-between align-items-center">-->
+<!--                <div>-->
+<!--                    <h6 class="text-muted mb-1">Total Dividend</h6>-->
+<!--                    <h3 class="mb-0 text-dark">-->
+<!--                        RM {{ data?.totalDividen ? (data.totalDividen | number:'1.2') : '0.00' }}-->
+<!--                        <app-spinner *ngIf="!data?.totalDividen" [start]="true"></app-spinner>-->
+<!--                    </h3>-->
+<!--                </div>-->
+<!--                <div class="text-end text-muted">-->
+<!--                    <small>Latest: {{ latestMonth }}</small>-->
+<!--                </div>-->
+<!--            </div>-->
+<!--        </div>-->
+<!--    </div>-->
+<!--</div>-->
+
+
+
+<div class="row">
+    <div class="col-12 col-xl-12 stretch-card">
+        <div class="row flex-grow-1">
+            <div class="col-md-4 grid-margin stretch-card" tourAnchor="dashboard.totalContribution">
+                <div class="card top-info-design">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-baseline">
+                            <h6 class="card-title mb-3">{{ 'dashboard.totalContribution' | translate }}</h6>
+                        </div>
+                        <div class="row">
+                            <div class="col-12 col-md-12 col-xl-12">
+                                <h3 class="mb-2">
+                                    RM
+                                    @if (isShowAmount === true) {
+                                        {{ (data?.totalContribution ? data?.totalContribution : 0) | number: '1.2' }}
+                                    } @else {
+                                        {{ formatStar }}
+                                    }
+
+                                    @if(accountNo) {
+                                    <app-spinner *ngIf="!data" [start]="true"></app-spinner>
+                                    }
+                                </h3>
+                                <div class="subtitle-color text-white">{{ 'dashboard.latestData' | translate }}
+                                    {{latestMonth}}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 grid-margin stretch-card" tourAnchor="dashboard.totalDividen">
+                <div class="card top-info-design">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-baseline">
+                            <h6 class="card-title mb-3">{{ 'dashboard.totalDividend' | translate }}</h6>
+                        </div>
+                        <div class="row">
+                            <div class="col-12 col-md-12 col-xl-12">
+                                <h3 class="mb-2">
+                                    RM
+                                    @if (isShowAmount === true) {
+                                        {{ (data?.totalDividen ? data?.totalDividen : 0) | number: '1.2' }}
+                                    } @else {
+                                       {{ formatStar }}
+                                    }
+
+                                    @if(accountNo) {
+                                    <app-spinner *ngIf="!data" [start]="true"></app-spinner>
+                                    }
+                                </h3>
+                                <div class="subtitle-color text-white">{{ 'dashboard.latestData' | translate }} {{ latestMonth }}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 grid-margin stretch-card" tourAnchor="dashboard.totalSubmission">
+                <div class="card top-info-design">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-baseline">
+                            <h6 class="card-title mb-3">{{ 'dashboard.totalPendingSubmission' | translate }}</h6>
+                        </div>
+                        <div class="row">
+                            <div class="col-12 col-md-12 col-xl-12">
+                                <h3 class="mb-2">
+                                    @if (isShowAmount === true) {
+                                        {{ (data?.totalPendingSubmission ? data?.totalPendingSubmission : 0) | number: '1.0' }}
+                                    } @else {
+                                        {{ formatStar }}
+                                    }
+
+                                    @if(accountNo) {
+                                    <app-spinner *ngIf="!data" [start]="true"></app-spinner>
+                                    }
+                                </h3>
+                                <div class="subtitle-color text-white">{{ 'dashboard.latestData' | translate }}
+                                    {{ latestMonth}}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div> <!-- row -->
+
+<div class="row">
+    <div [ngClass]="chartColClass + ' '" class=" grid-margin stretch-card">
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-baseline mb-2">
+                    <h6 class="card-title mb-0">{{ 'dashboard.chart1.title' | translate }}</h6>
+                </div>
+                <div class="text-muted">{{ 'dashboard.latestData' | translate }} {{ latestMonth}}</div>
+                <apx-chart
+                        [labels]="chart1.labels"
+                        [series]="chart1.series"
+                        [chart]="chart1.chart"
+                        [colors]="chart1.colors"
+                        [plotOptions]="chart1.plotOptions"
+                        [fill]="chart1.fill"
+                        [dataLabels]="chart1.dataLabels"
+                        [tooltip]="chart1.tooltip"
+                        [responsive]="chart1.responsive">
+                </apx-chart>
+
+                <ul class="list-unstyled mx-3">
+                    <li class="d-flex align-items-center justify-content-between fs-12px" *ngFor="let item of keys1">
+                        <div class="d-flex align-items-center">
+                            <ng-container *ngIf="item.key === 'chart1c1'">
+                                <span class="p-1 ms-1 rounded-circle mx-2 color-account-1"></span>
+                                <span class="me-1">{{ 'dashboard.chart1.lblText1' | translate }}</span>
+                            </ng-container>
+                            <ng-container *ngIf="item.key === 'chart1c2'">
+                                <span class="p-1 ms-1 rounded-circle mx-2 color-account-2"></span>
+                                <span class="me-1">{{ 'dashboard.chart1.lblText2' | translate }}</span>
+                            </ng-container>
+                            @if (currentAccount.accountType == 'COMPULSORY' && !userDto?.userProfile?.snotional){
+                                <ng-container *ngIf="item.key === 'chart1k1'">
+                                    <span class="p-1 ms-1 rounded-circle mx-2 color-account-3"></span>
+                                    <span class="me-1">{{ 'dashboard.chart1.lblText3' | translate }}</span>
+                                </ng-container>
+                                <ng-container *ngIf="item.key === 'chart1k2'">
+                                    <span class="p-1 ms-1 rounded-circle mx-2 color-account-4"></span>
+                                    <span class="me-1">{{ 'dashboard.chart1.lblText4' | translate }}</span>
+                                </ng-container>
+                            }
+                        </div>
+
+
+                            <div>
+
+
+                                <ng-container *ngIf="item.key === 'chart1c1'">
+                                    <h5 class="mb-0 fs-12px text-end">
+                                        RM
+                                        @if (isShowAmount === true) {
+                                        {{ (item.value ? item.value : 0) | number: '1.2-2' }}
+                                        } @else {
+                                        {{ formatStar }}
+                                        }
+                                       </h5>
+                                </ng-container>
+                                <ng-container *ngIf="item.key === 'chart1c2'">
+                                    <h5 class="mb-0 fs-12px text-end">RM
+                                        @if (isShowAmount === true) {
+                                        {{ (item.value ? item.value : 0) | number: '1.2-2' }}
+                                        } @else {
+                                        {{ formatStar }}
+                                        }
+                                    </h5>
+                                </ng-container>
+                                @if (currentAccount.accountType === 'COMPULSORY' && !userDto?.userProfile?.snotional){
+
+                                    <ng-container *ngIf="item.key === 'chart1k1'">
+                                        <h5 class="mb-0 fs-12px text-end">RM
+                                          @if (isShowAmount === true) {
+                                            {{ (item.value ? item.value : 0) | number: '1.2-2' }}
+                                            } @else {
+                                            {{ formatStar }}
+                                            }
+                                        </h5>
+                                    </ng-container>
+                                    <ng-container *ngIf="item.key === 'chart1k2'">
+                                        <h5 class="mb-0 fs-12px text-end">RM
+                                         @if (isShowAmount === true) {
+                                        {{ (item.value ? item.value : 0) | number: '1.2-2' }}
+                                        } @else {
+                                        {{ formatStar }}
+                                        }
+                                        </h5>
+                                    </ng-container>
+                                }
+                            </div>
+
+                    </li>
+                </ul>
+
+                @if(accountNo) {
+                    <app-spinner *ngIf="!data" [start]="true"></app-spinner>
+                } @else {
+                <div class="text-center pt-4">
+                {{ 'common.noItem' | translate }}
+                </div>
+                }
+            </div>
+        </div>
+    </div>
+
+
+    <div [ngClass]="chartColClass + ' '" class="grid-margin stretch-card">
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-baseline mb-2">
+                    <h6 class="card-title mb-0">{{ 'dashboard.chart2.title' | translate }}</h6>
+                </div>
+                <div class="text-muted">{{ 'dashboard.balanceAsAt' | translate }} {{ openingYear}}</div>
+                <apx-chart
+                        [labels]="chart2.labels"
+                        [series]="chart2.series"
+                        [chart]="chart2.chart"
+                        [colors]="chart2.colors"
+                        [plotOptions]="chart2.plotOptions"
+                        [stroke]="chart2.stroke"
+                        [dataLabels]="chart2.dataLabels"
+                        [tooltip]="chart2.tooltip"
+                ></apx-chart>
+                <ul class="list-unstyled mx-5">
+                    <li class="d-flex align-items-center justify-content-between fs-12px" *ngFor="let item of keys2">
+                        <div class="d-flex align-items-center">
+                            <ng-container *ngIf="item.key === 'chart2c1'">
+                                <span class="p-1 ms-1 rounded-circle mx-2 color-account-1"></span>
+                                <span class="me-1">{{ 'dashboard.chart2.lblText1' | translate }}</span>
+                            </ng-container>
+
+                            <ng-container *ngIf="item.key === 'chart2c2'">
+                                <span class="p-1 ms-1 rounded-circle mx-2 color-account-3"></span>
+                                <span class="me-1">{{ 'dashboard.chart2.lblText2' | translate }}</span>
+                            </ng-container>
+                        </div>
+
+                        <div>
+                            <h5 class="mb-0 fs-12px text-end">RM
+                                @if (isShowAmount === true) {
+                                {{ item.value | number: '1.2-2' }}
+                                } @else {
+                                 {{ formatStar }}
+                                }
+                                </h5>
+                        </div>
+                    </li>
+                </ul>
+                @if(accountNo) {
+                <app-spinner *ngIf="!data" [start]="true"></app-spinner>
+                } @else {
+                <div class="text-center pt-4">
+                {{ 'common.noItem' | translate }}
+                </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    @if (currentAccount && currentAccount.accountType == 'COMPULSORY'){
+        <div [ngClass]="chartColClass + ' '" class="grid-margin stretch-card">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-baseline mb-2">
+                        <h6 class="card-title mb-0"> {{ 'dashboard.chart3.title' | translate }}</h6>
+                    </div>
+                    <div class="text-muted">{{ 'dashboard.latestData' | translate }}
+                        {{ latestMonth}}</div>
+                    <apx-chart
+                            [series]="chart3.series"
+                            [chart]="chart3.chart"
+                            [labels]="chart3.labels"
+                            [colors]="chart3.colors"
+                            [plotOptions]="chart3.plotOptions"
+                            [fill]="chart3.fill"
+                            [stroke]="chart3.stroke"
+                            [legend]="chart3.legend"
+                            [dataLabels]="chart3.dataLabels"
+                            [tooltip]="chart3.tooltip"
+                            [yaxis]="chart3.yaxis"
+                    >
+                    </apx-chart>
+                    <ul class="list-unstyled mx-3">
+                        <li class="d-flex align-items-center justify-content-between fs-12px" *ngFor="let item of keys3">
+                            <div class="d-flex align-items-center">
+                                <ng-container *ngIf="item.key === 'chart3c1'">
+                                    <span class="p-1 ms-1 rounded-circle mx-2 color-account-1"></span>
+                                    <span class="me-1">{{ 'dashboard.chart3.lblText1' | translate }}</span>
+                                </ng-container>
+                                <ng-container *ngIf="item.key === 'chart3c2'">
+                                    <span class="p-1 ms-1 rounded-circle mx-2 color-account-3"></span>
+                                    <span class="me-1">{{ 'dashboard.chart3.lblText2' | translate }}</span>
+                                </ng-container>
+                            </div>
+                            <div class="ms-auto text-end">
+                                <h5 class="mb-0 fs-12px">RM
+                                     @if (isShowAmount === true) {
+                                        {{ (item.value ? item.value : 0) | number: '1.2-2' }}
+                                        } @else {
+                                        {{ formatStar }}
+                                         }
+                                </h5>
+                            </div>
+                        </li>
+                    </ul>
+                    @if(accountNo) {
+                        <app-spinner *ngIf="!data" [start]="true"></app-spinner>
+                    } @else {
+                        <div class="text-center pt-4">
+                            {{ 'common.noItem' | translate }}
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<div class="row">
+    <div class="col-lg-12 col-xl-8 grid-margin stretch-card">
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between mb-3">
+                    <h6 class="card-title mb-0">{{ 'dashboard.dividend.title' | translate }}</h6>
+                    <div>
+                        <select class="form-select" id="yearFilter" [(ngModel)]="selectedYear"
+                                (change)="onDividendYearChange($event.target.value)">
+                            <option *ngFor="let year of years" [value]="year">{{ year }}</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="row g-3">
+                    <div class="col-12 col-md-6" *ngFor="let item of filteredDividendData">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <h6>{{ 'dashboard.dividend.year' | translate }}: {{ item.year }}</h6>
+                                </div>
+                                <hr>
+                                <div>
+<!--                                    <div class="d-flex justify-content-between mb-1">
+                                        <span>{{ 'dashboard.dividend.caAmount' | translate }}:</span>
+                                        <span>RM {{ 0 | number:'1.2-2' }}</span>
+                                    </div>
+                                    <div class="d-flex justify-content-between mb-1">
+                                        <span>{{ 'dashboard.dividend.ckAmount' | translate }}:</span>
+                                        <span>RM {{ 0 | number:'1.2-2' }}</span>
+                                    </div>-->
+                                    <div class="d-flex justify-content-between mb-0">
+                                        <span>{{ 'dashboard.dividend.totalAmount' | translate }}:</span>
+                                        <span>RM
+                                            @if (isShowAmount === true) {
+                                            {{ item.dividendAmount | number:'1.2-2' }}
+                                            } @else {
+                                            {{ formatStar }}
+                                            }
+                                          </span>
+                                    </div>
+
+                                    <div class="d-flex justify-content-between mb-0">
+                                        <span>Kadar Dividen:</span>
+                                        <span>
+                                            {{ item.dividendRate | number:'1.2-2' }} %
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    @if(accountNo) {
+                        <app-spinner *ngIf="!data" [start]="true"></app-spinner>
+                    } @else {
+                        <div class="text-center pt-4">{{ 'common.noItem' | translate }}</div>
+                    }
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-12 col-xl-4 grid-margin stretch-card">
+        <div class="card">
+            <div class="card-body">
+                <div class="row mb-2">
+                    <div class="col-md-12">
+                        <h6 class="card-title mb-0"> {{ 'dashboard.preEligibilityInService' | translate }}</h6>
+                    </div>
+                    <div class="col-md-12">
+                        <app-pre-eligibility [eligibilityList]="inServices"></app-pre-eligibility>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div> <!-- row -->
+
+<div class="row">
+    <div class="col-lg-12 col-xl-12 grid-margin stretch-card">
+        <div class="card">
+            <div class="card-body">
+                <div class="container px-0">
+                    <div class="d-flex justify-content-between align-items-baseline mb-3">
+                        <h6 class="card-title mb-0">{{ 'dashboard.withdrawalSubmission' | translate }}</h6>
+                    </div>
+
+                    <ul class="list-group">
+                        <!-- Header Row -->
+                        <li class="mobile-hide list-group-item d-none d-md-flex bg-primary">
+                            <div class="col-md-2 text-header">{{ 'dashboard.refNo' | translate }}</div>
+                            <div class="col-md-2 text-header">{{ 'dashboard.submissionDate' | translate }}</div>
+                            <div class="col-md-2 text-header">{{ 'dashboard.withdrawalType' | translate }}</div>
+                            <div class="col-md-2 text-header">{{ 'dashboard.requestedAmount' | translate }}</div>
+                            <div class="col-md-2 text-header">{{ 'dashboard.paidDate' | translate }}</div>
+                            <div class="col-md-2 text-header text-center">{{ 'dashboard.status.title' | translate }}</div>
+                        </li>
+
+                        <!-- Data Rows -->
+                        <li *ngFor="let item of data?.withdrawalSubmissionList"
+                                class="list-group-item d-flex flex-column flex-md-row">
+                            <div class="col-md-2 d-flex flex-column">
+                                <span class="fw-bold text-primary">
+                                  <span class="text-black fw-bold desktop-hide">{{ 'dashboard.refNo' | translate }}: </span>
+                                  <a href="#" (click)="viewWithdrawal(item); $event.preventDefault()" class="text-decoration-none">
+                                    {{ item.withdrawalRefNo }}
+                                  </a>
+                                </span>
+                            </div>
+                            <div class="col-md-2 d-flex flex-column">
+                                <span>
+                                  <span class="fw-bold desktop-hide">{{ 'dashboard.submissionDate' | translate }}:</span>
+                                    {{ item.submissionDate | date : 'dd/MM/yyyy' }}
+                                </span>
+                            </div>
+                            <div class="col-md-2 d-flex flex-column">
+                                <span>
+                                   <span class="fw-bold desktop-hide">{{ 'dashboard.withdrawalType' | translate }}:</span>
+                                    {{ getWithdrawalTypeString(item.withdrawalType) }}
+                                </span>
+                            </div>
+                            <div class="col-md-2 d-flex flex-column">
+                                <span>
+                                  <span class="fw-bold desktop-hide">{{ 'dashboard.total' | translate }}:</span>
+                                    <span *ngIf="item?.approvedAmount > 0"> RM {{ item?.approvedAmount ? (item?.approvedAmount | number: '1.2-2') : '0.00' }} </span>
+                                    <span *ngIf="item?.approvedAmount == 0"> - </span>
+                                </span>
+                            </div>
+                            <div class="col-md-2 d-flex flex-column">
+                                <span>
+                                   <span class="fw-bold desktop-hide">{{ 'dashboard.paidDate' | translate }}:</span>
+                                    {{ (item?.paidDate | date:'dd MMMM yyyy':'':'ms') || '-' }}
+                                </span>
+                            </div>
+                            <div class="col-md-2 d-flex flex-column mt-2 mt-md-0 text-center">
+                                                              <span class="badge rounded-pill px-3 py-2"
+                                                                    [ngClass]="getBadgeClass(item.status)">
+                                  {{ getDisplayStatus(item.status) | translate }}
+                                </span>
+                            </div>
+                        </li>
+
+                        <!-- No item fallback -->
+                        <li *ngIf="data?.withdrawalSubmissionList?.length === 0 || !accountNo" class="list-group-item text-center">
+                            {{ 'common.noItem' | translate }}
+                        </li>
+                    </ul>
+
+                    @if(accountNo) {
+                    <app-spinner *ngIf="!data" [start]="true"></app-spinner>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-12 col-xl-12 grid-margin stretch-card">
+        <div class="card">
+            <div class="card-body">
+                <div class="container px-0">
+                    <div class="d-flex justify-content-between align-items-baseline mb-3">
+                        <h6 class="card-title mb-0">{{ 'contribution.listing.title' | translate }}</h6>
+                    </div>
+
+                    <ul class="list-group">
+                        <!-- Header Row -->
+                        <li class="mobile-hide list-group-item d-none d-md-flex bg-primary">
+                            <div class="col-md-2 text-header">{{ 'contribution.listing.refNo' | translate }}</div>
+                            <div class="col-md-2 text-header">{{ 'contribution.listing.submissionDate' | translate }}</div>
+                            <div class="col-md-2 text-header">{{ 'contribution.listing.revisionType' | translate }}</div>
+                            <div class="col-md-2 text-header">{{ 'contribution.listing.effectiveMonth' | translate }}</div>
+                            <div class="col-md-2 text-header">{{ 'contribution.listing.total' | translate }}</div>
+                            <div class="col-md-2 text-header text-center"> {{ 'contribution.listing.status.title' | translate }}</div>
+                        </li>
+
+                        <!-- Data Rows -->
+                        <li *ngFor="let item of contributionList" class="list-group-item d-flex flex-column flex-md-row">
+                            <div class="col-md-2 d-flex flex-column">
+                                <span class="fw-bold text-primary">
+                                  <span class="text-black fw-bold desktop-hide">{{ 'dashboard.refNo' | translate }}: </span>
+                                       <a href="#" (click)="viewContribution(); $event.preventDefault()" class="text-decoration-none">
+                                      {{ item?.contributionNo ? item?.contributionNo : item?.referenceNo }}
+                                    </a>
+                                </span>
+                            </div>
+                            <div class="col-md-2 d-flex flex-column">
+                                   <span>
+                                    <strong class="desktop-hide">{{ 'contribution.listing.submissionDate' | translate }}:</strong>
+                                       <span class="text-uppercase">{{ item?.requestedDate | customDate: 'dd MMMM yyyy' }}</span>
+                                  </span>
+                            </div>
+                            <div class="col-md-2 d-flex flex-column">
+                                 <span>
+                                    <strong class="desktop-hide">{{ 'contribution.listing.revisionAction' | translate }}:</strong>
+                                      <span *ngIf="item?.revisionAction === 'start'" class="text-uppercase">
+                                    {{ langService.currentLocale === 'Malay' ? 'Mula Caruman' : 'Start Contribution' }}
+                                  </span>
+                                <span *ngIf="item?.revisionAction === 'stop'" class="text-uppercase">
+                                    {{ langService.currentLocale === 'Malay' ? 'Tamat Caruman' : 'Stop Contribution' }}
+                                    </span>
+                                <span *ngIf="item?.revisionAction === 'amend'" class="text-uppercase">
+                                    {{ langService.currentLocale === 'Malay' ? 'Perubahan Caruman' : 'Revise Contribution' | uppercase}}
+                                  </span>
+                                  </span>
+                            </div>
+                            <div class="col-md-2 d-flex flex-column">
+                              <span>
+                                    <strong class="desktop-hide"> {{ 'contribution.listing.effectiveMonth' | translate }}: </strong>
+                                  <span class="text-uppercase">{{ item?.selectedDate | customDate: 'MMM yyyy' }} </span>
+                                  </span>
+                            </div>
+                            <div class="col-md-2 d-flex flex-column">
+                                <span>
+                                     <strong class="fw-bold desktop-hide">{{ 'contribution.listing.total' | translate }}: RM</strong>
+                                    {{ item?.amount ? (item?.amount | number: '1.2-2') : '0.00' }}
+                                </span>
+                            </div>
+                            <div class="col-md-2 d-flex flex-column mt-2 mt-md-0 text-center">
+                                  <span class="badge rounded-pill px-3 py-2"
+                                        [ngClass]="getContributionBadgeClass(item)">
+                                    {{ getDisplayContributionStatus(item) | translate }}
+                                  </span>
+                            </div>
+                        </li>
+
+                        <!-- No item fallback -->
+                        <li *ngIf="contributionList?.length === 0 && !accountNo" class="list-group-item text-center">
+                            {{ 'common.noItem' | translate }}
+                        </li>
+                    </ul>
+
+                    @if(accountNo) {
+                    <app-spinner *ngIf="!data" [start]="true"></app-spinner>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+

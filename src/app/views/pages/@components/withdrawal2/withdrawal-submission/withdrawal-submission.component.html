@@ -1,0 +1,57 @@
+<div class="container py-5">
+    <div class="row align-items-center gx-5">
+        <!-- Left panel -->
+        <div class="col-12 col-lg-6 mb-5 mb-lg-0">
+            <div class="text-center px-4">
+                <div class="icon-wrapper mb-4">
+                    <i class="bx bx-check-circle"></i>
+                </div>
+                <h2 class="fw-bold mb-2">{{'withdrawal2.submission.message'|translate}}</h2>
+                <p class="text-muted">
+                    {{'withdrawal2.submission.text1'|translate}}
+                    {{ withdrawalHistory?.creationTime | date:'dd MM yyyy' }}
+                    {{'withdrawal2.submission.text2'|translate}} {{ withdrawalHistory?.creationTime | date:'h:mm a' }}
+                </p>
+            </div>
+        </div>
+
+        <!-- Right panel -->
+        <div class="col-12 col-lg-6">
+            <div class="card status-card shadow-sm">
+                <div class="card-body">
+                    <p class="text-primary small mb-1 text-center">{{'withdrawal2.submission.titleStatus'|translate}}</p>
+                    <h3 class="text-center mb-4">{{'withdrawal2.submission.status'|translate}}</h3>
+                    <hr>
+
+                    <dl class="row mb-4">
+                        <dt class="col-6">{{'withdrawal2.submission.referenceNo'|translate}}</dt>
+                        <dd class="col-6 text-end">{{ withdrawalDto?.referenceNo }}</dd>
+
+                        <dt class="col-6">{{'withdrawal2.submission.withdrawalType'|translate}}</dt>
+                        <dd class="col-6 text-end">{{ getWithdrawalTypeString(withdrawalDto?.withdrawalType) }}</dd>
+
+                        <dt class="col-6">{{'withdrawal2.submission.amount'|translate}}</dt>
+                        <dd class="col-6 text-end">RM {{ withdrawalDto?.amount | number:'1.2-2' }}</dd>
+                    </dl>
+
+                    <div class="small mb-4">
+                        <p>
+                            {{'withdrawal2.submission.description1'|translate}}
+                        </p>
+                        <p>
+                            {{'withdrawal2.submission.description2'|translate}} <strong> {{'withdrawal2.submission.description3'|translate}}</strong>.
+                        </p>
+                        <p>
+                            <strong>{{'withdrawal2.submission.description4'|translate}}:</strong>
+                            {{'withdrawal2.submission.description5'|translate}}
+                        </p>
+                    </div>
+
+                    <div class="d-grid gap-3">
+                        <button class="btn btn-primary" (click)="back()">{{'withdrawal2.submission.btnView'|translate}}</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,406 @@
+<div class="d-flex justify-content-between align-items-center flex-wrap grid-margin">
+    <div>
+        <h4 class="mb-3 mb-md-0">{{ 'contribution.voluntary.title' | translate }}</h4>
+    </div>
+</div>
+
+<div class="m-0">
+    <div class="card shadow rounded">
+        <div class="card-body p-0 ">
+            <!-- Primary Progress Bar -->
+            <div class="px-4 py-4">
+                <div class="progress desktop-hide" style="height: 5px;" *ngIf="currentStep!= 4">
+                    <div
+                            class="progress-bar bg-primary"
+                            role="progressbar"
+                            [style.width.%]="getProgressPercent()"
+                            aria-valuemin="0"
+                            aria-valuemax="100"
+                    ></div>
+                </div>
+                <div class="stepper-container px-4 py-4 mobile-hide" *ngIf="currentStep!= 4">
+                    <div class="d-flex flex-wrap justify-content-between stepper">
+                        <div *ngFor="let step of stepHeaders; let i = index"
+                             class="step-box d-flex align-items-center m-0">
+                            <!-- Boxed Step Number -->
+                            <div class="step-box-number shadow " [class.active]="currentStep === i + 1"
+                                 [class.inactive]="currentStep !== i + 1">
+                                {{ i + 1 }}
+                            </div>
+                            <!-- Step Text -->
+                            <div class="step-box-text ms-3">
+                                <h6 [class.active-text]="currentStep === i + 1" class="text-uppercase fs-12px">{{ step.title|translate }}</h6>
+                                <small [class.inactive-text]="currentStep !== i + 1">{{ step.subtitle|translate }}</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <form class="forms-sample p-4" #form="ngForm" (ngSubmit)="onSubmit(form)" *ngIf="vc">
+                    <div [ngSwitch]="currentStep">
+                        <div *ngSwitchCase="1">
+                            <div class="p-2 border rounded shadow-sm bg-white mb-4">
+                               <div class="card-header card-header bg-primary text-white fw-semibold rounded text-uppercase">
+                                   {{'contribution.voluntary.section1.title' | translate}}
+                               </div>
+                                <!-- Personal Information Section -->
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-md-4 mb-3">
+                                            <label class="form-label">{{'contribution.voluntary.section1.fullName' | translate }} : </label>
+                                            <div class="text-secondary text-uppercase">
+                                                {{userDto?.userProfile?.fullName | uppercase}}
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-4 mb-3">
+                                            <label class="form-label">{{'contribution.voluntary.section1.icNo' | translate }} : </label>
+                                            <div class="text-uppercase text-secondary">
+                                                {{userDto?.userProfile?.icNo}}
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-4 mb-3">
+                                            <label class="form-label">{{'contribution.voluntary.section1.militaryNo' | translate }} : </label>
+                                            <div class="text-uppercase text-secondary">
+                                                {{userDto?.userProfile?.militaryNo}}
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="row">
+                                        <div class="col-md-4 mb-3">
+                                            <label class="form-label">{{'contribution.voluntary.section1.phoneNo' | translate }} : </label>
+                                            <div class="text-uppercase text-secondary">
+                                                {{userDto?.userProfile?.phone}}
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-4 mb-3">
+                                            <label class="form-label">{{'contribution.voluntary.section1.email' | translate }} : </label>
+                                            <div class="text-secondary">
+                                                {{userDto?.userProfile?.email}}
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-4 mb-3">
+                                            <label class="form-label">{{'contribution.voluntary.section1.address' | translate }} : </label>
+                                            <div class="text-uppercase text-secondary">
+                                                {{userDto?.userProfile | formatAddress | uppercase}}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div *ngSwitchCase="2">
+                            <div class="p-2 border rounded shadow-sm bg-white mb-3">
+                                <div class="card-header card-header bg-primary text-white fw-semibold rounded text-uppercase">
+                                    {{'contribution.voluntary.section2.title' | translate}}
+                                </div>
+                                <div class="card-body">
+                                    <div class="row mb-3">
+                                    <!-- Revision Action -->
+                                    <div class="col-md-6 mb-3">
+                                        <label for="revisionAction" class="form-label"
+                                               [ngClass]="{'text-danger': (form.submitted || revisionAction.touched) && !revisionAction.valid}">
+                                            {{ 'contribution.voluntary.section2.revisionAction' | translate }}
+                                            <span class="text-danger">*</span> :
+                                        </label>
+                                        <select id="revisionAction"
+                                                class="form-select"
+                                                name="revisionAction"
+                                                required
+                                                #revisionAction="ngModel"
+                                                [(ngModel)]="selectedAction"
+                                                (change)="onSelectedAction()">
+                                            <option *ngFor="let item of filteredRevisionActions"
+                                                    [value]="item.value">
+                                                {{ item.label | translate }}
+                                            </option>
+                                        </select>
+                                        <div *ngIf="(form.submitted || revisionAction.touched) && revisionAction.invalid"
+                                             class="text-danger small mt-1">
+                                            {{ 'error.isRequired' | translate }}
+                                        </div>
+                                    </div>
+
+                                    <!-- Effective Month -->
+                                    <div class="col-md-6 mb-3">
+                                        <label for="selectedDate" class="form-label"
+                                               [ngClass]="{'text-danger': (form.submitted || selectedDate.touched) && !selectedDate.valid}">
+                                            <span *ngIf="selectedAction !== 'stop'">{{ 'contribution.voluntary.section2.effectiveMonth.start' | translate }}</span>
+                                            <span *ngIf="selectedAction === 'stop'">{{ 'contribution.voluntary.section2.effectiveMonth.stop' | translate }}</span>
+                                            <span class="text-danger"> *</span> :
+                                        </label>
+                                        <select class="form-select"
+                                                [(ngModel)]="vc.selectedDate"
+                                                id="selectedDate"
+                                                name="selectedDate"
+                                                required
+                                                #selectedDate="ngModel"
+                                                [ngClass]="{'is-invalid': (form.submitted || selectedDate.touched) && selectedDate.invalid}">
+                                            <option value="" disabled selected>{{ 'contribution.voluntary.section2.lblSelect' | translate }}</option>
+                                            <option *ngFor="let date of availableMonths" [value]="date">
+                                                {{ date | customDate: 'MMMM yyyy' }}
+                                            </option>
+                                        </select>
+
+                                        <div *ngIf="(form.submitted || selectedDate.touched) && selectedDate.invalid" class="text-danger small mt-1">
+                                                {{ 'error.isRequired' | translate }}
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-6 mb-3" *ngIf="selectedAction !== 'stop'">
+                                        <label class="col-form-label form-label" [ngClass]="{'text-danger': (form.submitted || amount.touched) && !amount.valid}">
+                                            <span *ngIf="selectedAction === 'start' || selectedAction === ''">{{'contribution.voluntary.section2.amount.start' | translate  }}</span>
+                                            <span *ngIf="selectedAction === 'amend'">{{'contribution.voluntary.section2.amount.amend' | translate  }}</span>
+                                            <span *ngIf="selectedAction === 'resume'">{{'contribution.voluntary.section2.amount.resume' | translate  }}</span>
+                                            <span *ngIf="selectedAction !== 'stop'" class="text-danger"> *</span> :
+                                        </label>
+                                        <div class="col-md-12">
+                                            <div class="input-group">
+                                                <span class="input-group-text">RM</span>
+                                                <input type="number"
+                                                       class="form-control text-end"
+                                                       name="amount"
+                                                       #amount="ngModel"
+                                                       placeholder="{{ 'contribution.voluntary.section2.amount.val' | translate }}"
+                                                       [(ngModel)]="vc.amount"
+                                                       (input)="onInput($event)"
+                                                       [disabled]="selectedAction === 'stop'"
+                                                       [required]="selectedAction !== 'stop'"
+                                                       [pattern]="selectedAction !== 'stop' ? '^([5-9]?[05]|[1-9][0-9]*[05])$' : null"
+                                                       [min]="selectedAction !== 'stop' ? minContributionAmount : null"
+                                                       [ngClass]="{'is-invalid': (form.submitted || amount.touched) && amount.invalid && selectedAction !== 'stop'}"
+                                                />
+                                            </div>
+                                            <div class="text-muted small mt-1" *ngIf="selectedAction === 'amend'">
+                                                <strong>Info:</strong> {{'contribution.commitment.voluntaryContribution'| translate}}:
+                                                RM {{(commitment.voluntaryContribution || 0) | number : '1.2-2'}}
+                                            </div>
+                                        </div>
+                                        <div *ngIf="(form.submitted || amount.touched) && amount.invalid" class="text-danger small mt-1">
+                                            <ul>
+                                                <li *ngIf="amount.errors?.required">{{ 'error.isRequired' | translate }}</li>
+                                                <li *ngIf="amount.errors?.min">{{ 'contribution.commitment.minAmountError' | translate }}{{minContributionAmount | number : '1.2-2'}}</li>
+                                                <li *ngIf="amount.errors?.pattern">{{ 'contribution.commitment.multipleOfFiveError' | translate }}</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div *ngSwitchCase="3">
+                            <div class="p-2 border rounded shadow-sm bg-white">
+                                <!-- Contribution Information Section -->
+                                <div class="card-header bg-primary text-white fw-semibold rounded text-uppercase">{{ 'contribution.voluntary.section2.title' | translate  }}</div>
+                                <div class="card-body g-3">
+                                    <div class="row">
+                                        <div class="col-md-4 mb-3">
+                                            <label class="form-label">{{'contribution.summary.fullName' | translate }} : </label>
+                                            <div class="text-uppercase text-secondary">
+                                                {{userDto?.userProfile?.fullName}}
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4 mb-3">
+                                            <label class="form-label">{{'contribution.summary.icNo' | translate }} : </label>
+                                            <div class="text-uppercase text-secondary">
+                                                {{userDto.userProfile.icNo}}
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4 mb-3">
+                                            <label class="form-label">{{'contribution.summary.militaryNo' | translate }} : </label>
+                                            <div class="text-uppercase text-secondary">
+                                                {{userDto.userProfile.militaryNo}}
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-4 mb-3">
+                                            <label class="form-label">{{'contribution.summary.phoneNo' | translate }} : </label>
+                                            <div class="text-uppercase text-secondary">
+                                                {{userDto.userProfile.phone}}
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4 mb-3">
+                                            <label class="form-label">{{'contribution.summary.email' | translate }} : </label>
+                                            <div class="text-secondary">
+                                                {{userDto.userProfile.email}}
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4 mb-3">
+                                            <label class="form-label">{{'contribution.summary.address' | translate }} : </label>
+                                            <div class="text-uppercase text-secondary">
+                                                {{userDto.userProfile | formatAddress}}
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-4 mb-3">
+                                            <label class="form-label">
+                                                {{'contribution.summary.revisionAction' | translate  }} : </label>
+                                            <div class="text-uppercase text-secondary">
+                                                <span *ngIf="vc?.revisionAction === 'start'">
+                                                    {{ langService.currentLocale === 'Malay' ? 'Mula Caruman' : 'Start Contribution' | uppercase}}
+                                                  </span>
+                                                <span *ngIf="vc?.revisionAction === 'stop'">
+                                                    {{ langService.currentLocale === 'Malay' ? 'Tamat Caruman' : 'Stop Contribution' | uppercase}}
+                                                  </span>
+                                                <span *ngIf="vc?.revisionAction === 'amend'">
+                                                    {{ langService.currentLocale === 'Malay' ? 'Perubahan Caruman' : 'Revise Contribution' | uppercase}}
+                                                  </span>
+                                                <span *ngIf="vc?.revisionAction === 'resume'">
+                                                    {{ langService.currentLocale === 'Malay' ? 'Meneruskan Caruman' : 'Resume Contribution' | uppercase}}
+                                                  </span>
+                                            </div>
+                                         </div>
+                                        <div class="col-md-4 mb-3">
+                                            <label class="form-label">
+                                                {{'contribution.summary.requestedDate' | translate  }} :
+                                            </label>
+                                            <div class="text-uppercase text-secondary">
+                                                {{vc?.requestedDate | customDate : 'dd MMMM yyyy'}}
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4 mb-3">
+                                            <label class="form-label" *ngIf="vc?.revisionAction !== 'stop'">
+                                                {{'contribution.summary.effectiveMonth.voluntary.start' | translate  }} :
+                                            </label>
+                                            <label class="form-label" *ngIf="vc?.revisionAction === 'stop'">
+                                                {{'contribution.summary.effectiveMonth.voluntary.stop' | translate  }} :
+                                            </label>
+                                            <div class="text-uppercase text-secondary">
+                                                 {{vc?.selectedDate | customDate : 'MMMM yyyy'}}
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-4 mb-3" *ngIf="vc?.revisionAction === 'amend'">
+                                            <label class="form-label">
+                                                {{'contribution.summary.amount.voluntary.existing' | translate  }} :
+                                            </label>
+                                            <div class="text-uppercase text-secondary">
+                                                 RM {{(vc?.existingAmount ? vc?.existingAmount : 0) | number : '1.2-2' }}
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4 mb-3" *ngIf="vc?.revisionAction !== 'stop'">
+                                            <label class="form-label">
+                                                <span *ngIf="vc.revisionAction === 'start' || vc.revisionAction === ''">{{'contribution.summary.amount.voluntary.start' | translate  }}</span>
+                                                <span *ngIf="vc.revisionAction === 'amend'">{{'contribution.summary.amount.voluntary.amend' | translate  }}</span>
+                                                <span *ngIf="vc.revisionAction === 'resume'">{{'contribution.summary.amount.voluntary.resume' | translate  }}</span> :
+                                            </label>
+                                            <div class="text-uppercase text-secondary">
+                                                 RM {{(vc?.amount ? vc?.amount : 0) | number : '1.2-2' }}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Declaration & Confirmation Section -->
+                                <div class="card-header bg-primary text-white fw-semibold rounded text-uppercase">
+                                    {{'contribution.voluntary.section3.title' | translate  }}
+                                </div>
+
+                                <div class="card-body">
+                                    <p class="fw-bold">
+                                      {{'contribution.voluntary.section3.subtitle'|translate}}
+                                    </p>
+                                    <div class="form-check mt-3">
+                                        <input class="form-check-input custom-bold-checkbox"
+                                               type="checkbox"
+                                               [(ngModel)]="isConfirmed"
+                                               name="confirmed"
+                                               required
+                                               #confirmed="ngModel"
+                                               [ngClass]="{'is-invalid': (form.submitted || confirmed.touched) && confirmed.invalid}">
+
+                                        <label class="form-check-label text-muted ">
+                                            {{'contribution.voluntary.section3.checkbox1'|translate}}
+                                        </label>
+                                    </div>
+
+                                    <div class="form-check mt-3">
+                                        <input class="form-check-input custom-bold-checkbox"
+                                               type="checkbox"
+                                               [(ngModel)]="isConfirmed2"
+                                               name="confirmed2"
+                                               required
+                                               #confirmed2="ngModel"
+                                               [ngClass]="{'is-invalid': (form.submitted || confirmed2.touched) && confirmed2.invalid}">
+
+                                        <label class="form-check-label text-muted " >
+                                            {{'contribution.voluntary.section3.checkbox2'|translate}}
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div *ngSwitchCase="4" class="d-flex flex-column align-items-center justify-content-center">
+                            <app-contribution-submission [contributionDto]="vc">
+                            </app-contribution-submission>
+                        </div>
+                        <!-- Navigation Buttons -->
+                        <div class="d-flex flex-column align-items-center mt-2">
+                            <p class="fw-bold mb-2" *ngIf="currentStep == 3">
+                                {{'contribution.voluntary.section3.sendMyDigitalID'|translate}}
+                            </p>
+                            <div class="d-flex flex-column gap-2" style="width: 250px;">
+                                <div class="text-center mb-3" *ngIf="currentStep == 3">
+                                    <button type="button"
+                                            class="mydigitalid-btn w-100 zoom-hover"
+                                            (click)="onSubmit(form)">
+                                        <img src="images/logo/mydid.png" alt="MyDigitalID"/>
+                                    </button>
+                                </div>
+                                <div class="text-center" *ngIf="currentStep < 3">
+                                    <button type="button"
+                                            class="btn btn-primary rounded-pill d-flex align-items-center justify-content-center custom-button w-100"
+                                            [ngClass]="{ 'btn-grey-disabled': disabledNext || isSubmitting }"
+                                            [disabled]="disabledNext || isSubmitting"
+                                            (click)="nextStep(form)">
+                                        <ng-container *ngIf="!isSubmitting; else loading">
+                                        {{ 'contribution.voluntary.btnSaveNext' | translate }}
+                                        </ng-container>
+                                        <ng-template #loading>
+                                            <span
+                                                    class="spinner-border spinner-border-sm me-2"
+                                                    role="status"
+                                                    aria-hidden="true"
+                                            ></span>
+                                            <span>{{'contribution.summary.declaration.loading' | translate }}...</span>
+                                        </ng-template>
+                                    </button>
+                                </div>
+                                <app-btn-process *ngIf="currentStep < 4 && currentStep != 1"
+                                                 type="button"
+                                                 [btnClass]="'btn-light w-100'"
+                                                 [disabled]="currentStep === 1"
+                                                 text=" {{ 'contribution.voluntary.btnPrevious' | translate }}"
+                                                 (click)="previousStep()">
+                                </app-btn-process>
+                                <app-btn-process *ngIf="currentStep == 1 || currentStep != 4"
+                                                 type="button"
+                                                 [btnClass]="'custom-danger w-100'"
+                                                 text=" {{'contribution.voluntary.btnCancel' | translate }}"
+                                                 (click)="backToMain()">
+                                </app-btn-process>
+                                @if(!isProd) {
+                                <app-btn-process [start]="isSubmitting" *ngIf="currentStep === 3"
+                                                 type="submit"
+                                                 [btnClass]="'custom-danger w-100'"
+                                                 text="{{ 'contribution.voluntary.btnSubmit' | translate }}"
+                                                 (click)="onSubmitByPass(form)">
+                                </app-btn-process>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            @if (isLoading) {
+                <app-spinner [start]="isLoading"></app-spinner>
+            }
+        </div>
+    </div>
+</div>

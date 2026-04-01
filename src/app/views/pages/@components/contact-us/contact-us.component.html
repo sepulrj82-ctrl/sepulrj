@@ -1,0 +1,247 @@
+<div class="row mb-3 position-relative">
+    <div class="col-12">
+        <div class="map-title-container">
+            <div class="h1 contact-us-title text-center">
+                {{ 'contactUs.title' | translate }}
+            </div>
+        </div>
+
+    </div>
+</div>
+
+
+<!-- FLOATING CARDS -->
+<div class="row justify-content-center mt-5 mb-5" style="padding-top: 150px;">
+    <div class="col-12 d-flex justify-content-center">
+        <div class="row w-100 d-flex justify-content-center gap-3 floating-cards" style="max-width: 900px;">
+
+            <!-- Email Card -->
+            <div class="col-md-3 col-sm-6">
+                <div class="card text-center shadow white-border rounded-4 floating-card">
+                    <div class="card-body">
+                        <div class="icon-box-gray mx-auto mb-3">
+                            <i class="feather icon-mail" style="font-size: 3rem;"></i>
+                        </div>
+                        <div class="text-white mt-2">
+                            <a [href]="generateEmailLink()" target="_blank" class="d-block mt-3 text-primary">
+                                <h5>{{ contactUs?.email }}</h5>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Whatsapp Card -->
+            <div class="col-md-3 col-sm-6">
+                <div class="card text-center shadow white-border rounded-4 floating-card">
+                    <div class="card-body">
+                        <div class="icon-box-gray mx-auto mb-3">
+                            <i class="bx bx-support" style="font-size: 3rem;"></i>
+                        </div>
+                        <div class="text-white mt-2">
+                            <a href="tel:{{ contactUs.phoneNo }}" target="_blank" class="d-block mt-3 text-primary">
+                                <h5 class="d-inline">{{ contactUs.phoneNo }}</h5>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Phone Card -->
+            <div class="col-md-3 col-sm-6">
+                <div class="card text-center shadow white-border rounded-4 floating-card">
+                    <div class="card-body">
+                        <div class="icon-box-gray mx-auto mb-3">
+                            <i class="bx bxl-whatsapp" style="font-size: 3rem;"></i>
+                        </div>
+                        <div class="text-white mt-2">
+                            <a href="{{ generateWhatsappLink() }}" target="_blank" class="d-block mt-3 text-primary">
+                                <h5 class="d-inline">{{ contactUs.hotlineNo }}</h5>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card shadow-lg border-0">
+            <div class="text-center text-black mt-4 mb-5">
+                <h2> {{'contactUs.visitUs'|translate}}</h2>
+            </div>
+
+            <div class="card-body pt-0">
+                <div class="row g-4 mb-4 align-items-stretch" *ngFor="let location of contactUs.contactLocations">
+                    <!-- LEFT: Contact Details -->
+                    <div class="col-12 col-lg-7">
+                        <div class="contact-list border rounded-4 p-4 h-100 bg-white shadow-sm">
+                            <!-- Address + Map/Waze in a single side-by-side row -->
+                            <div class="row mb-4 align-items-start">
+
+                                <!-- LEFT: Address -->
+                                <div class="col-12 col-md-8">
+                                    <i class="feather icon-map-pin me-2 fs-4 text-primary"></i>
+                                    <strong class="fs-5">
+                                        @if (langService.currentLocale === 'Malay') { Alamat }
+                                        @if (langService.currentLocale === 'English') { Address }
+                                        {{ location.label }}
+                                    </strong>
+
+                                    @if (langService.currentLocale === 'Malay') {
+                                    <div [innerHTML]="location.htmlAddress"></div>
+                                    }
+                                    @if (langService.currentLocale === 'English') {
+                                    <div [innerHTML]="location.htmlAddressEn"></div>
+                                    }
+                                </div>
+
+                                <!-- RIGHT: Map + Waze Buttons -->
+                                <div class="col-12 col-md-4">
+                                    <div class="d-flex justify-content-md-center justify-content-start gap-4 flex-wrap">
+
+                                        <!-- Map Button -->
+                                        <div class="text-center">
+                                            <a [href]="navToMap(location)" target="_blank" class="btn btn-icon btn-youtube btn-lg mb-1">
+                                                <i class="feather icon-map icon-xxl"></i>
+                                            </a>
+                                            <div class="map-label">Map</div>
+                                        </div>
+
+                                        <!-- Waze Button -->
+                                        <div class="text-center">
+                                            <a [href]="navToMap(location)" target="_blank" class="btn btn-icon btn-twitter btn-lg mb-1">
+                                                <i class="feather icon-map-pin icon-xxl"></i>
+                                            </a>
+                                            <div class="map-label">Waze</div>
+                                        </div>
+
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <hr class="my-3">
+
+                            <!-- Counter & Hotline Hours -->
+                            <div class="row">
+
+                                <!-- Counter Hours -->
+                                <div class="col-12 col-md-6 mb-3 mb-md-0">
+                                    <div class="d-flex align-items-center mb-2">
+                                        <i class="feather icon-clock me-2 fs-4 text-primary"></i>
+                                        <strong class="fs-6">
+                                            @if (langService.currentLocale === 'Malay') {
+                                                {{ location.counterOperationLabel }}
+                                            }
+                                            @if (langService.currentLocale === 'English') {
+                                                {{ location.counterOperationLabelEn }}
+                                            }
+                                        </strong>
+                                    </div>
+
+                                    @if (langService.currentLocale === 'Malay') {
+                                    <div [innerHTML]="location.htmlCounterHr"></div>
+                                    }
+                                    @if (langService.currentLocale === 'English') {
+                                    <div [innerHTML]="location.htmlCounterHrEn"></div>
+                                    }
+
+                                </div>
+
+                                <!-- Hotline Hours -->
+                                <div class="col-12 col-md-6">
+                                    <div class="d-flex align-items-center mb-2">
+                                        <i class="feather icon-headphones me-2 fs-4 text-primary"></i>
+                                        <strong class="fs-6">
+                                            @if (langService.currentLocale === 'Malay') {
+                                                {{ location.ltatHotlineOperationLabel }}
+                                            }
+                                            @if (langService.currentLocale === 'English') {
+                                                {{ location.ltatHotlineOperationLabelEn }}
+                                            }
+                                        </strong>
+                                    </div>
+
+                                    @if (langService.currentLocale === 'Malay') {
+                                    <div [innerHTML]="location.htmlCallCentreHotlineHr"></div>
+                                    }
+                                    @if (langService.currentLocale === 'English') {
+                                    <div [innerHTML]="location.htmlCallCentreHotlineHrEn"></div>
+                                    }
+
+                                </div>
+
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <!-- RIGHT: Map -->
+                    <div class="col-12 col-lg-5">
+                        <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden">
+                            <div class="map-container" style="height: 100%;">
+                                <iframe [src]="location.mapUrl"
+                                        width="100%" height="100%"
+                                        style="border:0; min-height: 350px;"
+                                        loading="lazy">
+                                </iframe>
+
+
+                                <app-spinner *ngIf="!location.mapUrl" [start]="true"></app-spinner>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<app-faq></app-faq>
+
+<div class="row">
+    <div class="col-12 col-xl-12 stretch-card">
+        <div class="row flex-grow-1">
+            <div class="col-md-12 grid-margin stretch-card">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center justify-content-center mb-2">
+                            <div class="row ms-2 me-2">
+                                <h4>{{ 'contactUs.socialMedia' | translate }}</h4>
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-center justify-content-center mb-2">
+                            <div class="row" *ngFor="let link of contactUs.contactLinks">
+                                <div class="mt-3 d-flex social-links">
+                                    <a [href]="link.urlLink"
+                                       target="_blank"
+                                       class="btn btn-icon btn-lg me-2"
+                                       [attr.title]="link.title">
+
+                                        <!-- If thumbnail exists → show image -->
+                                        <img *ngIf="link.thumbnailImageUrl"
+                                             [src]="link.thumbnailImageUrl"
+                                             [alt]="link.title"
+                                             class="social-thumb">
+
+                                        <!-- If no thumbnail → fallback to icon -->
+                                        <i *ngIf="!link.thumbnailImageUrl"
+                                           class="feather icon-link"></i>
+                                    </a>
+
+                                </div>
+                            </div>
+                        </div>
+
+                        <app-spinner *ngIf="!contactUs.contactLinks" [start]="true"></app-spinner>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

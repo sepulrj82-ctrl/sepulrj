@@ -1,0 +1,99 @@
+<div class="d-flex align-items-center justify-content-between p-3 border-bottom tx-16">
+    <div class="d-flex align-items-center">
+        <h4 class="mb-0">{{'admin.emailTemplate.title'|translate}}</h4>
+    </div>
+</div>
+
+<div class="p-4">
+
+    <div class="row mb-3 justify-content-between">
+        <div class="col-md-6 mb-3 mb-md-0">
+            <div class="d-flex gap-2 flex-nowrap">
+                <input type="text" class="form-control" [(ngModel)]="filterSearch"
+                       (keyup.enter)="onSearch()"
+                       placeholder="{{'admin.emailTemplate.searchPlaceholder'|translate}}">
+                <app-btn-spinner type="button"
+                                 [start]="isLoading"
+                                 text="{{'common.search'|translate}}"
+                                 icon="bx bx-search-alt-2"
+                                 [btnClass]="'btn btn-primary text-nowrap'"
+                                 (click)="onSearch()">
+                </app-btn-spinner>
+                <app-btn-spinner type="button"
+                                 [btnClass]="'btn-secondary text-nowrap'"
+                                 [start]="isLoading"
+                                 text="{{'common.reset'|translate}}"
+                                 icon="bx bx-reset"
+                                 (click)="onReset()">
+                </app-btn-spinner>
+            </div>
+        </div>
+        <div class="col-12 d-flex flex-column">
+            <div class="table-responsive pt-3">
+                <table class="table table-striped">
+                    <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>{{'admin.emailTemplate.date'|translate}}</th>
+                        <th>{{'admin.emailTemplate.code'|translate}}</th>
+                        <th>{{'admin.emailTemplate.desc'|translate}}</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr *ngFor="let data of page?.content; let i = index">
+                        <td>{{ (currentPage - 1) * pageSize + i + 1 }}</td>
+                        <td>{{ data?.updateTime ? data?.updateTime : data.creationTime | date:'dd MMMM yyyy':'':'ms'}}</td>
+                        <td>
+                            <a href="#" (click)="view(data); $event.preventDefault()">
+                                {{data?.code}}
+                            </a>
+                        </td>
+                        <td>{{ data?.description }}</td>
+                    </tr>
+                    </tbody>
+                </table>
+
+            </div>
+            <div class="d-flex flex-column flex-lg-row align-items-center justify-content-between gap-3 mt-2 w-100">
+                <div class="d-flex flex-wrap align-items-center justify-content-between justify-content-lg-start gap-3 w-100">
+                    <div class="d-flex align-items-center gap-2">
+                        <label class="form-label mb-0 text-secondary text-nowrap text-transform-none">
+                            {{ 'admin.withdrawal.list.lblItemPerPage' | translate }}:
+                        </label>
+                        <select
+                                class="form-select form-select-sm w-auto"
+                                [(ngModel)]="pageSize"
+                                (change)="onPageSizeChange()">
+                            <option *ngFor="let size of pageSizes" [value]="size">{{ size }}</option>
+                        </select>
+                    </div>
+                    <div class="text-sm text-secondary d-flex align-items-center gap-1 flex-nowrap">
+                        <span class="fw-bold text-dark">{{ resultStart }}</span>
+                        -
+                        <span class="fw-bold text-dark">{{ resultEnd }}</span>
+                        <span class="mx-1">{{ 'admin.withdrawal.list.Of' | translate }}</span>
+                        <span class="fw-bold text-primary">{{ page?.totalElements || 0 }}</span>
+                        <span class="ms-1">{{ 'admin.withdrawal.list.results' | translate }}</span>
+                    </div>
+                </div>
+                <div class="d-flex justify-content-center justify-content-lg-end w-100 w-lg-auto">
+                    <ngb-pagination
+                            class="d-flex justify-content-end pagination-rounded"
+                            [collectionSize]="page?.totalElements"
+                            [(page)]="currentPage"
+                            [boundaryLinks]="true"
+                            [pageSize]="page?.size"
+                            [maxSize]="3"
+                            [rotate]="true"
+                            (pageChange)="getPage()">
+                    </ngb-pagination>
+                </div>
+            </div>
+
+            @if (isLoading) {
+            <app-spinner [start]="isLoading"></app-spinner>
+            }
+        </div>
+    </div>
+</div>
+

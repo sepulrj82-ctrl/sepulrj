@@ -1,0 +1,44 @@
+<div class="card shadow-sm">
+    <div class="card-body">
+        <!-- Header -->
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <h6 class="card-title mb-0">{{ title }}</h6>
+
+            <div ngbDropdown>
+                <a class="no-dropdown-toggle-icon" ngbDropdownToggle>
+                    <i class="icon-lg text-secondary" data-feather="align-justify" appFeatherIcon></i>
+                </a>
+                <div ngbDropdownMenu>
+                    <a ngbDropdownItem class="d-flex align-items-center">
+                        <i data-feather="printer" appFeatherIcon class="icon-sm me-2"></i>
+                        Download Excel
+                    </a>
+                    <a ngbDropdownItem class="d-flex align-items-center">
+                        <i data-feather="download" appFeatherIcon class="icon-sm me-2"></i>
+                        Download PDF
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Value -->
+        <div class="d-flex justify-content-start align-items-center mb-1">
+            <div class="d-flex justify-content-center align-items-center"
+                 [ngStyle]="{
+                      width: '60px',
+                      height: '60px',
+                      backgroundColor: iconBgColor,
+                      borderRadius: '14px'
+                    }">
+                <i
+                        [attr.data-feather]="icon"
+                        appFeatherIcon
+                        [ngClass]="'text-' + iconColor"
+                        style="width: 28px; height: 28px;"
+                ></i>
+            </div>
+            <h3 class="mb-0 ms-2">{{ value || 0 | number}}</h3>
+        </div>
+
+    </div>
+</div>

@@ -1,0 +1,40 @@
+<div class="footer-bar" *ngIf="typeLogin === 'kiosk'">
+  <div
+    class="footer-item"
+    [ngClass]="{ active: router.url === '/dashboard' }"
+    (click)="router.navigate(['/dashboard'])">
+    <img [src]="router.url === '/dashboard' ? 'images/kiosk/home-blue.png' : 'images/kiosk/home.png'" alt="Home" />
+    <p>{{"common.menu.main" | translate}}</p>
+  </div>
+
+  <div
+    class="footer-item"
+    [ngClass]="{ active: router.url.startsWith('/withdrawal2') }"
+    (click)="router.navigate(['/withdrawal2/menu'])">
+    <img [src]="router.url.startsWith('/withdrawal2') ? 'images/kiosk/withdrawal-blue.png' : 'images/kiosk/withdrawal.png'" alt="Withdraw" />
+    <p>{{"common.menu.withdrawal.mainMenuTitle" | translate}}</p>
+  </div>
+
+  <div
+    class="footer-item"
+    [ngClass]="{ active: router.url.startsWith('/contribution') }"
+    (click)="router.navigate(['/contribution/menu'])">
+    <img [src]="router.url.startsWith('/contribution') ? 'images/kiosk/contribution-blue.png' : 'images/kiosk/contribution.png'" alt="Contribution" />
+    <p>{{"common.menu.contribution.mainMenuTitle" | translate}}</p>
+  </div>
+
+  <div
+    class="footer-item"
+    [ngClass]="{ active: router.url.startsWith('/user-profile') }"
+    (click)="router.navigate(['/user-profile'])">
+    <img [src]="router.url.startsWith('/user-profile') ? 'images/kiosk/user-blue.png' : 'images/kiosk/user.png'" alt="Profile" />
+    <p>{{"common.profile" | translate}}</p>
+  </div> 
+
+  <div
+    class="footer-item" (click)="onLogout($event)" >
+    <img src="images/kiosk/logout.png" alt="Logout" />
+    <p>{{ "common.logOut" | translate }}</p>
+  </div>
+</div>
+

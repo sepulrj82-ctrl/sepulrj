@@ -1,0 +1,5 @@
+:host ::ng-deep .card-header,
+:host ::ng-deep .card-title,
+:host {
+  color: var(--bs-white); // ensures text inside the host becomes white
+}

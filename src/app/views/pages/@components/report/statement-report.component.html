@@ -1,0 +1,65 @@
+<div class="d-flex justify-content-between align-items-center grid-margin flex-nowrap">
+    <h4 class="mb-0">{{ 'report.statement.title' | translate }}</h4>
+</div>
+
+<app-card>`
+    <app-card-content>
+        <div class="row mt-3 justify-content-start align-items-end">
+            <div class="col-md-4 mb-3">
+                <label class="form-label">{{ 'report.statement.yearFrom' | translate }}:</label>
+                <select class="form-control"
+                        [(ngModel)]="filterYear"
+                        (change)="onSearch()">
+                    <option [ngValue]="null" disabled selected>{{'report.statement.selectYear'|translate}}</option>
+                    <option *ngFor="let year of years" [ngValue]="year">{{ year }}</option>
+                </select>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-link d-flex align-items-center me-2" (click)="onReset()"><i
+                            class='bx bx-reset me-2 fs-5'></i> {{ 'contribution.addMembers.clear' | translate }}
+                    </button>
+                    <app-btn-spinner class="" type="submit"
+                                     text="{{ 'contribution.addMembers.search' | translate }}" icon="bx bx-search-alt-2"
+                                     (click)="onSearch()">
+                    </app-btn-spinner>
+
+                    <div class="btn-group" role="group" ngbDropdown>
+                        <button type="button"
+                                class="btn custom-btn text-white dropdown-toggle rounded-pill w-100 d-flex align-items-center justify-content-center"
+                                ngbDropdownToggle [disabled]="!accountStatement">
+                            <i class="bx bx-download me-1"></i> {{ 'common.btnExport' | translate }}
+                        </button>
+                        <div ngbDropdownMenu>
+                            <a class="dropdown-item" href="#" (click)="exportPdf(); $event.preventDefault()">
+                                <i class="bx bx-file me-2"></i> {{ 'common.btnExportPdf' | translate }}
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+
+        </div>
+
+    </app-card-content>
+    `
+</app-card>
+
+<div class="row mb-3 justify-content-between">
+    <div class="col-12 d-flex flex-column">
+
+        @if (accountStatement && !isLoading) {
+            <app-account-statement [model]="accountStatement" [contributorAccount]="contributorAccount"/>
+        } @else {
+            <div class="text-center">
+                {{'report.noItemMsg'|translate}} {{ filterYear }}
+            </div>
+        }
+
+        @if (isLoading) {
+            <app-spinner [start]="isLoading"></app-spinner>
+        }
+    </div>
+</div>

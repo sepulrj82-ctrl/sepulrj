@@ -1,0 +1,64 @@
+<div class="d-flex justify-content-between align-items-center flex-wrap grid-margin">
+    <div>
+        <h4 class="mb-3 mb-md-0">{{'admin.poi.title'|translate}}</h4>
+    </div>
+</div>
+
+<form class="forms-sample" #form="ngForm" (ngSubmit)="onSubmit(form)">
+    <div class="row" *ngIf="poiDto">
+
+        <div class="col-md-12 mb-3">
+            <label class="form-label" [ngClass]="{'text-danger': (form.submitted || type.touched) && !type.valid}">{{'admin.poi.type'|translate}}<span class="text-danger">*</span> : </label>
+
+            <select class="form-select"
+                    [(ngModel)]="poiDto.type"
+                    name="type"
+                    #type="ngModel">
+                <option value="">Sila Pilih</option>
+                <option [value]="TypeEnum.General"> {{TypeEnum.General.toString()}} </option>
+                <option [value]="TypeEnum.Eappointment"> {{TypeEnum.Eappointment.toString()}}</option>
+            </select>
+
+            <div *ngIf="(form.submitted || type.touched) && type.invalid" class="text-danger small">
+                {{'common.isRequired'|translate}}
+            </div>
+        </div>
+
+        <div class="col-md-12 mb-3">
+            <label class="form-label" [ngClass]="{'text-danger': (form.submitted || descriptionMs.touched) && !descriptionMs.valid}">{{'admin.poi.descMy'|translate}}<span class="text-danger">*</span> : </label>
+            <input type="text" class="form-control" [(ngModel)]="poiDto.descriptionMs" name="descriptionMs" required #descriptionMs="ngModel" [ngClass]="{'is-invalid': (form.submitted || descriptionMs.touched) && descriptionMs.invalid}">
+            <div *ngIf="(form.submitted || descriptionMs.touched) && descriptionMs.invalid" class="text-danger small">
+                {{'common.isRequired'|translate}}
+            </div>
+        </div>
+
+        <div class="col-md-12 mb-3">
+            <label class="form-label" [ngClass]="{'text-danger': (form.submitted || descriptionEn.touched) && !descriptionEn.valid}">{{'admin.poi.descEn'|translate}} <span class="text-danger">*</span> : </label>
+            <input type="text" class="form-control" [(ngModel)]="poiDto.descriptionEn" name="descriptionEn" required #descriptionEn="ngModel" [ngClass]="{'is-invalid': (form.submitted || descriptionEn.touched) && descriptionEn.invalid}">
+            <div *ngIf="(form.submitted || descriptionEn.touched) && descriptionEn.invalid" class="text-danger small">
+                {{'common.isRequired'|translate}}
+            </div>
+        </div>
+    </div>
+
+    <form class="forms-sample" #form="ngForm" (ngSubmit)="onSubmit(form)">
+        <button type="submit" #submitBtn style="display: none;"></button>
+
+        <div class="text-end d-flex align-items-center justify-content-center gap-2">
+            <app-btn-process
+                    type="button"
+                    [btnClass]="'btn-light me-2'"
+                    text="{{'admin.poi.btnBack'|translate}}"
+                    (click)="onBack()">
+            </app-btn-process>
+
+            <app-btn-process
+                    type="button" class="ms-2"
+                    [start]="isSubmitting"
+                    [icon]="'bx bx-edit'"
+                    text="{{(isEditMode ? 'admin.poi.btnUpdate' : 'admin.poi.btnCreate')|translate}}"
+                    (click)="submitBtn.click()"> </app-btn-process>
+        </div>
+    </form>
+</form>
+

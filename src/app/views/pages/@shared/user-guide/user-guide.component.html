@@ -1,0 +1,45 @@
+<!-- Hamburger -->
+<button class="btn btn-link p-0 m-0" (click)="toggleDrawer()" aria-label="Menu">
+  <i class="feather icon-layers fs-4"></i>
+  {{'userGuide.title'|translate}}
+</button>
+
+<div class="side-drawer" [class.open]="drawerOpen">
+        <div class="drawer-header">
+            <h5>{{'userGuide.title' | translate}}</h5>
+            <button (click)="toggleDrawer()" class="btn btn-sm btn-outline-secondary">X</button>
+        </div>
+        <div class="drawer-content">
+            <ng-container *ngFor="let section of docsBySection">
+                <div class="section-header d-flex justify-content-between align-items-center"
+                    (click)="toggleSection(section.section)">
+                    <h6 class="text-primary mb-0 fw-bold">{{ section.section | translate }}</h6>
+                    <i class="feather"
+                    [ngClass]="{
+                        'icon-chevron-down': expandedSection !== section.section,
+                        'icon-chevron-up': expandedSection === section.section
+                    }"></i>
+                </div>
+
+                <div *ngIf="expandedSection === section.section" class="ms-2 mt-2">
+
+                    <!-- Flat item (tanpa subSections) -->
+                    <ng-container *ngIf="section.items">
+                    <ul class="list-group list-group-flush mb-2">
+                        <li class="list-group-item d-flex justify-content-between align-items-center py-2"
+                            *ngFor="let item of section.items"
+                            (click)="downloadPdf(item.file)">
+                            
+                            <!-- Label di kiri -->
+                            <span>{{ item.title | translate }}</span>
+
+                            <!-- Ikon di kanan -->
+                            <i class="feather icon-download text-muted"></i>
+                        </li>
+                        </ul>
+                    </ng-container>
+                </div>
+                </ng-container>
+
+        </div>
+</div>

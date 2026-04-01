@@ -1,0 +1,144 @@
+/* You can add global styles to this file, and also import other style files */
+
+// Global icon font
+@import "../public/fonts/feather/style.css";
+
+// 3rd party plugins
+@import "highlight.js/styles/atom-one-light.css";
+@import 'ngx-owl-carousel-o/lib/styles/scss/owl.carousel';
+@import 'ngx-owl-carousel-o/lib/styles/scss/owl.theme.default';
+@import "animate.css/animate.min.css";
+// used in ngx-owl-carousel-o
+@import "@ng-select/ng-select/themes/default.theme.css";
+@import "metismenujs/scss/metismenujs";
+@import "dropzone/dist/min/dropzone.min.css";
+@import "quill/dist/quill.snow.css";
+@import "@rg-software/angular-archwizard/styles/archwizard";
+@import "@siemens/ngx-datatable/index";
+@import "@siemens/ngx-datatable/themes/bootstrap";
+@import "@siemens/ngx-datatable/assets/icons";
+
+@import 'froala-editor/css/froala_editor.pkgd.min.css';
+@import 'froala-editor/css/froala_style.min.css';
+
+@import url("https://maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css");
+
+// NobleUI styles for LTR layout
+@import "./styles/styles.scss";
+
+// NobleUI styles for RTL layout. Replace the above style with this CSS file to enable RTL styles
+// @import "./styles/rtl-css/styles.rtl.css";
+
+// SCSS variables for breakpoints
+$breakpoint-mobile: 480px;
+$breakpoint-tablet: 768px;
+$breakpoint-desktop: 1024px;
+$breakpoint-large-desktop: 1200px;
+
+// target devices with width 769px or more
+@media (min-width: 769px) {
+  .desktop-hide {
+    display: none;
+  }
+}
+
+// targets devices with width 768px or less.
+@media (max-width: 768px) {
+  .mobile-hide {
+    display: none;
+  }
+}
+
+// Breakpoints
+//$breakpoint-mobile: 480px;
+//$breakpoint-tablet: 768px;
+//$breakpoint-desktop: 1024px;
+
+// Mixin for device + orientation
+//@mixin respond-to($device, $orientation: null) {
+//  @if $device == mobile {
+//    @if $orientation {
+//      @media (max-width: $breakpoint-mobile) and (orientation: #{$orientation}) {
+//        @content;
+//      }
+//    } @else {
+//      @media (max-width: $breakpoint-mobile) {
+//        @content;
+//      }
+//    }
+//  } @else if $device == tablet {
+//    @if $orientation {
+//      @media (min-width: $breakpoint-mobile + 1) and (max-width: $breakpoint-tablet) and (orientation: #{$orientation}) {
+//        @content;
+//      }
+//    } @else {
+//      @media (min-width: $breakpoint-mobile + 1) and (max-width: $breakpoint-tablet) {
+//        @content;
+//      }
+//    }
+//  } @else if $device == desktop {
+//    @if $orientation {
+//      @media (min-width: $breakpoint-desktop) and (orientation: #{$orientation}) {
+//        @content;
+//      }
+//    } @else {
+//      @media (min-width: $breakpoint-desktop) {
+//        @content;
+//      }
+//    }
+//  }
+//}
+
+// Basic hide classes
+//.mobile-hide {
+//  @include respond-to(mobile) {
+//    display: none !important;
+//  }
+//}
+//.tablet-hide {
+//  @include respond-to(tablet) {
+//    display: none !important;
+//  }
+//}
+//.desktop-hide {
+//  @include respond-to(desktop) {
+//    display: none !important;
+//  }
+//}
+
+// Orientation-specific hide classes
+//.mobile-hide-portrait {
+//  @include respond-to(mobile, portrait) {
+//    display: none !important;
+//  }
+//}
+//.mobile-hide-landscape {
+//  @include respond-to(mobile, landscape) {
+//    display: none !important;
+//  }
+//}
+//
+//.tablet-hide-portrait {
+//  @include respond-to(tablet, portrait) {
+//    display: none !important;
+//  }
+//}
+//.tablet-hide-landscape {
+//  @include respond-to(tablet, landscape) {
+//    display: none !important;
+//  }
+//}
+//
+//.desktop-hide-portrait {
+//  @include respond-to(desktop, portrait) {
+//    display: none !important;
+//  }
+//}
+//.desktop-hide-landscape {
+//  @include respond-to(desktop, landscape) {
+//    display: none !important;
+//  }
+//}
+
+
+

@@ -1,0 +1,155 @@
+<div class="card shadow-sm">
+    <div class="card-body">
+
+        <!-- Header -->
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h6 class="card-title mb-0">{{ titleKey | translate }}</h6>
+            <div ngbDropdown>
+                <a class="no-dropdown-toggle-icon" ngbDropdownToggle>
+                    <i class="icon-lg text-secondary" data-feather="align-justify" appFeatherIcon></i>
+                </a>
+                <div ngbDropdownMenu>
+                    <button
+                            type="button"
+                            ngbDropdownItem
+                            class="d-flex align-items-center"
+                            (click)="onDateRangeChange('today')">
+
+                        <i data-feather="filter" appFeatherIcon class="icon-sm me-2"></i>
+                        {{ langService.currentLocale === 'English' ? 'Today' : 'Hari Ini' }}
+                    </button>
+
+                    <a ngbDropdownItem class="d-flex align-items-center" (click)="onDateRangeChange('month')">
+                        <i data-feather="filter" appFeatherIcon class="icon-sm me-2"></i>
+                        {{ langService.currentLocale === 'English' ? 'This Month' : 'Bulan Ini' }}
+                    </a>
+                    <a ngbDropdownItem class="d-flex align-items-center" (click)="onDateRangeChange('3months')">
+                        <i data-feather="filter" appFeatherIcon class="icon-sm me-2"></i>
+                        {{ langService.currentLocale === 'English' ? ' Last 3 Months' : '3 Bulan Lepas' }}
+                    </a>
+                    <a ngbDropdownItem class="d-flex align-items-center">
+                        <i data-feather="printer" appFeatherIcon class="icon-sm me-2"></i>
+                        Download Excel
+                    </a>
+                    <a ngbDropdownItem class="d-flex align-items-center">
+                        <i data-feather="download" appFeatherIcon class="icon-sm me-2"></i>
+                        Download PDF
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Value -->
+        <div class="d-flex justify-content-start align-items-center mb-4">
+            <div class="d-flex justify-content-center align-items-center"
+                 [ngStyle]="{
+                      width: '60px',
+                      height: '60px',
+                      backgroundColor: iconBgColor,
+                      borderRadius: '14px'
+                    }">
+                <i
+                        [attr.data-feather]="icon"
+                        appFeatherIcon
+                        [ngClass]="'text-' + iconColor"
+                        style="width: 28px; height: 28px;"
+                ></i>
+            </div>
+            <h3 class="mb-0 ms-2">
+                @if (selectedFilter === 'today') {
+                    {{ value?.totalContributorActiveToday?.total || 0 | number}}
+                }  @else if (selectedFilter === 'month') {
+                    {{ value?.totalContributorActiveThisMonth?.total || 0 | number}}
+                } @else {
+                     {{ value?.totalContributorActiveLast3Month?.total || 0 | number}}
+                }
+            </h3>
+        </div>
+
+        <!-- Stats -->
+        <div class="d-flex flex-wrap align-items-center gap-3 small">
+
+            <!-- Device Stats -->
+            <div class="d-flex flex-wrap gap-3 w-100">
+                <div class="d-flex align-items-center gap-2">
+          <span class="d-inline-flex align-items-center justify-content-center rounded-circle bg-primary bg-opacity-15"
+                style="width:36px;height:36px;">
+            <i data-feather="monitor" appFeatherIcon class="text-white"></i>
+                </span>
+                    <span class="fw-medium text-muted">
+                        MWP:
+                          @if (selectedFilter === 'today') {
+                        {{ value?.totalContributorActiveToday?.mwp || 0 | number}}
+                        }  @else if (selectedFilter === 'month') {
+                                {{ value?.totalContributorActiveThisMonth?.mwp || 0 | number}}
+                        } @else {
+                                {{ value?.totalContributorActiveLast3Month?.mwp || 0 | number}}
+                        }
+                    </span>
+                </div>
+
+                <div class="d-flex align-items-center gap-2">
+                  <span class="d-inline-flex align-items-center justify-content-center rounded-circle mwp-danger bg-opacity-15"
+                        style="width:36px;height:36px;">
+                    <i data-feather="smartphone" appFeatherIcon class="text-white"></i>
+                  </span>
+                    <span class="fw-medium text-muted">MWA:
+                          @if (selectedFilter === 'today') {
+                            {{ value?.totalContributorActiveToday?.mwa || 0 | number}}
+                            }  @else if (selectedFilter === 'month') {
+                            {{ value?.totalContributorActiveThisMonth?.mwa || 0 | number}}
+                            } @else {
+                            {{ value?.totalContributorActiveLast3Month?.mwa || 0 | number}}
+                            }
+                    </span>
+                </div>
+
+                <div class="d-flex align-items-center gap-2">
+                 <span class="d-inline-flex align-items-center justify-content-center rounded-circle mwp-info bg-opacity-15"
+                       style="width:36px;height:36px;">
+                    <i data-feather="cpu" appFeatherIcon class="text-white"></i>
+                </span>
+                    <span class="fw-medium text-muted">KIOSK:
+                      @if (selectedFilter === 'today') {
+                        {{ value?.totalContributorActiveToday?.kiosk || 0 | number}}
+                            }  @else if (selectedFilter === 'month') {
+                        {{ value?.totalContributorActiveThisMonth?.kiosk || 0 | number}}
+                            } @else {
+                        {{ value?.totalContributorActiveLast3Month?.kiosk || 0 | number}}
+                            }
+                    </span>
+                </div>
+            </div>
+
+            <!-- OS Stats -->
+            <div class="d-flex align-items-center gap-4 mt-2 flex-wrap flex-sm-nowrap w-100">
+                <div class="d-flex align-items-center gap-2">
+                    <img src="/images/logo/apple-ios.png" alt="iOS" class="icon-sm-ios rounded"/>
+                    <span class="fw-medium text-muted">
+                        iOS:
+                         @if (selectedFilter === 'today') {
+                            {{ value?.totalContributorActiveToday?.ios || 0 | number}}
+                                }  @else if (selectedFilter === 'month') {
+                            {{ value?.totalContributorActiveThisMonth?.ios || 0 | number}}
+                                } @else {
+                            {{ value?.totalContributorActiveLast3Month?.ios || 0 | number}}
+                                }
+                    </span>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <img src="/images/logo/android.jpg" alt="Android" class="icon-sm-android rounded"/>
+                    <span class="fw-medium text-muted">ANDROID:
+                      @if (selectedFilter === 'today') {
+                        {{ value?.totalContributorActiveToday?.android || 0 | number}}
+                                }  @else if (selectedFilter === 'month') {
+                        {{ value?.totalContributorActiveThisMonth?.android || 0 | number}}
+                                } @else {
+                        {{ value?.totalContributorActiveLast3Month?.android || 0 | number}}
+                                }
+                    </span>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>

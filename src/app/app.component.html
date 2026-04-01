@@ -1,0 +1,43 @@
+@if (!isProd) {
+    <p style="color: white; position: fixed; top: 0; left: 10%; z-index: 9999; background: RGBA(var(--bs-danger-rgb),var(--bs-bg-opacity, 1))!important; padding: 2px 8px; font-size: 10px; font-weight: bold; border-radius: 0 0 10px 10px">
+        DEV MODE
+    </p>
+}
+
+
+<tour-step-template></tour-step-template>
+<!-- app.component.html -->
+<!-- announcement-modal.component.html -->
+<ng-template #announcementModal let-modal>
+    <div class="modal-body bg-transparent p-0 text-center position-relative">
+        <button
+                type="button"
+                class="floating-close-btn"
+                [ngClass]="{ 'mobile': isMobile }"
+                (click)="modal.close('by: close icon')"
+                aria-label="Close">
+            &times;
+        </button>
+
+        <ngb-carousel
+                class="carousel-fade"
+                [showNavigationArrows]="!isMobile"
+                [showNavigationIndicators]="!isMobile"
+                [interval]="isMobile ? 0 : 5000">
+
+            <ng-template ngbSlide *ngFor="let poster of announcementService.posters; trackBy: trackByFn">
+                <div class="picsum-img-wrapper">
+                    <img
+                            [src]="poster.imageUrl"
+                            class="banner-img"
+                            (click)="openBanner(poster)"
+                            alt="Announcement image">
+                </div>
+            </ng-template>
+
+        </ngb-carousel>
+    </div>
+</ng-template>
+
+
+<router-outlet/>

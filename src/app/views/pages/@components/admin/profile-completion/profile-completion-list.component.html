@@ -1,0 +1,236 @@
+<app-card>
+    <app-card-content>
+        <div class="d-flex justify-content-between align-items-center mb-3 p-0">
+            <h4 class="card-title">{{ "admin.profileCompletionTask.list.title" | translate }}</h4>
+        </div>
+
+        <div class="row mb-3">
+            <div class="col-md-3">
+                <label class="form-label">{{ "admin.profileCompletionTask.list.lblSearch" | translate }}</label>
+                <input
+                        type="text"
+                        class="form-control"
+                        [(ngModel)]="filterSearch"
+                        [placeholder]="'admin.profileCompletionTask.list.searchVal' | translate"
+                        (keyup.enter)="onSearch()"
+                />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">{{ "admin.profileCompletionTask.list.lblFilterStatus" | translate }}</label>
+                <select
+                        class="form-select"
+                        [(ngModel)]="filterProcessStatus"
+                >
+                    <option value="">{{ "admin.profileCompletionTask.list.allStatus" | translate }}</option>
+                    <option value="NEW">{{ "admin.profileCompletionTask.list.processStatus.new" | translate }}</option>
+                    <option value="IN_PROGRESS">{{ "admin.profileCompletionTask.list.processStatus.inProgress" | translate }}</option>
+                    <option value="COMPLETED">{{ "admin.profileCompletionTask.list.processStatus.completed" | translate }}</option>
+                </select>
+            </div>
+        </div>
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <label class="form-label">{{ "admin.profileCompletionTask.list.lblDateFilterField" | translate }}</label>
+                <select
+                        class="form-select"
+                        [(ngModel)]="filterDateField"
+                >
+                    <option value="creationTime">{{ "admin.profileCompletionTask.list.lblColCreatedDate" | translate }}</option>
+                    <option value="verifiedDate">{{ "admin.profileCompletionTask.list.lblColVerifiedDate" | translate }}</option>
+                </select>
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">{{ "admin.profileCompletionTask.list.lblStartDate" | translate }}</label>
+                <input
+                        type="date"
+                        class="form-control"
+                        [(ngModel)]="filterStartDate"
+                />
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">{{ "admin.profileCompletionTask.list.lblEndDate" | translate }}</label>
+                <input
+                        type="date"
+                        class="form-control"
+                        [(ngModel)]="filterEndDate"
+                />
+            </div>
+        </div>
+        <div class="row mb-4 justify-content-end">
+            <div class="d-flex justify-content-end gap-2">
+
+                <button type="button"
+                        class="btn btn-link d-flex align-items-center"
+                        (click)="onReset()">
+                    <i class='bx bx-reset me-2 fs-5'></i>
+                    {{ 'admin.contributor.list.btnResetText'|translate }}
+                </button>
+
+                <app-btn-spinner type="submit"
+                                 [start]="isLoading"
+                                 text="{{'admin.profileCompletionTask.list.btnSearchText'|translate}}"
+                                 icon="bx bx-search-alt-2"
+                                 (click)="onSearch()">
+                </app-btn-spinner>
+
+                <!-- Export Dropdown Group -->
+                <div class="btn-group" role="group" ngbDropdown>
+                    <button type="button"
+                            class="btn custom-btn dropdown-toggle rounded-pill py-2"
+                            [disabled]="isExporting || !page || page.totalElements === 0"
+                            ngbDropdownToggle>
+                        <i class="bx bx-download me-1" *ngIf="!isExporting"></i>
+                        <span class="spinner-border spinner-border-sm me-1" role="status" *ngIf="isExporting"></span>
+                        {{ (isExporting ? 'common.loading' : 'common.btnExport') | translate }}
+                    </button>
+
+                    <div ngbDropdownMenu>
+                        <a class="dropdown-item" (click)="exportCsv()">
+                            <i class="bx bx-file me-2"></i> {{ 'common.btnExportExcel' | translate }}
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="table-responsive" *ngIf="!isLoading">
+            <table class="table table-hover">
+                <thead>
+                <tr>
+                    <th>{{ "admin.profileCompletionTask.list.lblColMilitaryNo" | translate }}</th>
+                    <th class="cursor-pointer" (click)="onSortChange('creationTime')">
+                        {{ "admin.profileCompletionTask.list.lblColCreatedDate" | translate }}
+                        <span *ngIf="sortProperty === 'creationTime'">
+                            {{ sortDirection === 'DESC' ? '↓' : '↑' }}
+                        </span>
+                    </th>
+                    <th class="cursor-pointer" (click)="onSortChange('verifiedDate')">
+                        {{ "admin.profileCompletionTask.list.lblColVerifiedDate" | translate }}
+                        <span *ngIf="sortProperty === 'verifiedDate'">
+                            {{ sortDirection === 'DESC' ? '↓' : '↑' }}
+                        </span>
+                    </th>
+                    <th>{{ "admin.profileCompletionTask.list.lblColProfileVerified" | translate }}</th>
+                    <th>{{ "admin.profileCompletionTask.list.lblColServiceVerified" | translate }}</th>
+                    <th>{{ "admin.profileCompletionTask.list.lblColUserExists" | translate }}</th>
+                    <th>{{ "admin.profileCompletionTask.list.lblColNotificationCount" | translate }}</th>
+                    <th>{{ "admin.profileCompletionTask.list.lblColLastNotificationDate" | translate }}</th>
+                    <th>{{ "admin.profileCompletionTask.list.lblColProcessStatus" | translate }}</th>
+                    <th>{{"admin.profileCompletionTask.list.lblColNotificationType" | translate}}</th>
+                    <th>{{ "admin.profileCompletionTask.list.lblColFirstReviewHttpStatus" | translate }}</th>
+                    <th>{{ "admin.profileCompletionTask.list.lblColDetail" | translate }}</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr *ngFor="let task of page.content" class="cursor-pointer">
+                    <td>{{ task.militaryNo || '-' }}</td>
+                    <td>
+                        {{ task?.creationTime | date: 'dd/MM/yyyy HH:mm' }}
+                    </td>
+                    <td>
+                        {{ task?.verifiedDate | date: 'dd/MM/yyyy HH:mm' }}
+                    </td>
+                    <td>
+                        <p class="mb-0">
+                            <span [ngbTooltip]="task?.profileVerified ? ('admin.profileCompletionTask.list.tooltip.profileVerified' | translate) : ('admin.profileCompletionTask.list.tooltip.profileNotVerified' | translate)">
+                                {{ task?.profileVerified ? '✅' : '❌' }}
+                            </span>
+                        </p>
+                    </td>
+                    <td>
+                        <span [ngbTooltip]="task?.serviceVerified ? ('admin.profileCompletionTask.list.tooltip.serviceVerified' | translate) : ('admin.profileCompletionTask.list.tooltip.serviceNotVerified' | translate)">
+                            {{ task?.serviceVerified ? '✅' : '❌' }}
+                        </span>
+                    </td>
+                    <td>
+                        <span [ngbTooltip]="task?.userId ? ('admin.profileCompletionTask.list.tooltip.userExists' | translate) : ('admin.profileCompletionTask.list.tooltip.userNotExists' | translate)">
+                            {{ task?.userId ? '✅' : '❌' }}
+                        </span>
+                    </td>
+                    <td>
+                        {{ task?.notificationCount || 0 }}
+                    </td>
+                    <td>
+                        {{ task?.lastNotificationDate ? (task?.lastNotificationDate | date: 'dd/MM/yyyy') : '-' }}
+                    </td>
+                    <td>
+                      <span class="badge " [ngClass]="{
+                        'bg-primary': task.processStatus === 'NEW',
+                        'bg-warning': task.processStatus === 'IN_PROGRESS',
+                        'bg-success': task.processStatus === 'COMPLETED'
+                      }"
+                      [ngbTooltip]="task.processStatus === 'COMPLETED' ? ('admin.profileCompletionTask.list.tooltip.statusCompleted' | translate) : task.processStatus === 'NEW' ? ('admin.profileCompletionTask.list.tooltip.statusNew' | translate) : ''">
+                        {{ getProcessStatusLabel(task.processStatus) | translate }}
+                      </span>
+                    </td>
+                    <td>
+                        {{ task?.notificationType || '-' }}
+                    </td>
+                    <td style="max-width: 200px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"
+                        [title]="task?.firstReviewResponse || task?.finalReviewResponse || '-'">
+                        {{ task?.firstReviewHttpStatus }} {{ task?.firstReviewResponse }}
+                        {{ task?.finalReviewHttpStatus }} {{ task?.finalReviewResponse }}
+                    </td>
+                    <td>
+                        <button type="button"
+                                class="btn btn-sm btn-outline-primary"
+                                (click)="viewDetail(task)"
+                                [title]="'admin.profileCompletionTask.list.btnViewDetail' | translate">
+                            <i class="bx bx-dots-vertical"></i>
+                        </button>
+                    </td>
+                </tr>
+                <tr *ngIf="!page.content || page.content.length === 0">
+                    <td colspan="12" class="text-center">
+                        {{ "common.noItem" | translate }}
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div *ngIf="isLoading" class="text-center py-5">
+            <app-spinner [start]="isLoading"></app-spinner>
+        </div>
+
+        <div class="d-flex flex-column flex-lg-row align-items-center justify-content-between gap-3 mt-2 w-100">
+            <div class="d-flex flex-wrap align-items-center justify-content-between justify-content-lg-start gap-3 w-100">
+                <div class="d-flex align-items-center gap-2">
+                    <label class="form-label mb-0 text-secondary text-nowrap text-transform-none">
+                        {{ 'admin.profileCompletionTask.list.lblItemPerPage' | translate }}:
+                    </label>
+                    <select
+                            class="form-select form-select-sm w-auto"
+                            [(ngModel)]="pageSize"
+                            (change)="onPageSizeChange()">
+                        <option *ngFor="let size of pageSizes" [value]="size">{{ size }}</option>
+                    </select>
+                </div>
+
+                <div class="text-sm text-secondary d-flex align-items-center gap-1 flex-nowrap">
+                    <span class="fw-bold text-dark">{{ resultStart }}</span>
+                    -
+                    <span class="fw-bold text-dark">{{ resultEnd }}</span>
+                    <span class="mx-1">{{ 'admin.profileCompletionTask.list.Of' | translate }}</span>
+                    <span class="fw-bold text-primary">{{ page?.totalElements || 0 }}</span>
+                    <span class="ms-1">{{ 'admin.profileCompletionTask.list.results' | translate }}</span>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-center justify-content-lg-end w-100 w-lg-auto">
+                <ngb-pagination
+                        class="pagination-rounded"
+                        [collectionSize]="page?.totalElements"
+                        [(page)]="currentPage"
+                        [boundaryLinks]="true"
+                        [pageSize]="page?.size"
+                        [maxSize]="3"
+                        [rotate]="true"
+                        (pageChange)="getPage()">
+                </ngb-pagination>
+            </div>
+        </div>
+    </app-card-content>
+</app-card>

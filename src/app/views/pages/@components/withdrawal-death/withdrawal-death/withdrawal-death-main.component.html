@@ -1,0 +1,202 @@
+<div class="login-container">
+    <div class="login-box">
+        <!-- Right Form (first) -->
+        <div class="login-form">
+
+            <div class="header mb-2">
+                <a routerLink="/" class="nobleui-logo d-block">
+                    <img class="login-logo" src="images/logo/MyWIRA.png" alt="logo">
+                </a>
+            </div>
+            <h5 class="text-primary mb-1 fw-bold">{{'withdrawal2.death.title'|translate}}</h5>
+
+            <h6 class="custom-subtitle text-secondary fw-normal mb-3">{{'withdrawal2.death.subtitle'|translate}}</h6>
+
+            <form class="forms-sample" #form="ngForm" (ngSubmit)="onSubmit(form)" *ngIf="withdrawalDto">
+                <div [ngSwitch]="currentStep">
+                    <!-- STEP 1: MAKLUMAT WARIS -->
+                    <div *ngSwitchCase="1">
+                        <h5 class="fw-bold mb-3">{{'withdrawal2.death.title1'|translate}}</h5>
+                        <div class="row g-3">
+                            <div class="col-md-12">
+                                <label class="form-label">{{'withdrawal2.death.icNo'|translate}}<span class="text-danger"> *</span> : </label>
+                                <input type="text" class="form-control"
+                                       [(ngModel)]="withdrawalDto.beneficiaryIcNo"
+                                       name="beneficiaryIcNo" required #beneficiaryIcNo="ngModel"
+                                       [ngClass]="{'is-invalid': (form.submitted || beneficiaryIcNo.touched) && beneficiaryIcNo.invalid}">
+                                <div *ngIf="(form.submitted || beneficiaryIcNo.touched) && beneficiaryIcNo.invalid" class="text-danger small">
+                                    {{'common.requiredField' | translate}}
+                                </div>
+                            </div>
+                        </div>
+
+                        <h5 class="fw-bold mb-3 mt-3">{{'withdrawal2.death.title2'|translate}}</h5>
+                        <div class="row g-3">
+                            <div class="col-md-12">
+                                <label class="form-label">{{'withdrawal2.death.icNo'|translate}} : </label>
+                                <input type="text" class="form-control"
+                                       [(ngModel)]="withdrawalDto.contributorIcNo"
+                                       name="contributorIcNo" required #contributorIcNo="ngModel"
+                                       [ngClass]="{'is-invalid': (form.submitted || contributorIcNo.touched) && contributorIcNo.invalid}">
+                                <div *ngIf="(form.submitted || contributorIcNo.touched) && contributorIcNo.invalid" class="text-danger small">
+                                    {{'common.requiredField' | translate}}
+                                </div>
+                            </div>
+                            <div class="col-md-12">
+                                <label class="form-label">{{'withdrawal2.death.militaryNo'|translate}} : </label>
+
+                                <input type="text" class="form-control"
+                                       [(ngModel)]="withdrawalDto.contributorMilitaryNo"
+                                       name="contributorMilitaryNo" required #contributorMilitaryNo="ngModel"
+                                       [ngClass]="{'is-invalid': (form.submitted || contributorMilitaryNo.touched) && contributorMilitaryNo.invalid}">
+                                <div *ngIf="(form.submitted || contributorMilitaryNo.touched) && contributorMilitaryNo.invalid" class="text-danger small">
+                                    {{'common.requiredField' | translate}}
+                                </div>
+                            </div>
+
+                            <div class="col-md-12">
+                                <label class="form-label">{{'withdrawal2.death.deathDate'|translate}} : </label>
+                                <input
+                                        class="form-control"
+                                        ngbDatepicker
+                                        #d="ngbDatepicker"
+                                        [(ngModel)]="verifiedDateStruct"
+                                        [maxDate]="maxDateStruct"
+                                        placeholder="dd/MM/yyyy"
+                                        (click)="d.toggle()"
+                                        name="receiptDate"
+                                        required
+                                        #receiptDate="ngModel"
+                                />
+
+                                <div *ngIf="(form.submitted || contributorMilitaryNo.touched) && contributorMilitaryNo.invalid" class="text-danger small">
+                                    {{'common.requiredField' | translate}}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- STEP 2: DOKUMEN SOKONGAN -->
+                    <div *ngSwitchCase="2">
+                        <h5 class="fw-bold mb-3">{{'withdrawal2.death.supportingDocument'|translate}}</h5>
+                        <div class="row g-3">
+                            <app-withdrawal-document *ngIf="withdrawalDto" [withdrawalDto]="withdrawalDto"
+                                                     (formSuccess)="onFormSuccess($event)"
+                                                     (formFailed)="onFormError()">
+                            </app-withdrawal-document>
+                        </div>
+                    </div>
+
+                    <!-- STEP 3: RINGKASAN DAN DEKLARASI -->
+                    <div *ngSwitchCase="3">
+                        <h5 class="fw-bold mb-3">{{'withdrawal2.death.title3'|translate}}</h5>
+                        <!-- Summarize all waris + ahli info here like your pattern -->
+                        <div class="card mb-3">
+                            <div class="card-header bg-primary text-white">{{'withdrawal2.death.title1'|translate}}</div>
+
+
+                            <div class="card-body row g-3">
+                                <div class="col-md-6"><b>{{'withdrawal2.death.name'|translate}}:</b> {{withdrawalDto?.beneficiaryName}}</div>
+                            </div>
+
+                            <div class="card-body row g-3">
+                                <div class="col-md-6"><b>{{'withdrawal2.death.icNo'|translate}}:</b> {{withdrawalDto?.beneficiaryIcNo}}</div>
+                            </div>
+
+                            <div class="card-body row g-3">
+                                <div class="col-md-6"><b>{{'withdrawal2.death.email'|translate}}:</b> {{withdrawalDto?.beneficiaryPhoneNo}}</div>
+                            </div>
+
+                            <div class="card-body row g-3">
+                                <div class="col-md-6"><b>{{'withdrawal2.death.address'|translate}}:</b> {{withdrawalDto?.beneficiaryAddress}}</div>
+                            </div>
+
+                            <div class="card-body row g-3">
+                                <div class="col-md-6"><b>{{'withdrawal2.death.relation'|translate}}:</b> {{withdrawalDto?.beneficiaryRelation}}</div>
+                            </div>
+
+                            <div class="card-header bg-primary text-white mt-4">{{'withdrawal2.death.title4'|translate}}</div>
+                            <div class="card-body row g-3">
+                                <div class="col-md-6"><b>{{'withdrawal2.death.name'|translate}}:</b> {{withdrawalDto?.contributorName}}</div>
+                                <div class="col-md-6"><b>{{'withdrawal2.death.icNo'|translate}}:</b> {{withdrawalDto?.contributorIcNo}}</div>
+                                <div class="col-md-6"><b>{{'withdrawal2.death.militaryNo'|translate}}:</b> {{withdrawalDto?.contributorMilitaryNo}}</div>
+                                <div class="col-md-6"><b>{{'withdrawal2.death.deathDate'|translate}}:</b> {{withdrawalDto?.terminationDate | date:'dd MMMM yyyy':'':'ms' }}</div>
+                            </div>
+                        </div>
+                        <!-- Declaration -->
+                        <div class="card mb-3">
+                            <div class="card-header bg-primary text-white">{{'withdrawal2.death.declaration.title'|translate}}</div>
+                            <div class="card-body">
+                                <p class="text-secondary">
+                                    {{'withdrawal2.death.declaration.subtitle'|translate}}
+                                    {{'withdrawal2.death.declaration.militaryNo'|translate}}: {{withdrawalDto.contributorMilitaryNo}}
+                                    {{'withdrawal2.death.declaration.name'|translate}}: {{withdrawalDto.contributorName}}
+                                    - {{'withdrawal2.death.declaration.text1'|translate}} {{withdrawalDto.terminationDate | date:'dd MMM yyyy':'':'ms' }}
+                                    {{'withdrawal2.death.declaration.text2'|translate}}
+                                </p>
+                                <div class="form-check mt-3">
+                                    <input class="form-check-input custom-bold-checkbox"
+                                           type="checkbox"
+                                           id="declarationCheck"
+                                           [(ngModel)]="isConfirmed"
+                                           name="confirmed"
+                                           required
+                                           #confirmed="ngModel"
+                                           [ngClass]="{'is-invalid': (form.submitted || confirmed.touched) && confirmed.invalid}">
+
+                                    <label class="form-check-label text-danger" for="declarationCheck">
+                                        {{'withdrawal2.death.declaration.checkbox'|translate}}
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+
+                    </div>
+
+                    <!-- Navigation Buttons -->
+<!--                    <div class="d-flex justify-content-end mt-4" *ngIf="currentStep == 3">-->
+<!--                        <button  type="button" class="btn btn-primary rounded-pill w-100" (click)="onSubmit(form)">-->
+<!--                            Sah & Hantar-->
+<!--                        </button>-->
+<!--                    </div>-->
+
+                    <div class="d-flex justify-content-end mt-3" *ngIf="currentStep == 3">
+                        <button
+                                type="button"
+                                class="mydigitalid-btn w-100 mb-3"
+                                (click)="onSubmitMydid(form)">
+                            <img src="images/logo/mydid.png" alt="MyDigitalID"/>
+                        </button>
+
+                        @if(!isProd) {
+                            <button
+                                    type="button"
+                                    class="mydigitalid-btn w-100 mb-3"
+                                    (click)="onSubmit(form)">
+                                Submit
+                            </button>
+                        }
+
+                    </div>
+
+                    <div class="d-flex justify-content-end mt-4" *ngIf="currentStep < 3">
+                        <button  type="button" class="btn btn-primary rounded-pill w-100" (click)="nextStep(form)">
+                            {{'common.btnSaveAndNext'|translate}}
+                        </button>
+                    </div>
+                    <div class="d-flex justify-content-end mt-1">
+                        <div class="col-md-12" *ngIf="currentStep > 1">
+                            <button  type="button" class="btn btn-outline-secondary rounded-pill w-100" (click)="previousStep()">
+                                {{'common.btnBack'|translate}}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <app-spinner [start]="isLoading"></app-spinner>
+            </form>
+        </div>
+    </div>
+</div>
+

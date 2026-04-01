@@ -1,0 +1,148 @@
+<div class="row">
+    <div class="col-12 col-md-8">
+        <app-card [isLoading]="isLoading">
+            <app-card-content>
+                <div class="d-flex justify-content-between align-items-center flex-wrap grid-margin">
+                    <h3 class="mb-3 mb-md-0">{{ pageDisplay.title|translate }}</h3>
+                </div>
+                <h6 class="mb-4">{{ 'contribution.guidance'|translate|uppercase }}</h6>
+                <div class="text-muted">
+                    <div [innerHTML]="pageDisplay.term"></div>
+                </div>
+
+                <ngb-alert [dismissible]="false" [type]="'danger'" class="text-justify">
+                    <div class="d-flex align-items-start">
+                        <i class="feather icon-info mt-1 me-2"></i>
+                        <div>
+                            <strong *ngIf="pageDisplay.type === 'VOLUNTARY'">
+                                {{ 'contribution.disclaimer.coolingPeriodVC'|translate }}
+                            </strong>
+                            <strong *ngIf="pageDisplay.type === 'TCA'">
+                                {{ 'contribution.disclaimer.coolingPeriodTCA'|translate }}
+                            </strong>
+                        </div>
+                    </div>
+                </ngb-alert>
+
+                <div class="d-flex justify-content-center mt-3">
+                    <ng-container>
+                        <button type="button" *ngIf="!contributionDraft"
+                                class="btn btn-primary rounded-pill w-auto px-5 me-2"
+                                (click)="startContribution()"
+                                [disabled]="disabledApplyContribution() || isBtnDisable">
+                            {{ 'contribution.apply'|translate }}
+                        </button>
+                        @if(!isProd) {
+                        <button type="button"
+                                class="btn btn-info rounded-pill text-white w-auto px-5 me-2"
+                                (click)="startContribution()">
+                            Apply for SPA
+                        </button> }
+                    </ng-container>
+                    <app-btn-spinner *ngIf="contributionDraft && !disabledApplyContribution()"
+                                     style="width: 250px"
+                                     btnClass="btn btn-warning text-white rounded-pill w-100 px-5"
+                                     type="button"
+                                     text="{{'contribution.mainPage.btnContinue'|translate}}"
+                                     [disabled]="disabledApplyContribution()"
+                                     (click)="continueContribution()">
+                    </app-btn-spinner>
+                </div>
+            </app-card-content>
+        </app-card>
+    </div>
+    <div class="col-12 col-md-4">
+        <div class="row">
+            <div class="col-12" *ngIf="contributionList.length > 0 && contributionList[0].contributionStatus !== 'DRAFTED'">
+                <app-card>
+                    <app-card-content>
+                        <h4>
+                             <span *ngIf="pageDisplay.type === ContributionTypeEnum.Voluntary">
+                                 {{ 'contribution.mainPage.coolingPeriodVC'|translate }}
+                             </span>
+                            <span *ngIf="pageDisplay.type === ContributionTypeEnum.Tca">
+                                 {{ 'contribution.mainPage.coolingPeriodTCA'|translate }}
+                            </span>
+                        </h4>
+                        <div class="mt-3">
+                            <h5 class="text-primary fw-bold text-uppercase">
+                                {{ minSelectableDate | customDate : 'MMMM yyyy' }}
+                            </h5>
+                        </div>
+                    </app-card-content>
+                </app-card>
+            </div>
+            <div class="col-12">
+                <app-card>
+                    <app-card-content>
+                        <h4>{{ 'contribution.mainPage.applicationStatus'|translate }}: </h4>
+                        <div class="mt-2" *ngIf="noAccountApplySuccess && !currentAccount?.accountNo">
+                            <ngb-alert [dismissible]="false" [type]="'success'" class="text-justify">
+                                <div class="d-flex align-items-start">
+                                    <div>
+                                        {{ 'contribution.mainPage.applicationStatusMsg'|translate }}
+                                    </div>
+                                </div>
+                            </ngb-alert>
+                        </div>
+                        <div class="mt-2"
+                             *ngIf="contributionList.length > 0 && contributionList[0].contributionStatus !== 'DRAFTED'">
+                            <ngb-alert [dismissible]="false" [type]="'success'" class="text-justify">
+                                <div class="d-flex align-items-start">
+                                    <div>
+                                        {{ 'contribution.mainPage.applicationStatusMsg'|translate }}
+                                    </div>
+                                </div>
+                            </ngb-alert>
+                        </div>
+                        <div class="mt-2" *ngIf="isBtnDisable == false && contributionList.length == 0">
+                            <ngb-alert [dismissible]="false" [type]="'dark'" class="text-justify">
+                                <div class="d-flex align-items-start">
+                                    <div>
+                                        {{ 'common.noItem' | translate }}
+                                    </div>
+                                </div>
+                            </ngb-alert>
+                        </div>
+                        <div class="mt-2" *ngIf="isBtnDisable == true">
+                            <ngb-alert [dismissible]="false" [type]="'dark'" class="text-justify">
+                                <div class="d-flex align-items-start">
+                                    <div *ngIf="pageDisplay.type === 'TCA'">
+                                        {{ 'contribution.mainPage.less3MonthsTCA'|translate }}
+                                    </div>
+                                    <div *ngIf="pageDisplay.type === 'VOLUNTARY'">
+                                        {{ 'contribution.mainPage.less3MonthsVC'|translate }}
+                                    </div>
+                                </div>
+                            </ngb-alert>
+                        </div>
+                    </app-card-content>
+                </app-card>
+            </div>
+            <div class="col-12">
+                <app-card>
+                    <app-card-content>
+                        <h4>{{ 'contactUs.faq'|translate }}</h4>
+                        <div class="mt-5">
+                            <a href="#"
+                               (click)="$event.preventDefault(); openFAQ()"
+                               class="button-link-custom d-inline-flex align-items-center">
+                                {{ 'common.seeMore'|translate }}
+                                <i class="bx bxs-chevron-right ms-2 text-primary"></i>
+                            </a>
+                        </div>
+                    </app-card-content>
+                </app-card>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <app-contribution-history
+                [contributionList]="contributionList"
+                [pageDisplay]="pageDisplay">
+        </app-contribution-history>
+    </div>
+</div>

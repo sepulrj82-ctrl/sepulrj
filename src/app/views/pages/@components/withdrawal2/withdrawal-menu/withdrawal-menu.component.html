@@ -1,0 +1,35 @@
+<div class="container py-4">
+    <!-- Page title -->
+    <h2 class="page-title text-center mb-5">{{'withdrawal2.title'|translate}}</h2>
+
+    <!-- Menu cards -->
+    <div class="row justify-content-center" *ngIf="this.preEligibilityDto">
+        <div class="col-12 col-sm-6 col-md-3 mb-4" *ngFor="let item of filteredItems">
+            <div class="card menu-card text-white shadow-lg" (click)="openPage(item.route)">
+                <!-- background image -->
+                <div class="card-bg" [ngStyle]="{'background-image': 'url(' + item.imageUrl + ')'}"></div>
+                <!-- overlay -->
+                <div class="overlay"></div>
+                <!-- centered text -->
+                <div class="card-img-overlay d-flex align-items-center justify-content-center">
+                    <h5 class="card-title text-center">{{ item.title }}</h5>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<app-spinner [start]="isLoading"></app-spinner>
+
+@if (!filteredItems || filteredItems.length === 0 && !isLoading) {
+    <ngb-alert [dismissible]="false" [type]="'fill-light'" class="text-center">
+        <div class="d-flex flex-column align-items-center">
+            <div>
+                <i class="feather icon-info mb-2"></i>
+                {{'common.noItem'|translate}}
+            </div>
+        </div>
+    </ngb-alert>
+}
+
+

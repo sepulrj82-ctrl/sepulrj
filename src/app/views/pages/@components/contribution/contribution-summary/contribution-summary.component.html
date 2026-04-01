@@ -1,0 +1,261 @@
+<div class="d-flex justify-content-between align-items-center flex-wrap grid-margin">
+    <div>
+        <h4 class="mb-3 mb-md-0" *ngIf="contribution.contributionType === 'TCA'">{{ 'contribution.summary.titleTCA' | translate }}</h4>
+        <h4 class="mb-3 mb-md-0" *ngIf="contribution.contributionType === 'VOLUNTARY'">{{ 'contribution.summary.titleVC' | translate }}</h4>
+    </div>
+</div>
+
+<div class="m-0" *ngIf="contribution" id="summaryContribution">
+    <div class="card shadow rounded">
+        <div class="card-header d-flex align-items-center bg-primary">
+            <h5 class="mb-0 fw-bold text-uppercase text-white">{{'contribution.summary.refNo'|translate}} : {{contribution?.referenceNo}}</h5>
+            <span class="badge rounded-pill px-2 py-2 ms-auto"
+                  [ngClass]="getContributionBadgeClass(contribution)">
+                {{ getDisplayContributionStatus(contribution) | translate }}
+            </span>
+        </div>
+
+        <div class="card-body p-0">
+            <form class="forms-sample p-4" #form="ngForm">
+                <!-- Contribution Information Section -->
+                <div class="card-header bg-light border mw-text rounded fw-semibold text-uppercase">
+                    {{'contribution.summary.section1' | translate }}
+                </div>
+                <div class="card-body row g-3">
+
+                    <div class="row mt-2 mb-3">
+
+                        <div class="col-md-4">
+                            <label class="form-label">{{'contribution.summary.militaryNo' | translate }} :</label>
+                            <div class="text-uppercase text-secondary">
+                                <span>{{contribution?.militaryNo}}</span>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label">{{'contribution.summary.fullName' | translate }} :</label>
+                            <div class="text-uppercase text-secondary">
+                                <span>{{contribution?.fullName | uppercase}}</span>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label">{{'contribution.summary.icNo' | translate }} :</label>
+                            <div class="text-uppercase text-secondary">
+                                <span>{{contribution?.icNo}}</span>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label">{{'contribution.summary.phoneNo' | translate }} :</label>
+                            <div class="text-uppercase text-secondary">
+                                <span>{{contribution?.phone}}</span>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label">{{'contribution.summary.email' | translate }} :</label>
+                            <div class="text-secondary">
+                                <span>{{contribution?.email}}</span>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label">{{'contribution.summary.address' | translate }} :</label>
+                            <div class="text-uppercase text-secondary">
+                                  <span>
+                                      {{contribution?.addressFirstLine | uppercase}},
+                                      {{contribution?.postcode | uppercase}}
+                                      {{contribution?.city | uppercase}},
+                                      {{contribution?.stateName | uppercase}},
+                                      {{contribution?.countryName | uppercase}}
+                                  </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+
+                        <div class="col-md-4">
+                            <label class="form-label">
+                                {{'contribution.summary.revisionAction' | translate  }}
+                            :</label>
+                            <div class="text-uppercase text-secondary">
+                            <span *ngIf="contribution?.revisionAction === 'start'">
+                                {{ langService.currentLocale === 'Malay' ? 'Mula Caruman' : 'Start Contribution'}}
+                              </span>
+                                <span *ngIf="contribution?.revisionAction === 'stop'">
+                                {{ langService.currentLocale === 'Malay' ? 'Tamat Caruman' : 'Stop Contribution'}}
+                              </span>
+                                <span *ngIf="contribution?.revisionAction === 'amend'">
+                                {{ langService.currentLocale === 'Malay' ? 'Perubahan Caruman' : 'Revise Contribution'}}
+                              </span>
+                                <span *ngIf="contribution?.revisionAction === 'resume'">
+                                {{ langService.currentLocale === 'Malay' ? 'Meneruskan Caruman' : 'Resume Contribution'}}
+                              </span>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label">
+                                {{'contribution.summary.requestedDate' | translate  }}
+                                :</label>
+                            <div class="text-uppercase text-secondary">
+                                <span>{{contribution?.requestedDate | customDate : 'dd MMMM yyyy'}}</span>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label" *ngIf="contribution?.contributionType === 'TCA'">
+                                <span *ngIf="contribution.revisionAction !== 'stop'">
+                                     {{'contribution.summary.effectiveMonth.tca.start' | translate  }}
+                                </span>
+                                    <span *ngIf="contribution.revisionAction === 'stop'">
+                                    {{'contribution.summary.effectiveMonth.tca.stop' | translate  }}
+                                </span>
+                                    :</label>
+                                <label class="form-label" *ngIf="contribution?.contributionType === 'VOLUNTARY'">
+                                <span *ngIf="contribution.revisionAction !== 'stop'">
+                                    {{'contribution.summary.effectiveMonth.voluntary.start' | translate  }}
+                                </span>
+                                    <span *ngIf="contribution.revisionAction === 'stop'">
+                                     {{'contribution.summary.effectiveMonth.voluntary.stop' | translate  }}
+                                </span>
+                                    :</label>
+                            <div class="text-uppercase text-secondary">
+                                <span>{{contribution?.selectedDate | customDate : 'MMMM yyyy'}}</span>
+                            </div>
+                        </div>
+
+                    </div>
+
+
+                    <div class="row mb-3" >
+
+                        <div class="col-md-4" *ngIf="selectedAction === 'amend'">
+                            <label class="form-label" *ngIf="contribution?.contributionType === 'TCA'">
+                                <span *ngIf="selectedAction === 'amend'">
+                                    {{ 'contribution.commitment.supplementaryContribution' | translate }}
+                                </span>
+                            :</label>
+                            <label class="form-label" *ngIf="contribution?.contributionType === 'VOLUNTARY'">
+                                 <span *ngIf="selectedAction === 'amend'">
+                                    {{ 'contribution.commitment.voluntaryContribution' | translate }}
+                                </span>
+                            :</label>
+                            <div class="text-uppercase text-secondary">
+                                <span>
+                                    RM {{(contribution?.existingAmount ? contribution?.existingAmount : 0) | number : '1.2-2' }}
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4" *ngIf="selectedAction !== 'stop'">
+                            <label class="form-label fw-bold" *ngIf="contribution?.contributionType === 'TCA'">
+                                <span *ngIf="selectedAction === 'start'">
+                                    {{ 'contribution.summary.amount.tca.start' | translate }}
+                                </span>
+                                <span *ngIf="selectedAction === 'amend'">
+                                    {{ 'contribution.summary.amount.tca.amend' | translate }}
+                                </span>
+                                <span *ngIf="selectedAction === 'resume'">
+                                    {{ 'contribution.summary.amount.tca.resume' | translate }}
+                                </span>
+                                :</label>
+                            <label class="form-label fw-bold" *ngIf="contribution?.contributionType === 'VOLUNTARY'">
+                                 <span *ngIf="selectedAction === 'start'">
+                                    {{ 'contribution.summary.amount.voluntary.start' | translate }}
+                                </span>
+                                <span *ngIf="selectedAction === 'amend'">
+                                    {{ 'contribution.summary.amount.voluntary.amend' | translate }}
+                                </span>
+                                <span *ngIf="selectedAction === 'resume'">
+                                    {{ 'contribution.summary.amount.voluntary.resume' | translate }}
+                                </span>
+                                :</label>
+                            <div class="text-uppercase text-secondary">
+                                <span>RM {{(contribution?.amount ? contribution?.amount : 0) | number : '1.2-2' }}</span>
+                            </div>
+                        </div>
+
+                    </div>
+
+
+                </div>
+                <!-- Declaration & Confirmation Section -->
+                <div class="card-header bg-light border rounded fw-semibold text-uppercase mw-text">
+                    {{'contribution.summary.declaration.title' | translate }}
+                </div>
+                <div class="card-body">
+                    <p class="fw-boldest">
+                        {{'contribution.summary.declaration.subtitle'|translate}}
+                    </p>
+                    <div class="form-check mt-3">
+                        <input class="form-check-input custom-bold-checkbox"
+                               type="checkbox"
+                               name="confirmed"
+                               [(ngModel)]="isConfirmed"
+                               [checked]="true"
+                               disabled
+                               #confirmed="ngModel"
+                               [ngClass]="{'is-invalid': (form.submitted || confirmed.touched) && confirmed.invalid}">
+
+                        <label class="form-check-label text-muted ">
+                            {{'contribution.summary.declaration.checkbox1'|translate}}
+                        :</label>
+                    </div>
+
+                    <div class="form-check mt-3">
+                        <input class="form-check-input custom-bold-checkbox"
+                               type="checkbox"
+                               name="confirmed2"
+                               [(ngModel)]="isConfirmed2"
+                               [checked]="true"
+                               disabled
+                               #confirmed2="ngModel"
+                               [ngClass]="{'is-invalid': (form.submitted || confirmed2.touched) && confirmed2.invalid}">
+
+                        <label class="form-check-label text-muted " >
+                            {{'contribution.summary.declaration.checkbox2'|translate}}
+                        :</label>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-center mt-2">
+                    <div class="d-flex flex-row align-items-center gap-2 w-auto">
+
+                        <app-btn-process
+                                [btnClass]="'btn-light'"
+                                type="button"
+                                [text]="'contribution.summary.btnBack'|translate"
+                                (click)="backToMain()">
+                        </app-btn-process>
+
+                        <app-btn-process
+                                type="button"
+                                [btnClass]="'btn-secondary'"
+                                [icon]="'feather icon-printer'"
+                                [text]="'contribution.summary.btnPrint'|translate"
+                                (click)="downloadPdf()">
+                        </app-btn-process>
+
+                        <app-btn-process
+                                *ngIf="!isContributionDisabled()"
+                                type="button"
+                                [text]="'contribution.summary.reApply'|translate"
+                                (click)="reApplyContribution()">
+                        </app-btn-process>
+
+                    </div>
+                </div>
+            </form>
+
+            @if (isLoading) {
+            <app-spinner [start]="isLoading"></app-spinner>
+            }
+        </div>
+    </div>
+</div>

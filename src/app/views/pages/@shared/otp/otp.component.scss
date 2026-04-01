@@ -1,0 +1,208 @@
+/* ======================
+   Modal Layout
+====================== */
+.otp-modal-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 3;
+}
+
+.otp-modal {
+  background: #fff;
+  padding: 40px;
+  border-radius: 10px;
+  width: 100%;
+  max-width: 360px;
+  text-align: center;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+}
+
+/* ======================
+   Branding / Header
+====================== */
+.logo {
+  width: 60px;
+  margin-bottom: 10px;
+}
+
+.brand-title {
+  font-size: 24px;
+  font-weight: bold;
+  color: #2e378e;
+  margin: 0;
+}
+
+.sub-header {
+  font-size: 14px;
+  font-weight: 600;
+  color: #000;
+  margin: 4px 0 20px;
+}
+
+/* ======================
+   Section Titles & Subtexts
+====================== */
+.section-title {
+  font-size: 18px;
+  font-weight: bold;
+  margin-top: 10px;
+}
+
+.section-subtext {
+  font-size: 14px;
+  color: #888;
+  margin-bottom: 25px;
+}
+
+.sub-title-cfm {
+  font-size: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ======================
+   Form Inputs
+====================== */
+.form-group {
+  margin-bottom: 20px;
+  text-align: left;
+}
+
+.input-label {
+  font-size: 14px;
+  font-weight: bold;
+  margin-top: 10px;
+  display: block;
+}
+
+.otp-input-row {
+  display: flex;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.form-control {
+  flex: 1;
+  padding: 10px;
+  font-size: 16px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+}
+
+/* ======================
+   Buttons
+====================== */
+.btn-secondary {
+  margin-top: 20px;
+  padding: 8px 16px;
+  background-color: transparent;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.mydigitalid-btn {
+  background-color: white;
+  border: 1px solid #ccc;
+  width: 150px;
+  border-radius: 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.mydigitalid-btn img {
+  height: 32px;
+  display: block;
+}
+
+/* ======================
+   Secure Word Display
+====================== */
+.secure-word-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #e9ecef;
+  border-radius: 5px;
+  padding: 2px;
+  width: 100%;
+  height: 50px;
+  background-color: whitesmoke;
+}
+
+/* ======================
+   Custom Checkbox
+====================== */
+.custom-bold-checkbox {
+  width: 1.5em;
+  height: 1.5em;
+  border: 2px solid #7e83b7 !important;
+}
+
+/* ======================
+   Misc Utilities
+====================== */
+.resend-timer {
+  margin-top: 20px;
+  font-size: 14px;
+  color: #333;
+}
+
+.footer-link {
+  margin-top: 25px;
+  font-size: 14px;
+}
+
+.footer-link a {
+  text-decoration: none;
+  color: #2e378e;
+  font-weight: 600;
+}
+
+.badge-blue {
+  color: #22aae1;
+}
+
+.bg-blue {
+  background-color: #22aae1;
+  border: none;
+}
+
+.mydigitalid-btn {
+  background-color: white;
+  width: 200px;
+  border: 1px solid #ccc;
+  padding: 10px 14px;
+  border-radius: 999px;          /* fully rounded corners */
+  cursor: pointer;
+  display: flex;
+  align-items: center;        /* vertical centering */
+  justify-content: center;    /* horizontal centering */
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  /* Optionally set width/height for a perfect square button:
+     width: 56px; height: 56px;
+  */
+}
+
+.mydigitalid-btn img {
+  height: 28px;
+  display: block;
+}
+
+.custom-bold-checkbox {
+  border: 1px solid #495057; /* Darker and thicker border */
+  width: 1.2em;
+  height: 1.2em;
+}

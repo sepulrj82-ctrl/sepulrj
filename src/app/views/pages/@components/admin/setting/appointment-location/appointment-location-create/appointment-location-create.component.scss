@@ -1,0 +1,111 @@
+/* ---------- Card header spacing ---------- */
+.card-header {
+  padding: 0.75rem 1rem;
+}
+
+.card-body {
+  padding: 1rem;
+}
+
+/* ---------- Pills (day tabs) nicer look ---------- */
+.nav-pills .nav-link {
+  border-radius: 999px;
+  padding: 0.35rem 0.75rem;
+  font-weight: 600;
+}
+
+.nav-pills .nav-link.active {
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+}
+
+/* ---------- Timeslot table compact + clean ---------- */
+.timeslot-table {
+  margin-bottom: 0;
+
+  th,
+  td {
+    vertical-align: middle;
+    padding: 0.55rem 0.6rem;
+    white-space: nowrap;
+  }
+
+  thead th {
+    font-size: 0.82rem;
+    letter-spacing: 0.2px;
+  }
+
+  tbody tr {
+    transition: background-color 0.15s ease-in-out;
+  }
+
+  tbody tr:hover {
+    background: rgba(0, 0, 0, 0.03);
+  }
+
+  /* smaller input */
+  .form-control-sm {
+    height: 34px;
+    padding: 0.25rem 0.5rem;
+    font-size: 0.9rem;
+  }
+
+  /* status badges consistent */
+  .badge.rounded-pill {
+    font-weight: 700;
+    font-size: 0.75rem;
+    padding: 0.35rem 0.6rem;
+  }
+
+  /* icon button square */
+  .btn-icon {
+    width: 34px;
+    height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border-radius: 10px;
+  }
+}
+
+/* ---------- Disable row look when booked ---------- */
+.timeslot-table tbody tr:has(input:disabled) {
+  opacity: 0.85;
+}
+
+/* ---------- Mobile responsiveness ---------- */
+@media (max-width: 768px) {
+  .card-header {
+    gap: 0.5rem;
+  }
+
+  /* make actions stack nicer on small screens */
+  .card-header .d-flex.gap-2 {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  /* reduce table padding further */
+  .timeslot-table th,
+  .timeslot-table td {
+    padding: 0.45rem 0.5rem;
+  }
+
+  /* allow horizontal scroll but smooth */
+  .table-responsive {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+/* ---------- Extra small screens: improve readability ---------- */
+@media (max-width: 576px) {
+  .nav-pills .nav-link {
+    padding: 0.3rem 0.6rem;
+    font-size: 0.88rem;
+  }
+
+  .timeslot-table thead th {
+    font-size: 0.78rem;
+  }
+}

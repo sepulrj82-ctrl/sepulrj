@@ -1,0 +1,213 @@
+<!--<div class="mb-3">-->
+<!--    <label class="form-label mb-1">-->
+<!--        {{ "common.fileUpload.uploadFile" | translate }}-->
+<!--    </label>-->
+<!--</div>-->
+
+<div class="drop-zone p-3" [class.uploaded]="entry?.dto?.publicLink">
+    @if (typeLogin === 'portal') {
+        <div class="mb-3">
+            <!--        <label [for]="fileInputId" class="form-label">{{ "common.fileUpload.uploadFile" | translate }}</label>-->
+            <input *ngIf="!entry?.dto?.publicLink"
+                   #fileInputRef
+                   type="file"
+                   class="form-control"
+                   [id]="fileInputId"
+                   [attr.accept]="acceptFiles"
+                   (change)="onFileChange($event)"
+                   [required]="isRequired"
+                   [disabled]="disabled"
+            >
+
+        @if (!entry?.dto.publicLink) {
+            <ol class="small text-muted pt-2">
+                <li>{{ "inquiry.invalidFilename" | translate }}</li>
+                <li>{{ "inquiry.invalidFilenameLength" | translate }}</li>
+                <li>{{ "inquiry.invalidFileType" | translate:{ types: acceptFiles } }}</li>
+
+                    <li>
+                        {{ "inquiry.maxFileSize" | translate }}: {{ maxFileSizeMB }}MB
+                    </li>
+
+                    @if (showDimensionHint && dimensionHint) {
+                        <li>
+                            {{ "inquiry.recommendedDimensions" | translate }}: {{ dimensionHint }}
+                        </li>
+                    }
+
+                    <li>{{ "inquiry.filenameExample" | translate }}</li>
+                    <li class="text-danger">{{ 'inquiry.protectedFile' | translate }}</li>
+                </ol>
+            }
+        </div>
+    }
+
+    <!-- ========== MODE KIOSK (KAMERA SAHAJA) ========== -->
+    @if (typeLogin === 'kiosk' && !cameraDone) {
+        <div class="d-flex mt-2 gap-2">
+
+            <!-- Toggle Imbas / Henti -->
+            <button type="button"
+                    class="btn btn-primary btn-sm"
+                    (click)="toggleCamera()"
+                    [disabled]="disabled || isUploading || otherCameraOn">
+
+                @if (!cameraConnected) {
+                    Imbas Dokumen
+                } @else {
+                    Hentikan Kamera
+                }
+
+            </button>
+
+            <!-- Snap & Upload hanya bila kamera ON -->
+            @if (cameraConnected) {
+                <button type="button"
+                        class="btn btn-success btn-sm"
+                        (click)="captureFromCamera()"
+                        [disabled]="isUploading">
+                    Ambil & Muat Naik
+                </button>
+            }
+        </div>
+    }
+
+    <!-- Butang Exposure / Brightness / Contrast -->
+    @if (cameraConnected && !cameraDone && typeLogin === 'kiosk') {
+        <div class="d-flex mt-2 camera-controls">
+            <!-- Exposure -->
+            <div class="preset-group me-2">
+                <label class="preset-label">Pendedahan</label>
+                <div class="preset-buttons">
+                    <button type="button"
+                            (click)="setExposurePreset(1)"
+                            [class.active]="exposure === getPresetValue(1)">1</button>
+                    <button type="button"
+                            (click)="setExposurePreset(2)"
+                            [class.active]="exposure === getPresetValue(2)">2</button>
+                    <button type="button"
+                            (click)="setExposurePreset(3)"
+                            [class.active]="exposure === getPresetValue(3)">3</button>
+                </div>
+            </div>
+
+            <!-- Brightness -->
+            <div class="preset-group me-2">
+                <label class="preset-label">Kecerahan</label>
+                <div class="preset-buttons">
+                    <button type="button"
+                            class="btn-lamp-off"
+                            title="Tutup Lampu"
+                            (click)="setBrightnessOff()">
+                        💡
+                    </button>
+
+                    <button type="button"
+                            (click)="setBrightnessPreset(1)"
+                            [class.active]="brightness === getPresetValue(1)">1</button>
+                    <button type="button"
+                            (click)="setBrightnessPreset(2)"
+                            [class.active]="brightness === getPresetValue(2)">2</button>
+                    <button type="button"
+                            (click)="setBrightnessPreset(3)"
+                            [class.active]="brightness === getPresetValue(3)">3</button>
+                </div>
+            </div>
+
+            <!-- Contrast -->
+            <div class="preset-group">
+                <label class="preset-label">Kontras</label>
+                <div class="preset-buttons">
+                    <button type="button"
+                            (click)="setContrastPreset(1)"
+                            [class.active]="contrast === getPresetValue(1)">1</button>
+                    <button type="button"
+                            (click)="setContrastPreset(2)"
+                            [class.active]="contrast === getPresetValue(2)">2</button>
+                    <button type="button"
+                            (click)="setContrastPreset(3)"
+                            [class.active]="contrast === getPresetValue(3)">3</button>
+                </div>
+            </div>
+        </div>
+    }
+
+
+    @if (cameraConnected) {
+        <div class="mt-2 camera-preview-box"
+             style="width: 250px;"
+             [ngClass]="{ 'camera-on': cameraConnected }">
+            <img [src]="livePhotoSrc"
+                 style="width: 100%; height: auto;"
+                 class="camera-img"
+                 alt="Camera preview">
+        </div>
+    }
+    <!-- ========== END MODE KIOSK ========== -->
+
+    @if (isUploading) {
+
+        <div class="text-center text-muted">
+
+            <div class="spinner-border" role="status" style="width: 1rem; height: 1rem; border-width: 0.2rem;">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+
+            {{ "common.fileUpload.uploading" | translate }}
+        </div>
+    }
+
+    @if (entry?.dto?.publicLink) {
+        <div class="file-list-container mt-3 d-flex align-items-center justify-content-between">
+            <div class="d-flex align-items-center justify-content-start">
+                <i class='bx bx-file fs-4 text-success' *ngIf="entry?.dto?.publicLink"></i>
+                <div class="uploaded-link-container">
+
+                    <a href="#"
+                       type="button"
+                       (click)="openLink(entry.dto.publicLink, entry.dto.mimeType); $event.preventDefault()"
+                       class="file-link text-truncate btn w-100 text-start">
+                        {{ entry.dto.filename || entry.dto.publicLink }}
+                    </a>
+                </div>
+            </div>
+
+
+            @if (!disabled){
+                <button type="button"
+                        (click)="removeItem(entry)"
+                        class="btn btn-sm btn-outline-danger">
+                    <i class='bx bx-trash' ></i>
+                </button>
+            }
+        </div>
+
+    }
+
+    <!-- 🔹 POPUP IMAGE – KIOSK SAHAJA -->
+    @if (typeLogin === 'kiosk' && showPreviewPopup && previewUrl) {
+        <div class="image-popup-backdrop" (click)="closePreviewPopup()">
+            <div class="image-popup-wrapper" (click)="$event.stopPropagation()">
+                <div class="image-popup-header">
+                    <span>Previu</span>
+                    <button type="button"
+                            class="btn btn-sm btn-outline-light"
+                            (click)="closePreviewPopup()">
+                        ✕
+                    </button>
+                </div>
+
+                @if (previewIsImage) {
+                    <div class="image-popup-body">
+                        <img [src]="previewUrl" alt="Preview" class="image-popup-img">
+                    </div>
+                } @else {
+                    <div class="image-popup-body text-center text-light small">
+                        Fail ini bukan imej. Sila buka di portal biasa.
+                    </div>
+                }
+            </div>
+        </div>
+    }
+
+</div>

@@ -1,0 +1,15 @@
+.table-responsive {
+  display: block;
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.table-responsive table {
+  width: 100%;
+  min-width: 700px;
+}
+
+.table-responsive th, .table-responsive td {
+  white-space: nowrap;
+}

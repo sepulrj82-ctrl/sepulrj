@@ -1,0 +1,11 @@
+.star {
+  font-size: 1.2rem;
+  cursor: pointer;
+  color: gray;
+  transition: color 0.3s;
+  margin-right: 5px; /* Adds spacing between stars */
+}
+
+.star.selected, .star:hover {
+  color: gold;
+}

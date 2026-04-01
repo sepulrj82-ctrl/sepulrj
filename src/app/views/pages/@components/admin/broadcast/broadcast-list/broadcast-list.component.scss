@@ -1,0 +1,29 @@
+.mw-color-info {
+  background-color: #27AAE1;
+  color: white;
+}
+
+.custom-btn {
+  background-color: var(--bs-secondary);
+  color: #FFFFFF;
+}
+
+:host ::ng-deep {
+
+
+  .sticky-action {
+    position: sticky;
+    right: 0;
+    z-index: 2;
+    background-color: #fff !important;
+  }
+  thead th.sticky-action {
+    background-color: #fff !important;
+  }
+  .table-striped > tbody > tr:nth-of-type(even) > td.sticky-action {
+    background-color: #ffffff !important;
+  }
+  .table-striped > tbody > tr:nth-of-type(odd) > td.sticky-action {
+    background-color: #f8f9fa !important;
+  }
+}

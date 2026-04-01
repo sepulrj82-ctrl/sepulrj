@@ -1,0 +1,189 @@
+<div class="d-flex justify-content-between align-items-center flex-wrap grid-margin">
+  <div class="d-flex justify-content-between align-items-center gap-3">
+    <h4 class="mb-3 mb-md-0">
+      {{
+        isEditMode
+          ? ("admin.benefitCategory.edit.titleEdit" | translate)
+          : ("admin.benefitCategory.edit.titleCreate" | translate)
+      }}
+    </h4>
+  </div>
+</div>
+
+<form #form="ngForm" (ngSubmit)="onSubmit(form)">
+  <app-card [isLoading]="isLoading">
+    <app-card-content>
+
+
+      <div class="row">
+
+        <div class="col-md-12 mb-3">
+          <label
+            class="form-label"
+            [ngClass]="{
+              'text-danger': (form.submitted || name.touched) && !name.valid
+            }"
+          >
+            {{ "admin.benefitCategory.edit.labelName" | translate }}
+            <span class="text-danger">*</span> :
+          </label>
+          <input
+            type="text"
+            class="form-control"
+            [(ngModel)]="categoryDto.name"
+            name="name"
+            required
+            #name="ngModel"
+            [ngClass]="{
+              'is-invalid': (form.submitted || name.touched) && name.invalid
+            }"
+            [placeholder]="'admin.benefitCategory.edit.placeholderName' | translate"
+          />
+          <div
+            *ngIf="(form.submitted || name.touched) && name.invalid"
+            class="text-danger small"
+          >
+            {{ "error.isRequired" | translate }}
+          </div>
+        </div>
+
+        <!-- Category Description -->
+        <div class="col-md-12 mb-3">
+          <label
+            class="form-label"
+            [ngClass]="{
+              'text-danger': (form.submitted || description.touched) && !description.valid
+            }"
+          >
+            {{ "admin.benefitCategory.edit.labelDescription" | translate }}
+            <span class="text-danger">*</span> :
+          </label>
+          <textarea
+            class="form-control"
+            [(ngModel)]="categoryDto.description"
+            name="description"
+            required
+            #description="ngModel"
+            [ngClass]="{
+              'is-invalid': (form.submitted || description.touched) && description.invalid
+            }"
+            [placeholder]="'admin.benefitCategory.edit.placeholderDescription' | translate"
+            rows="4"
+          ></textarea>
+          <div
+            *ngIf="(form.submitted || description.touched) && description.invalid"
+            class="text-danger small"
+          >
+            {{ "error.isRequired" | translate }}
+          </div>
+        </div>
+      </div>
+
+      <!-- Current Logo Preview (Edit Mode Only) -->
+      <div class="row" *ngIf="isEditMode && categoryDto.logoUrl">
+        <div class="col-md-12 mb-3">
+          <label class="form-label">
+            {{ "admin.benefitCategory.edit.currentLogo" | translate }} :
+          </label>
+          <div class="mt-2">
+            <div class="d-flex align-items-start gap-3">
+              <img
+                [src]="categoryDto.logoUrl"
+                [alt]="categoryDto.name"
+                class="img-thumbnail"
+                style="max-width: 200px; max-height: 200px; object-fit: cover;"
+              />
+              <button
+                type="button"
+                class="btn btn-outline-danger btn-sm"
+                (click)="removeCurrentLogo()"
+                [disabled]="isSubmitting"
+              >
+                <i class="bx bx-trash me-1"></i>
+                {{ "admin.benefitCategory.edit.removeCurrentLogo" | translate }}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- New Logo Preview (Create Mode Only) -->
+      <div class="row" *ngIf="!isEditMode && uploadedLogoUrl">
+        <div class="col-md-12 mb-3">
+          <label class="form-label">
+            {{ "admin.benefitCategory.edit.logoPreview" | translate }} :
+          </label>
+          <div class="mt-2">
+            <div class="d-flex align-items-start gap-3">
+              <img
+                [src]="uploadedLogoUrl"
+                [alt]="categoryDto.name || 'Logo Preview'"
+                class="img-thumbnail"
+                style="max-width: 200px; max-height: 200px; object-fit: cover;"
+              />
+              <button
+                type="button"
+                class="btn btn-outline-danger btn-sm"
+                (click)="removeUploadedLogo()"
+                [disabled]="isSubmitting"
+              >
+                <i class="bx bx-trash me-1"></i>
+                {{ "admin.benefitCategory.edit.removeLogo" | translate }}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <!-- Logo Upload -->
+        <div class="col-md-12 mb-3">
+          <label class="form-label">
+            {{
+              isEditMode && categoryDto.logoUrl
+                ? ("admin.benefitCategory.edit.replaceLogoLabel" | translate)
+                : ("admin.benefitCategory.edit.labelLogo" | translate)
+            }} :
+          </label>
+          <div class="mt-2">
+            <app-file-upload2
+              [existingEntry]="null"
+              [isRequired]="false"
+              [maxFileSizeMB]="5"
+              (uploadedEvt)="onLogoUploaded($event)"
+              (removedEvt)="onLogoRemoved()"
+            ></app-file-upload2>
+          </div>
+          <small class="text-muted">
+            {{ "admin.benefitCategory.edit.logoHint" | translate }}
+          </small>
+        </div>
+      </div>
+    </app-card-content>
+
+    <app-card-footer>
+      <div class="d-flex justify-content-end gap-2">
+        <app-btn-process
+          type="button"
+          [btnClass]="'btn btn-light'"
+          [start]="false"
+          [text]="'admin.benefitCategory.edit.btnBack' | translate"
+          (click)="onBack()"
+          [disabled]="isSubmitting"
+        >
+          <i class="bx bx-arrow-back me-2"></i>
+        </app-btn-process>
+        <app-btn-process
+          [start]="isSubmitting"
+          [text]="
+            isEditMode
+              ? ('admin.benefitCategory.edit.btnUpdate' | translate)
+              : ('admin.benefitCategory.edit.btnCreate' | translate)
+          "
+          [btnClass]="'btn btn-primary'"
+          (click)="onSubmit(form)"
+        ></app-btn-process>
+      </div>
+    </app-card-footer>
+  </app-card>
+</form>

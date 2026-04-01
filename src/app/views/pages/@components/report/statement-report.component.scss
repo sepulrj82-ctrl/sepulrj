@@ -1,0 +1,25 @@
+.table-bordered th, .table-bordered td {
+  border: 1px solid #e7eaf0 !important;
+}
+.bg-secondary-subtle {
+  background-color: #7c7c7c !important;
+}
+.table th, .table td {
+  vertical-align: middle !important;
+}
+
+.pdf-container {
+
+  background: white;
+
+  overflow: hidden;
+}
+
+body, html {
+  overflow: hidden;
+}
+
+.custom-btn {
+  background-color: var(--bs-secondary);
+  color: #FFFFFF;
+}

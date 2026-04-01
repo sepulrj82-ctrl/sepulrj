@@ -1,0 +1,88 @@
+<div class="d-flex justify-content-between align-items-center flex-wrap grid-margin">
+    <div>
+        <div class="row">
+            <h5 class="mb-3">{{ 'dashboard.welcome' | translate }},
+                {{userDto.userProfile.fullName | titlecase}}! </h5>
+            <h3 class="mb-2">Admin Dashboard</h3>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-3">
+    <div class="col-md-4 mb-3">
+        <app-dashboard-basic [title]="'dashboard.total_contributor' | translate"
+                            [value]="dashboardData?.totalContributor?.total"
+                            [iconColor]="'info'"
+                            [isLoading]="isLoading"
+        ></app-dashboard-basic>
+        <app-dashboard-basic [title]="'dashboard.total_admin' | translate"
+                            [value]="dashboardData?.totalAdmin"
+                            [iconColor]="'danger'"
+                            [isLoading]="isLoading"
+        ></app-dashboard-basic>
+    </div>
+    <div class="col-md-4 mb-3">
+        <app-dashboard-card [title]="'dashboard.active_today' | translate"
+                            [value]="dashboardData"
+                            [type]="'ACTIVE'"
+                            [icon]="'user-check'"
+                            [iconColor]="'success'"
+                            [isLoading]="isLoading"
+        ></app-dashboard-card>
+    </div>
+    <div class="col-md-4 mb-3">
+        <app-dashboard-card [title]="'dashboard.register_today' | translate"
+                            [value]="dashboardData",
+                            [type]="'NEW'"
+                            [icon]="'user-plus'"
+                            [iconColor]="'primary'"
+                            [isLoading]="isLoading">
+        </app-dashboard-card>
+    </div>
+</div>
+
+<div class="row mb-3">
+    <div class="col-12 col-md-6">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="chart-wrapper">
+                    <apx-chart
+                            [title]="chartWithdrawal.title"
+                            [series]="chartWithdrawal.series"
+                            [chart]="chartWithdrawal.chart"
+                            [colors]="chartWithdrawal.colors"
+                            [fill]="chartWithdrawal.fill"
+                            [grid]="chartWithdrawal.grid"
+                            [xaxis]="chartWithdrawal.xaxis"
+                            [yaxis]="chartWithdrawal.yaxis"
+                            [legend]="chartWithdrawal.legend"
+                            [stroke]="chartWithdrawal.stroke"
+                            [dataLabels]="chartWithdrawal.dataLabels"
+                            [plotOptions]="chartWithdrawal.plotOptions"
+                    ></apx-chart>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-md-6">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="chart-wrapper">
+                    <apx-chart
+                            [title]="chartContribution.title"
+                            [series]="chartContribution.series"
+                            [chart]="chartContribution.chart"
+                            [colors]="chartContribution.colors"
+                            [fill]="chartContribution.fill"
+                            [xaxis]="chartContribution.xaxis"
+                            [yaxis]="chartContribution.yaxis"
+                            [legend]="chartContribution.legend"
+                            [stroke]="chartContribution.stroke"
+                            [dataLabels]="chartContribution.dataLabels"
+                            [plotOptions]="chartContribution.plotOptions"
+                    ></apx-chart>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

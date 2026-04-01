@@ -1,0 +1,111 @@
+<form #childForm="ngForm" *ngIf="userDto">
+    <div class="row">
+        <div class="col-md-12 mb-3">
+            <label class="form-label"
+                   [ngClass]="{'text-danger': (form.submitted || addressFirstLine.touched) && !addressFirstLine.valid}">{{ 'userProfile.detail.address1' | translate }}
+                <span class="text-danger">*</span> : </label>
+            <input type="text" class="form-control text-capitalize"  [(ngModel)]="userDto.userProfile.addressFirstLine"
+                   name="addressFirstLine" required #addressFirstLine="ngModel"
+                   [ngClass]="{'is-invalid': (form.submitted || addressFirstLine.touched) && addressFirstLine.invalid}">
+            <div *ngIf="(form.submitted || addressFirstLine.touched) && addressFirstLine.invalid"
+                 class="text-danger small">
+                {{ 'error.isRequired' | translate }}
+            </div>
+        </div>
+
+<!--        <div class="col-md-12 mb-3">-->
+<!--            <label class="form-label"-->
+<!--                   [ngClass]="{'text-danger': (form.submitted || addressSecondaryLine.touched) && !addressSecondaryLine.valid}">-->
+<!--                {{ 'userProfile.detail.address2' | translate }}: -->
+<!--            </label>-->
+<!--            <input type="text" class="form-control" [(ngModel)]="userDto.userProfile.addressSecondaryLine"-->
+<!--                   name="addressSecondaryLine" #addressSecondaryLine="ngModel"-->
+<!--                   [ngClass]="{'is-invalid': (form.submitted || addressSecondaryLine.touched) && addressSecondaryLine.invalid}">-->
+<!--            <div *ngIf="(form.submitted || addressSecondaryLine.touched) && addressSecondaryLine.invalid"-->
+<!--                 class="text-danger small">-->
+<!--                {{ 'error.isRequired' | translate }}-->
+<!--            </div>-->
+<!--        </div>-->
+
+        <!-- Postcode Autocomplete -->
+        <div class="col-md-6 mb-3">
+            <label class="form-label"
+                   [ngClass]="{'text-danger': (form.submitted || postcode.touched) && !postcode.valid}">{{ 'userProfile.detail.postcode' | translate }}
+                <span class="text-danger">*</span>
+             : </label>
+            <ng-select
+                    [items]="postcodeOptions"
+                    bindLabel="postcode"
+                    [searchable]="true"
+                    [typeahead]="searchQuery"
+                    [(ngModel)]="userDto.userProfile.postcode"
+                    name="postcode"
+                    required
+                    #postcode="ngModel"
+                    (search)="searchPostcodes($event)"
+                    (change)="onPostcodeSelect($event)"
+                    placeholder="Search postcode"
+                    [class.is-invalid]="(form.submitted || postcode.touched) && postcode.invalid">
+
+                <ng-template ng-label-tmp let-item="item">
+                    {{ item.postcode }}
+                </ng-template>
+                <ng-template ng-option-tmp let-item="item">
+                    {{ item.postcode }}, {{ item.city }}, {{ item.stateName }}
+                </ng-template>
+            </ng-select>
+
+            <div *ngIf="(form.submitted || postcode.touched) && postcode.invalid" class="text-danger small">
+                {{ 'error.isRequired' | translate }}
+            </div>
+        </div>
+
+
+        <div class="col-md-6 mb-3">
+            <label class="form-label"
+                   [ngClass]="{'text-danger': (form.submitted || city.touched) && !city.valid}">{{ 'userProfile.detail.city' | translate }}
+                <span
+                        class="text-danger">*</span> : </label>
+            <input type="text" class="form-control"  [(ngModel)]="userDto.userProfile.city" name="city"
+                   required #city="ngModel"
+                   [ngClass]="{'is-invalid': (form.submitted || city.touched) && city.invalid}">
+            <div *ngIf="(form.submitted || city.touched) && city.invalid" class="text-danger small">
+                {{ 'error.isRequired' | translate }}
+            </div>
+        </div>
+
+        <div class="col-md-6 mb-3">
+            <label class="form-label"
+                   [ngClass]="{'text-danger': (form.submitted || state.touched) && !state.valid}">{{ 'userProfile.detail.state' | translate }}
+                <span class="text-danger">*</span> : </label>
+            <select class="form-select" [(ngModel)]="userDto.userProfile.stateId" name="state" required
+                    #state="ngModel" [ngClass]="{'is-invalid': (form.submitted || state.touched) && state.invalid}">
+                <option value="">Sila Pilih</option>
+                @for (val of states; track val.id) {
+                <option [value]="val.id">{{ val.description }}</option>
+                }
+            </select>
+            <div *ngIf="(form.submitted || state.touched) && state.invalid" class="text-danger small">
+                Please select a state.
+            </div>
+        </div>
+
+
+        <div class="col-md-6 mb-3">
+            <label class="form-label"
+                   [ngClass]="{'text-danger': (form.submitted || country.touched) && !country.valid}">{{ 'userProfile.detail.country' | translate }}
+                <span class="text-danger">*</span> : </label>
+            <select class="form-select" [(ngModel)]="userDto.userProfile.countryId" name="country" required
+                    #country="ngModel"
+                    [ngClass]="{'is-invalid': (form.submitted || country.touched) && country.invalid}">
+                <option value="">Sila Pilih</option>
+                @for (val of countries; track val.id) {
+                <option [value]="val.id">{{ val.description }}</option>
+                }
+            </select>
+            <div *ngIf="(form.submitted || country.touched) && country.invalid" class="text-danger small">
+                Please select a country.
+            </div>
+        </div>
+    </div>
+</form>

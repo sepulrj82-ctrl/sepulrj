@@ -1,0 +1,92 @@
+<div class="d-flex justify-content-between align-items-center flex-wrap grid-margin">
+    <div class="d-flex justify-content-between align-items-center gap-3">
+        <h4 class="mb-3 mb-md-0">{{ 'admin.faq.detail.title' | translate }}</h4>
+    </div>
+</div>
+
+<app-card [isLoading]="isLoading">
+
+    <app-card-content>
+        <div class="row" *ngIf="faqData">
+
+            <div class="col-12 col-md-4 mb-3">
+                <label class="form-label text-muted">{{ 'admin.faq.detail.category' | translate }} (MS):</label>
+                <h6 class="text-dark">{{ faqData?.pointOfInterest?.descriptionMs || '-' }}</h6>
+            </div>
+
+            <div class="col-12 col-md-4 mb-3">
+                <label class="form-label text-muted">{{ 'admin.faq.detail.category' | translate }} (EN):</label>
+                <h6 class="text-dark">{{ faqData?.pointOfInterest?.descriptionEn || '-' }}</h6>
+            </div>
+
+            <div class="col-12 col-md-4 mb-3">
+                <label class="form-label text-muted">{{ 'admin.faq.detail.createdDate' | translate }}:</label>
+                <h6 class="text-dark">{{ faqData?.pointOfInterest?.creationTime |date:'dd/MM/yyyy HH:mm:ss' }}</h6>
+            </div>
+
+            <div class="col-12 col-md-4 mb-3">
+                <label class="form-label text-muted">{{ 'admin.faq.detail.platform' | translate }}:</label>
+                <h6 class="text-dark">{{ faqData?.displayPlatform || '-' }}</h6>
+            </div>
+
+            <div class="col-12 col-md-8 mb-3"></div>
+
+            <div class="col-12">
+                <hr class="my-3">
+            </div>
+
+            <div class="bg-primary p-2 border rounded shadow-sm mb-4 col-12">
+                <label class="form-label mb-0 text-white h5 fw-bold text-uppercase">
+                    {{ 'admin.faq.detail.section.malay' | translate }}
+                </label>
+            </div>
+
+            <div class="col-12 mb-3">
+                <label class="form-label text-muted">{{ 'admin.faq.detail.questionMs' | translate }} :</label>
+                <div class="text-secondary border p-3 rounded" [innerHTML]="faqData?.questionMy || '-'"></div>
+            </div>
+
+            <div class="col-12 mb-3">
+                <label class="form-label text-muted">{{ 'admin.faq.detail.answerMs' | translate }} :</label>
+                <div class="text-secondary border p-3 rounded" [innerHTML]="faqData?.answerMy || '-'"></div>
+            </div>
+
+            <div class="col-12">
+                <hr class="my-3">
+            </div>
+
+            <div class="bg-primary p-2 border rounded shadow-sm mb-4 col-12">
+                <label class="form-label mb-0 text-white h5 fw-bold text-uppercase">
+                    {{ 'admin.faq.detail.section.english' | translate }}
+                </label>
+            </div>
+
+            <div class="col-12 mb-3">
+                <label class="form-label text-muted">{{ 'admin.faq.detail.questionEn' | translate }} :</label>
+                <div class="text-secondary border p-3 rounded" [innerHTML]="faqData?.questionEn || '-'"></div>
+            </div>
+
+            <div class="col-12 mb-3">
+                <label class="form-label text-muted">{{ 'admin.faq.detail.answerEn' | translate }} :</label>
+                <div class="text-secondary border p-3 rounded" [innerHTML]="faqData?.answerEn || '-'"></div>
+            </div>
+
+        </div>
+    </app-card-content>
+
+    <app-card-footer>
+        <div class="p-3 d-flex justify-content-center gap-2">
+            <app-btn-process type="button"
+                             [btnClass]="'btn-light'"
+                             [text]="'admin.faq.detail.btnBack' | translate"
+                             (click)="goBack()">
+            </app-btn-process>
+            <app-btn-process type="button"
+                             [btnClass]="'btn-primary'"
+                             [text]="'admin.faq.detail.btnEdit' | translate"
+                             icon="bx bx-edit"
+                             (click)="goToEdit()">
+            </app-btn-process>
+        </div>
+    </app-card-footer>
+</app-card>

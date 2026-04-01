@@ -1,0 +1,70 @@
+// Component-specific styles for voucher downloads
+.sticky-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background-color: var(--bs-light);
+}
+
+.sortable {
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 0.2s;
+
+  &:hover {
+    background-color: rgba(0, 0, 0, 0.05);
+  }
+
+  i {
+    font-size: 0.875rem;
+    margin-left: 0.25rem;
+    opacity: 0.6;
+  }
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 2rem 0;
+
+  i {
+    font-size: 3rem;
+    display: block;
+  }
+}
+
+.fixed-badge {
+  min-width: 85px;
+  text-align: center;
+}
+
+code {
+  font-size: 0.875rem;
+  padding: 0.125rem 0.375rem;
+  border-radius: 0.25rem;
+  background-color: rgba(13, 110, 253, 0.1);
+}
+
+.table-responsive {
+  min-height: 300px;
+  position: relative;
+}
+
+// Ensure consistent form control sizing
+.form-select-sm {
+  padding: 0.25rem 0.5rem;
+  font-size: 0.875rem;
+}
+
+// Loading state
+:host ::ng-deep app-card.loading {
+  position: relative;
+  pointer-events: none;
+  opacity: 0.6;
+}
+
+// Alert styling
+.alert {
+  border-radius: 0.375rem;
+}

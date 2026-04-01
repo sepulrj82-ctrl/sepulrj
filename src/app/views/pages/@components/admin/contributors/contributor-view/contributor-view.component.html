@@ -1,0 +1,628 @@
+<div class="d-flex justify-content-between align-items-center flex-wrap grid-margin">
+    <div>
+        <h4 class="mb-3 mb-md-0">{{'admin.contributor.detail.title'|translate}}</h4>
+    </div>
+</div>
+
+<app-card [isLoading]="isLoading">
+    <app-card-header>
+        <div class="row">
+            <div class="col-12">
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <!-- Registration Status -->
+                    <div class="d-flex align-items-center gap-1 flex-nowrap me-3">
+                        <span class="form-label-header mb-0">{{ 'admin.contributor.detail.regStatus.label' | translate }}
+                            :</span>
+                        <ng-container [ngSwitch]="userDto?.registrationStatus">
+                          <span *ngSwitchCase="UserDto?.RegistrationStatusEnum?.Rejected"
+                                class="badge rounded-pill mw-color-danger px-2 text-uppercase">{{ 'admin.contributor.detail.regStatus.rejected' | translate }}</span>
+                            <span *ngSwitchCase="UserDto?.RegistrationStatusEnum?.Approved"
+                                  class="badge rounded-pill mw-color-success px-2 text-uppercase">{{ 'admin.contributor.detail.regStatus.approved' | translate }}</span>
+                            <span *ngSwitchCase="UserDto?.RegistrationStatusEnum?.PendingApproval"
+                                  class="badge rounded-pill bg-warning px-2 text-uppercase">{{ 'admin.contributor.detail.regStatus.pendingApproval' | translate }}</span>
+                            <span *ngSwitchCase="UserDto?.RegistrationStatusEnum?.New"
+                                  class="badge rounded-pill mw-color-info px-2 text-uppercase">{{ 'admin.contributor.detail.regStatus.new' | translate }}</span>
+                        </ng-container>
+                    </div>
+
+                    <div class="d-flex align-items-center gap-1 flex-nowrap me-3">
+                        <span class="form-label-header mb-0">{{ 'admin.contributor.detail.accountStatus.label' | translate }}
+                            :</span>
+                        <span *ngIf="userDto?.active"
+                              class="badge rounded-pill mw-color-success px-2 text-uppercase">{{ 'admin.contributor.detail.accountStatus.active' | translate }}</span>
+                        <span *ngIf="!userDto?.active"
+                              class="badge rounded-pill mw-color-danger px-2 text-uppercase">{{ 'admin.contributor.detail.accountStatus.inactive' | translate }}</span>
+                    </div>
+
+                    <div class="d-flex align-items-center gap-1 flex-nowrap me-3">
+                        <span class="form-label-header mb-0">{{ 'admin.contributor.detail.lcmsStatus.label' | translate }}:</span>
+                        @if (isLcmsLink){
+                            <span class="badge rounded-pill mw-color-success px-3 text-uppercase">{{ 'admin.contributor.detail.lcmsStatus.link' | translate }}</span>
+                        } @else {
+                            <span class="badge rounded-pill mw-color-danger px-3 text-uppercase">{{ 'admin.contributor.detail.lcmsStatus.unlink' | translate }}</span>
+                        }
+                    </div>
+
+                    <div class="d-flex align-items-center gap-1 flex-nowrap">
+                        <span class="form-label-header mb-0">{{ 'admin.contributor.detail.accountLockStatus.label' | translate }}:</span>
+                        @if (userDto?.accountLocked){
+                            <span class="badge rounded-pill mw-color-danger px-3 text-uppercase">{{ 'admin.contributor.detail.accountLockStatus.lock' | translate }}</span>
+                        } @else {
+                            <span class="badge rounded-pill mw-color-success px-3 text-uppercase">{{ 'admin.contributor.detail.accountLockStatus.unlock' | translate }}</span>
+                        }
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </app-card-header>
+    <app-card-content>
+        <ngb-alert *ngIf="userDto?.registrationStatus === UserDto.RegistrationStatusEnum.Rejected" [dismissible]="false"
+                   [type]="'danger'">{{'admin.contributor.detail.reason' | translate}}: {{userDto.reason}}</ngb-alert>
+
+        <ul ngbNav #nav="ngbNav" [(activeId)]="activeTab" class="nav-tabs mb-3">
+            <li [ngbNavItem]="1">
+                <a ngbNavLink>{{ 'admin.contributor.detail.tab.profileOverview' | translate }}</a>
+                <ng-template ngbNavContent>
+                    <div class="card mb-3">
+                        <div class="card-header">
+                            <h5 class="mb-0">{{ 'admin.contributor.detail.card.accountInfo' | translate }}</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label">{{ 'admin.contributor.detail.field.uuid' | translate }}:</label>
+                                    <div class="text-secondary">{{ userDto?.uuid || '-' }}</div>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label">{{ 'admin.contributor.detail.field.userId' | translate }}:</label>
+                                    <div class="text-secondary">{{ userDto?.id || '-' }}</div>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label">{{ 'admin.contributor.detail.field.contributorUuid' | translate }}:</label>
+                                    <div class="text-secondary">{{ userDto?.userProfile?.contributorUuid || '-' }}</div>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label">{{ 'admin.contributor.detail.field.username' | translate }}:</label>
+                                    <div class="text-secondary">{{ userDto?.username || '-' }}</div>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label">{{ 'admin.contributor.detail.field.secureWord' | translate }}:</label>
+                                    <label class="form-label">{{ 'admin.contributor.detail.field.militaryNo1' | translate }}:</label>
+                                    <div class="text-secondary">{{ userDto?.userProfile?.militaryNo || '-' }}</div>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label">{{ 'admin.contributor.detail.field.secureWord' | translate }}:</label>
+                                    <div class="text-secondary">{{ userDto?.secureWord || '-' }}</div>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label">{{ 'admin.contributor.detail.field.role' | translate }}:</label>
+                                    <div class="text-secondary">{{ userDto?.role?.replace('_',' ') || '-' }}</div>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label">{{ 'admin.contributor.detail.field.lastLogin' | translate }}:</label>
+                                    <div class="text-secondary">{{ userDto?.lastLoginDate | date:'dd/MM/yyyy, HH:mm' || '-' }}</div>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label">{{ 'admin.contributor.detail.field.militaryNo1' | translate }}:</label>
+                                    <div class="text-secondary">{{ userDto?.userProfile?.militaryNo || '-' }}</div>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label">{{ 'admin.contributor.detail.field.militaryNo2' | translate }}:</label>
+                                    <div class="text-secondary">{{ userDto?.userProfile?.militaryNo2 || '-' }}</div>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label">{{ 'admin.contributor.detail.field.militaryNo3' | translate }}:</label>
+                                    <div class="text-secondary">{{ userDto?.userProfile?.militaryNo3 || '-' }}</div>
+                                </div>
+                                <div class="col-12">
+                                    <div class="border-top mt-3 pt-3">
+                                        <h6 class="mb-3 text-uppercase">{{ 'common.entityMetadata' | translate }}</h6>
+                                        <div class="row">
+                                            <div class="col-md-4 mb-3">
+                                                <label class="form-label">{{ 'admin.contributor.detail.field.createdByName' | translate }}:</label>
+                                                <div class="text-secondary">{{ userDto?.mcreatedByName || '-' }}</div>
+                                            </div>
+                                            <div class="col-md-4 mb-3">
+                                                <label class="form-label">{{ 'admin.contributor.detail.field.creationTime' | translate }}:</label>
+                                                <div class="text-secondary">{{ (userDto?.mcreationTime | date:'dd/MM/yyyy, HH:mm') || '-' }}</div>
+                                            </div>
+                                            <div class="col-md-4 mb-3">
+                                                <label class="form-label">{{ 'admin.contributor.detail.field.updatedByName' | translate }}:</label>
+                                                <div class="text-secondary">{{ userDto?.mupdatedByName || '-' }}</div>
+                                            </div>
+                                            <div class="col-md-4 mb-3">
+                                                <label class="form-label">{{ 'admin.contributor.detail.field.updateTime' | translate }}:</label>
+                                                <div class="text-secondary">{{ (userDto?.mupdateTime | date:'dd/MM/yyyy, HH:mm') || '-' }}</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card mb-3">
+                        <div class="card-header">
+                            <h5 class="mb-0">{{ 'admin.contributor.detail.card.personalDetails' | translate }}</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label">{{ 'admin.contributor.detail.field.profileId' | translate }}:</label>
+                                    <div class="text-secondary">{{ userDto?.userProfile?.id || '-' }}</div>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label">{{ 'admin.contributor.detail.field.fullName' | translate }}:</label>
+                                    <div class="text-secondary">{{ userDto?.userProfile?.fullName || '-' }}</div>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label">{{ 'admin.contributor.detail.field.icNo' | translate }}:</label>
+                                    <div class="text-secondary">{{ userDto?.userProfile?.icNo || '-' }}</div>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label">{{ 'admin.contributor.detail.field.email' | translate }}:</label>
+                                    <div class="text-secondary">{{ userDto?.userProfile?.email || '-' }}</div>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label">{{ 'admin.contributor.detail.field.emailVerified' | translate }}:</label>
+                                    <div>
+                                        <span class="badge rounded-pill" [class.mw-color-success]="userDto?.userProfile?.isEmailVerified" [class.mw-color-danger]="!userDto?.userProfile?.isEmailVerified">
+                                            {{ userDto?.userProfile?.isEmailVerified ? ('admin.contributor.detail.status.verified' | translate) : ('admin.contributor.detail.status.notVerified' | translate) }}
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label">{{ 'admin.contributor.detail.field.phone' | translate }}:</label>
+                                    <div class="text-secondary">{{ userDto?.userProfile?.phone || '-' }}</div>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label">{{ 'admin.contributor.detail.field.phoneVerified' | translate }}:</label>
+                                    <div>
+                                        <span class="badge rounded-pill" [class.mw-color-success]="userDto?.userProfile?.isPhoneVerified" [class.mw-color-danger]="!userDto?.userProfile?.isPhoneVerified">
+                                            {{ userDto?.userProfile?.isPhoneVerified ? ('admin.contributor.detail.status.verified' | translate) : ('admin.contributor.detail.status.notVerified' | translate) }}
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card mb-3">
+                        <div class="card-header">
+                            <h5 class="mb-0">{{ 'admin.contributor.detail.card.address' | translate }}</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">{{ 'admin.contributor.detail.field.addressLine1' | translate }}:</label>
+                                    <div class="text-secondary text-uppercase">{{ userDto?.userProfile?.addressFirstLine || '-' }}</div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">{{ 'admin.contributor.detail.field.addressLine2' | translate }}:</label>
+                                    <div class="text-secondary text-uppercase">{{ userDto?.userProfile?.addressSecondaryLine || '-' }}</div>
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <label class="form-label">{{ 'admin.contributor.detail.field.postcode' | translate }}:</label>
+                                    <div class="text-secondary">{{ userDto?.userProfile?.postcode || '-' }}</div>
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <label class="form-label">{{ 'admin.contributor.detail.field.city' | translate }}:</label>
+                                    <div class="text-secondary text-uppercase">{{ userDto?.userProfile?.city || '-' }}</div>
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <label class="form-label">{{ 'admin.contributor.detail.field.state' | translate }}:</label>
+                                    <div class="text-secondary text-uppercase">{{ userDto?.userProfile?.stateName || '-' }}</div>
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <label class="form-label">{{ 'admin.contributor.detail.field.country' | translate }}:</label>
+                                    <div class="text-secondary text-uppercase">{{ userDto?.userProfile?.countryName || '-' }}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card mb-3">
+                        <div class="card-header">
+                            <h5 class="mb-0">{{ 'admin.contributor.detail.card.militaryService' | translate }}</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label">{{ 'admin.contributor.detail.field.serviceUuid' | translate }}:</label>
+                                    <div class="text-secondary">{{ userDto?.userProfile?.suuid || '-' }}</div>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label">{{ 'admin.contributor.detail.field.militaryNo' | translate }}:</label>
+                                    <div class="text-secondary">{{ userDto?.userProfile?.militaryNo || '-' }}</div>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label">{{ 'admin.contributor.detail.field.service' | translate }}:</label>
+                                    <div class="text-secondary">{{ userDto?.userProfile?.smilitaryService || '-' }}</div>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label">{{ 'admin.contributor.detail.field.forceType' | translate }}:</label>
+                                    <div class="text-secondary">{{ userDto?.userProfile?.smilitaryForce?.replace('_',' ') || '-' }}</div>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label">{{ 'admin.contributor.detail.field.rankCode' | translate }}:</label>
+                                    <div class="text-secondary">{{ userDto?.userProfile?.srankCode || '-' }}</div>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label">{{ 'admin.contributor.detail.field.rankDescription' | translate }}:</label>
+                                    <div class="text-secondary">{{ userDto?.userProfile?.srankCodeDescription || '-' }}</div>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label">{{ 'admin.contributor.detail.field.rankType' | translate }}:</label>
+                                    <div class="text-secondary">{{ userDto?.userProfile?.srankType?.replace('_',' ') || '-' }}</div>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label">{{ 'admin.contributor.detail.field.serviceStatus' | translate }}:</label>
+                                    <div class="text-secondary">{{ userDto?.userProfile?.sserviceStatus || '-' }}</div>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label">{{ 'admin.contributor.detail.field.startDate' | translate }}:</label>
+                                    <div class="text-secondary">{{ userDto?.userProfile?.sstartDate | date:'dd/MM/yyyy' || '-' }}</div>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label">{{ 'admin.contributor.detail.field.endDate' | translate }}:</label>
+                                    <div class="text-secondary">{{ userDto?.userProfile?.sendDate | date:'dd/MM/yyyy' || '-' }}</div>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label">{{ 'admin.contributor.detail.field.pensioned' | translate }}:</label>
+                                    <div>
+                                        <span class="badge rounded-pill" [class.mw-color-success]="userDto?.userProfile?.spensioned" [class.mw-color-danger]="!userDto?.userProfile?.spensioned">
+                                            {{ userDto?.userProfile?.spensionStatus == 'PENSIONED' ? ('admin.contributor.detail.status.yes' | translate) : ('admin.contributor.detail.status.no' | translate) }}
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label">{{ 'admin.contributor.detail.field.pensionStatus' | translate }}:</label>
+                                    <div class="text-secondary">{{ userDto?.userProfile?.spensionStatus?.replace('_',' ') || '-' }}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </ng-template>
+            </li>
+
+            <li [ngbNavItem]="2">
+                <a ngbNavLink>{{ 'admin.contributor.detail.tab.accounts' | translate }}</a>
+                <ng-template ngbNavContent>
+                    <div *ngIf="!isLcmsLink" class="alert alert-info">
+                        {{ 'admin.contributor.detail.alert.noAccountLinked' | translate }}
+                    </div>
+                    <div class="card mb-3" *ngFor="let account of contributorAccounts; let i = index">
+                        <div class="card-header">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <h5 class="mb-0">{{ account?.accountNo || '-' }}</h5>
+                                <span class="badge rounded-pill" [class.mw-color-success]="account?.active" [class.mw-color-danger]="!account?.active">
+                                    {{ account?.active ? ('admin.contributor.detail.accountStatus.active' | translate) : ('admin.contributor.detail.accountStatus.inactive' | translate) }}
+                                </span>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label">{{ 'admin.contributor.detail.field.accountId' | translate }}:</label>
+                                    <div class="text-secondary">{{ account?.id || '-' }}</div>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label">{{ 'admin.contributor.detail.field.accountUuid' | translate }}:</label>
+                                    <div class="text-secondary">{{ account?.accountUuid || '-' }}</div>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label">{{ 'admin.contributor.detail.field.accountStatus' | translate }}:</label>
+                                    <div class="text-secondary">{{ account?.accountStatus || '-' }}</div>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label">{{ 'admin.contributor.detail.field.accountType' | translate }}:</label>
+                                    <div class="text-secondary">{{ account?.accountType || '-' }}</div>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label">{{ 'admin.contributor.detail.field.contributionDuration' | translate }}:</label>
+                                    <div class="text-secondary">{{ account?.contributionDuration || '-' }}</div>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label">{{ 'admin.contributor.detail.field.firstContributionDate' | translate }}:</label>
+                                    <div class="text-secondary">{{ (account?.firstContributionDate | date:'dd/MM/yyyy') || '-' }}</div>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label">{{ 'admin.contributor.detail.field.lastContributionDate' | translate }}:</label>
+                                    <div class="text-secondary">{{ (account?.lastContributionDate | date:'dd/MM/yyyy') || '-' }}</div>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label">{{ 'admin.contributor.detail.field.accountCreatedDate' | translate }}:</label>
+                                    <div class="text-secondary">{{ (account?.accountCreatedDate | date:'dd/MM/yyyy') || '-' }}</div>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label">{{ 'admin.contributor.detail.field.accountClosedDate' | translate }}:</label>
+                                    <div class="text-secondary">{{ (account?.accountClosedDate | date:'dd/MM/yyyy') || '-' }}</div>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label">{{ 'admin.contributor.detail.field.accountDormantDate' | translate }}:</label>
+                                    <div class="text-secondary">{{ (account?.accountDormantDate | date:'dd/MM/yyyy') || '-' }}</div>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label">{{ 'admin.contributor.detail.field.dormantDate' | translate }}:</label>
+                                    <div class="text-secondary">{{ (account?.dormantDate | date:'dd/MM/yyyy') || '-' }}</div>
+                                </div>
+                                <div class="col-12">
+                                    <div class="border-top mt-3 pt-3">
+                                        <h6 class="mb-3 text-uppercase">{{ 'common.entityMetadata' | translate }}</h6>
+                                        <div class="row">
+                                            <div class="col-md-4 mb-3">
+                                                <label class="form-label">{{ 'admin.contributor.detail.field.createdByName' | translate }}:</label>
+                                                <div class="text-secondary">{{ account?.mcreatedByName || '-' }}</div>
+                                            </div>
+                                            <div class="col-md-4 mb-3">
+                                                <label class="form-label">{{ 'admin.contributor.detail.field.creationTime' | translate }}:</label>
+                                                <div class="text-secondary">{{ (account?.mcreationTime | date:'dd/MM/yyyy, HH:mm') || '-' }}</div>
+                                            </div>
+                                            <div class="col-md-4 mb-3">
+                                                <label class="form-label">{{ 'admin.contributor.detail.field.updatedByName' | translate }}:</label>
+                                                <div class="text-secondary">{{ account?.mupdatedByName || '-' }}</div>
+                                            </div>
+                                            <div class="col-md-4 mb-3">
+                                                <label class="form-label">{{ 'admin.contributor.detail.field.updateTime' | translate }}:</label>
+                                                <div class="text-secondary">{{ (account?.mupdateTime | date:'dd/MM/yyyy, HH:mm') || '-' }}</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-12">
+                                    <div class="border-top mt-3 pt-3">
+                                        <h6 class="mb-3 text-uppercase">{{ 'admin.contributor.detail.field.tilPreEligibility' | translate }}</h6>
+                                        <app-contributor-pre-eligibility-tab
+                                          [accountUuid]="account?.accountUuid ?? null"
+                                        ></app-contributor-pre-eligibility-tab>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </ng-template>
+            </li>
+
+            <li [ngbNavItem]="3">
+                <a ngbNavLink>{{ 'admin.contributor.detail.tab.bankDetails' | translate }}</a>
+                <ng-template ngbNavContent>
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">{{ 'admin.contributor.detail.card.bankAccountInfo' | translate }}</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label">{{ 'admin.contributor.detail.field.bankName' | translate }}:</label>
+                                    <div class="text-secondary">{{ userDto?.userProfile?.bankName || '-' }}</div>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label">{{ 'admin.contributor.detail.field.bankCode' | translate }}:</label>
+                                    <div class="text-secondary">{{ userDto?.userProfile?.bankCode || '-' }}</div>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label">{{ 'admin.contributor.detail.field.accountNo' | translate }}:</label>
+                                    <div class="text-secondary">{{ userDto?.userProfile?.bankAccountNo || '-' }}</div>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label">{{ 'admin.contributor.detail.field.accountName' | translate }}:</label>
+                                    <div class="text-secondary">{{ userDto?.userProfile?.fullName || '-' }}</div>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label">{{ 'admin.contributor.detail.field.bankIdType' | translate }}:</label>
+                                    <div class="text-secondary">{{
+                                        (userDto?.userProfile?.bankIdType === 'NRIC' || userDto?.userProfile?.bankIdType === '0')
+                                            ? ('admin.contributor.detail.field.bankIdType.ic' | translate)
+                                            : (userDto?.userProfile?.bankIdType === 'MILITARY_NO' || userDto?.userProfile?.bankIdType === '1')
+                                                ? ('admin.contributor.detail.field.bankIdType.military' | translate)
+                                                : (userDto?.userProfile?.bankIdType || '-')
+                                    }}</div>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label">{{ 'admin.contributor.detail.field.bankIdNo' | translate }}:</label>
+                                    <div class="text-secondary">{{ userDto?.userProfile?.bankIdNo || '-' }}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </ng-template>
+            </li>
+
+            <li [ngbNavItem]="4">
+                <a ngbNavLink>{{ 'admin.contributor.detail.tab.emergencyContacts' | translate }}</a>
+                <ng-template ngbNavContent>
+                    <ng-container *ngIf="userDto?.userProfile?.emergencyContactName1 || userDto?.userProfile?.emergencyContactName2; else noEmergencyContact">
+
+                        <div class="card mb-3" *ngIf="userDto?.userProfile?.emergencyContactName1">
+                            <div class="card-header">
+                                <h5 class="mb-0">{{ 'admin.contributor.detail.card.primaryContact' | translate }}</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-3 mb-3">
+                                        <label class="form-label">{{ 'admin.contributor.detail.field.name' | translate }}:</label>
+                                        <div class="text-secondary">{{ userDto?.userProfile?.emergencyContactName1 || '-' }}</div>
+                                    </div>
+                                    <div class="col-md-3 mb-3">
+                                        <label class="form-label">{{ 'admin.contributor.detail.field.relationship' | translate }}:</label>
+                                        <div class="text-secondary">{{ userDto?.userProfile?.emergencyContactRelationship1 || '-' }}</div>
+                                    </div>
+                                    <div class="col-md-3 mb-3">
+                                        <label class="form-label">{{ 'admin.contributor.detail.field.phone' | translate }}:</label>
+                                        <div class="text-secondary">{{ userDto?.userProfile?.emergencyContactPhone1 || '-' }}</div>
+                                    </div>
+                                    <div class="col-md-3 mb-3">
+                                        <label class="form-label">{{ 'admin.contributor.detail.field.address' | translate }}:</label>
+                                        <div class="text-secondary text-uppercase">{{ userDto?.userProfile?.emergencyContactAddressFirstLine1 || '-' }}</div>
+                                    </div>
+
+                                    <div class="col-md-3 mb-3">
+                                        <label class="form-label">{{ 'admin.contributor.detail.field.postcode' | translate }}:</label>
+                                        <div class="text-secondary">{{ userDto?.userProfile?.emergencyContactPostcode1 || '-' }}</div>
+                                    </div>
+                                    <div class="col-md-3 mb-3">
+                                        <label class="form-label">{{ 'admin.contributor.detail.field.city' | translate }}:</label>
+                                        <div class="text-secondary text-uppercase">{{ userDto?.userProfile?.emergencyContactCity1 || '-' }}</div>
+                                    </div>
+                                    <div class="col-md-3 mb-3">
+                                        <label class="form-label">{{ 'admin.contributor.detail.field.state' | translate }}:</label>
+                                        <div class="text-secondary text-uppercase">{{ userDto?.userProfile?.emergencyContactStateName1 || '-' }}</div>
+                                    </div>
+                                    <div class="col-md-3 mb-3">
+                                        <label class="form-label">{{ 'admin.contributor.detail.field.country' | translate }}:</label>
+                                        <div class="text-secondary text-uppercase">{{ userDto?.userProfile?.emergencyContactCountryName1 || '-' }}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card mb-3" *ngIf="userDto?.userProfile?.emergencyContactName2">
+                            <div class="card-header">
+                                <h5 class="mb-0">{{ 'admin.contributor.detail.card.secondaryContact' | translate }}</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-3 mb-3">
+                                        <label class="form-label">{{ 'admin.contributor.detail.field.name' | translate }}:</label>
+                                        <div class="text-secondary">{{ userDto?.userProfile?.emergencyContactName2 || '-' }}</div>
+                                    </div>
+                                    <div class="col-md-3 mb-3">
+                                        <label class="form-label">{{ 'admin.contributor.detail.field.relationship' | translate }}:</label>
+                                        <div class="text-secondary">{{ userDto?.userProfile?.emergencyContactRelationship2 || '-' }}</div>
+                                    </div>
+                                    <div class="col-md-3 mb-3">
+                                        <label class="form-label">{{ 'admin.contributor.detail.field.phone' | translate }}:</label>
+                                        <div class="text-secondary">{{ userDto?.userProfile?.emergencyContactPhone2 || '-' }}</div>
+                                    </div>
+                                    <div class="col-md-3 mb-3">
+                                        <label class="form-label">{{ 'admin.contributor.detail.field.address' | translate }}:</label>
+                                        <div class="text-secondary text-uppercase">{{ userDto?.userProfile?.emergencyContactAddressFirstLine2 || '-' }}</div>
+                                    </div>
+
+                                    <div class="col-md-3 mb-3">
+                                        <label class="form-label">{{ 'admin.contributor.detail.field.postcode' | translate }}:</label>
+                                        <div class="text-secondary">{{ userDto?.userProfile?.emergencyContactPostcode2 || '-' }}</div>
+                                    </div>
+                                    <div class="col-md-3 mb-3">
+                                        <label class="form-label">{{ 'admin.contributor.detail.field.city' | translate }}:</label>
+                                        <div class="text-secondary text-uppercase">{{ userDto?.userProfile?.emergencyContactCity2 || '-' }}</div>
+                                    </div>
+                                    <div class="col-md-3 mb-3">
+                                        <label class="form-label">{{ 'admin.contributor.detail.field.state' | translate }}:</label>
+                                        <div class="text-secondary text-uppercase">{{ userDto?.userProfile?.emergencyContactStateName2 || '-' }}</div>
+                                    </div>
+                                    <div class="col-md-3 mb-3">
+                                        <label class="form-label">{{ 'admin.contributor.detail.field.country' | translate }}:</label>
+                                        <div class="text-secondary text-uppercase">{{ userDto?.userProfile?.emergencyContactCountryName2 || '-' }}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </ng-container>
+
+                    <ng-template #noEmergencyContact>
+                        <div class="alert alert-info">
+                            {{ 'admin.contributor.detail.alert.noData' | translate }}
+                        </div>
+                    </ng-template>
+
+                </ng-template>
+            </li>
+
+            <li [ngbNavItem]="5">
+                <a ngbNavLink>{{ 'admin.contributor.detail.tab.declarations' | translate }}</a>
+                <ng-template ngbNavContent>
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">{{ 'admin.contributor.detail.card.serviceDeclarations' | translate }}</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label">{{ 'admin.contributor.detail.field.serviceDeclared' | translate }}:</label>
+                                    <div>
+                                        <span class="badge rounded-pill" [class.mw-color-success]="userDto?.userProfile?.sserviceDeclared" [class.mw-color-danger]="!userDto?.userProfile?.sserviceDeclared">
+                                            {{ userDto?.userProfile?.sserviceDeclared ? ('admin.contributor.detail.status.yes' | translate) : ('admin.contributor.detail.status.no' | translate) }}
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label">{{ 'admin.contributor.detail.field.medicalDeclared' | translate }}:</label>
+                                    <div>
+                                        <span class="badge rounded-pill" [class.mw-color-success]="userDto?.userProfile?.smedicalDeclared" [class.mw-color-danger]="!userDto?.userProfile?.smedicalDeclared">
+                                            {{ userDto?.userProfile?.smedicalDeclared ? ('admin.contributor.detail.status.yes' | translate) : ('admin.contributor.detail.status.no' | translate) }}
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label">{{ 'admin.contributor.detail.field.liabilityDeclared' | translate }}:</label>
+                                    <div>
+                                        <span class="badge rounded-pill" [class.mw-color-success]="userDto?.userProfile?.sliabilityDeclared" [class.mw-color-danger]="!userDto?.userProfile?.sliabilityDeclared">
+                                            {{ userDto?.userProfile?.sliabilityDeclared ? ('admin.contributor.detail.status.yes' | translate) : ('admin.contributor.detail.status.no' | translate) }}
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label">{{ 'admin.contributor.detail.field.exitDocumentation' | translate }}:</label>
+                                    <div>
+                                        <span class="badge rounded-pill" [class.mw-color-success]="userDto?.userProfile?.sexitDocumentation" [class.mw-color-danger]="!userDto?.userProfile?.sexitDocumentation">
+                                            {{ userDto?.userProfile?.sexitDocumentation ? ('admin.contributor.detail.status.yes' | translate) : ('admin.contributor.detail.status.no' | translate) }}
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </ng-template>
+            </li>
+        </ul>
+        <div [ngbNavOutlet]="nav"></div>
+    </app-card-content>
+    <app-card-footer>
+        <div class="d-flex flex-wrap align-items-center justify-content-center justify-content-md-center gap-2 text-center text-md-end">
+
+            <app-btn-process
+                    type="button"
+                    [btnClass]="'btn-light'"
+                    [start]="isSubmitting"
+                    [routerLink]="'/admin/contributors'"
+                    text="{{ 'admin.contributor.detail.actionBtn.btnBack' | translate }}">
+            </app-btn-process>
+
+            @if (userDto?.accountLocked) {
+                <app-btn-process
+                        type="button"
+                        [btnClass]="'btn-info'"
+                        [start]="isSubmitting"
+                        (click)="unlockAccount()"
+                        text="{{ 'admin.contributor.detail.actionBtn.btnUnlockAccount' | translate }}">
+                </app-btn-process>
+            }
+
+            <app-btn-process
+                    type="button"
+                    [btnClass]="'btn-warning'"
+                    [start]="isSubmitting"
+                    (click)="syncContributor()"
+                    text="{{ 'admin.contributor.detail.actionBtn.btnSyncLcmsAccount' | translate }}">
+            </app-btn-process>
+
+            <ng-container *ngIf="userDto?.registrationStatus == UserDto.RegistrationStatusEnum.Approved">
+                <app-btn-process [btnClass]="userDto?.active == false ? 'btn-success' : 'btn-danger'"
+                                 type="submit"
+                                 [start]="isSubmitting"
+                                 [text]="userDto?.active == false
+                                  ? ('admin.user.detail.actionBtn.btnActivate' | translate)
+                                  : ('admin.user.detail.actionBtn.btnDeactivate' | translate)"
+                                 [icon]="userDto?.active == false ? 'bx bx-user-check' : 'bx bx-user-x'"
+                                 icon="bx bx-check" (click)="onActivate()">
+                </app-btn-process>
+            </ng-container>
+
+        </div>
+
+    </app-card-footer>
+</app-card>

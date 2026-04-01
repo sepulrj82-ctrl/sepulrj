@@ -1,0 +1,19 @@
+.mydigitalid-btn {
+  background-color: white;
+  border: 1px solid #ccc;
+  padding: 10px 16px;
+  border-radius: 999px;          /* fully rounded corners */
+  cursor: pointer;
+  display: flex;
+  align-items: center;        /* vertical centering */
+  justify-content: center;    /* horizontal centering */
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  /* Optionally set width/height for a perfect square button:
+     width: 56px; height: 56px;
+  */
+}
+
+.mydigitalid-btn img {
+  height: 32px;
+  display: block;
+}

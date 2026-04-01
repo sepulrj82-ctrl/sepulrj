@@ -1,0 +1,11 @@
+<div
+        class="alert alert-primary"
+        role="alert"
+        *ngIf="data?.length && data[0].reasons?.length"
+>
+    <ul class="mb-0">
+        <li *ngFor="let reason of data[0].reasons">
+            {{ getCodeDesc(reason) }}
+        </li>
+    </ul>
+</div>

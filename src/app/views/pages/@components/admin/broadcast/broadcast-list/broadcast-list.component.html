@@ -1,0 +1,151 @@
+<div class="d-flex justify-content-between align-items-center grid-margin flex-nowrap">
+    <h4 class="mb-0">{{'admin.broadcast.title'|translate}} </h4>
+    <div class="text-end d-flex align-items-center justify-content-end">
+        <app-btn-process type="button" text="{{'admin.broadcast.list.btnNew'|translate}}"
+                         icon="feather icon-plus-circle"
+                         routerLink="/admin/broadcast/edit"
+                         routerLinkActive="active">
+        </app-btn-process>
+    </div>
+</div>
+
+<app-card>
+    <app-card-content>
+        <div class="row mt-3 justify-content-between">
+            <div class="col-12 d-flex flex-column mb-2">
+                <div class="mb-3">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <label class="form-label">{{'admin.broadcast.list.btnSearchText'|translate}}</label>
+                            <input type="text" class="form-control"
+                                   placeholder="{{'admin.broadcast.list.searchVal'|translate}}"
+                                   [(ngModel)]="filterSearch" (keyup.enter)="onSearch()">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 d-flex justify-content-end">
+                <button type="button" class="btn btn-link d-flex align-items-center me-2" (click)="onReset()">
+                    <i class='bx bx-reset me-2 fs-5'></i> {{'admin.contributor.list.btnResetText'|translate}}
+                </button>
+
+                <app-btn-spinner class="me-2" type="submit" [start]="isLoading"
+                                 text="{{'admin.contributor.list.btnSearchText'|translate}}"
+                                 icon="bx bx-search-alt-2"
+                                 (click)="onSearch()">
+                </app-btn-spinner>
+
+                <div class="btn-group" role="group" ngbDropdown>
+                    <button type="button"
+                            class="btn custom-btn dropdown-toggle rounded-pill py-2"
+                            ngbDropdownToggle>
+                        <i class="bx bx-download me-1"></i> {{ 'common.btnExport' | translate }}
+                    </button>
+
+                    <div ngbDropdownMenu>
+                        <a class="dropdown-item" (click)="exportCsv()">
+                            <i class="bx bx-file me-2"></i> {{ 'common.btnExportExcel' | translate }}
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </app-card-content>
+</app-card>
+
+<app-card>
+    <app-card-content>
+        <div class="p-0 p-lg-1">
+            <div class="row mb-3 justify-content-between">
+                <div class="col-12 d-flex flex-column">
+                    <div class="table-responsive pt-3">
+                        <table class="table table-striped">
+                            <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>{{'admin.broadcast.list.col1'|translate}}</th>
+                                <th>{{'admin.broadcast.list.col2'|translate}}</th>
+                                <th>{{'admin.broadcast.list.col3'|translate}}</th>
+                                <th>{{'admin.broadcast.list.col4'|translate}}</th>
+                                <th>{{'admin.broadcast.list.col5'|translate}}</th>
+                                <th>{{'admin.broadcast.list.col6'|translate}}</th>
+                                <th class="text-center sticky-action">Tindakan</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr *ngFor="let data of page?.content; let i = index">
+                                <td>{{ (currentPage - 1) * pageSize + i + 1 }}</td>
+                                <td>{{ data?.publishDate | date:'dd/MM/yyyy'}}</td>
+                                <td>{{ data?.expiredDate | date:'dd/MM/yyyy'}}</td>
+                                <td>{{ data?.title }}</td>
+                                <td>{{ data?.broadcastType }}</td>
+                                <td>{{ data?.audienceGroup }}</td>
+                                <td>
+                                    <span class="badge rounded-pill bg-{{ getBroadcastStatus(data?.status)}}">
+                                        {{ data?.status }}
+                                    </span>
+                                </td>
+                                <td class="text-center sticky-action">
+                                    <div class="btn-group" role="group">
+                                        <button class="btn btn-sm btn-primary"
+                                                title="View"
+                                                (click)="view(data); $event.preventDefault()">
+                                            <i class="feather icon-eye"></i>
+                                        </button>
+                                        @if (data?.status == Broadcast.StatusEnum.Drafted){
+                                            <button class="btn btn-sm btn-outline-danger" (click)="onDelete(data)">
+                                                <i class="bx bx-trash"></i>
+                                            </button>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="d-flex flex-column flex-lg-row align-items-center justify-content-between gap-3 mt-2 w-100">
+                        <div class="d-flex flex-wrap align-items-center justify-content-between justify-content-lg-start gap-3 w-100">
+                            <div class="d-flex align-items-center gap-2">
+                                <label class="form-label mb-0 text-secondary text-nowrap text-transform-none">
+                                    {{ 'admin.broadcast.list.lblItemPerPage' | translate }}:
+                                </label>
+                                <select class="form-select form-select-sm w-auto"
+                                        [(ngModel)]="pageSize"
+                                        (change)="onPageSizeChange()">
+                                    <option *ngFor="let size of pageSizes" [value]="size">{{ size }}</option>
+                                </select>
+                            </div>
+
+                            <div class="text-sm text-secondary d-flex align-items-center gap-1 flex-nowrap">
+                                <span class="fw-bold text-dark">{{ resultStart }}</span>
+                                -
+                                <span class="fw-bold text-dark">{{ resultEnd }}</span>
+                                <span class="mx-1">{{ 'admin.broadcast.list.Of' | translate }}</span>
+                                <span class="fw-bold text-primary">{{ page?.totalElements || 0 }}</span>
+                                <span class="ms-1">{{ 'admin.broadcast.list.results' | translate }}</span>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-center justify-content-lg-end w-100 w-lg-auto">
+                            <ngb-pagination
+                                    class="pagination-rounded mb-0"
+                                    [collectionSize]="page?.totalElements"
+                                    [(page)]="currentPage"
+                                    [boundaryLinks]="true"
+                                    [pageSize]="page?.size"
+                                    [maxSize]="3"
+                                    [rotate]="true"
+                                    (pageChange)="getPage()">
+                            </ngb-pagination>
+                        </div>
+                    </div>
+
+                    @if (isLoading) {
+                        <app-spinner [start]="isLoading"></app-spinner>
+                    }
+                </div>
+            </div>
+        </div>
+    </app-card-content>
+</app-card>

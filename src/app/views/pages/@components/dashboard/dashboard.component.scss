@@ -1,0 +1,436 @@
+.color-account-1 {
+  background-color: #2E378E;
+  display: flex;
+  justify-content: start;
+  align-items: start;
+}
+
+.color-account-2 {
+  background-color: #ED1F24;
+}
+
+.color-account-3 {
+  background-color: #27AAE1;
+}
+
+.color-account-4 {
+  background-color: #ED1F24;
+}
+
+.color-account-5 {
+  background-color: #37b381;
+}
+
+.custom-success {
+  background-color: #37b381;
+  color: white;
+}
+
+.apx-chart-container {
+  display: flex;
+  justify-content: start;
+  align-items: start;
+}
+
+.card-body {
+  padding: 25px;
+}
+
+.row.mt-3 {
+  padding-top: 10px;
+}
+
+.top-info-design {
+  background-color: #2E378E;
+  color: white;
+}
+
+.text-deco {
+  text-decoration: underline;
+}
+
+.subtitle-color {
+  color: #9ea8ba;
+  font-size: 12px;
+}
+
+.toggle-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  margin-bottom: 10px;
+}
+
+.fixed-badge {
+  min-width: 100px; /* or 80px depending on your design */
+  text-align: center;
+  display: inline-block;
+}
+
+.custom-info {
+  color: white;
+  background-color: #27AAE1;
+}
+
+.text-header {
+  color: white;
+  text-transform: uppercase;
+  font-weight: bold;
+  font-size: 12px;
+}
+
+.user-accounts-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+
+  /* Mobile: stack vertically, left aligned */
+  flex-direction: column;
+  align-items: flex-start;
+
+  @media (min-width: 768px) {
+    /* Desktop: horizontal line, center aligned */
+    flex-direction: row;
+    align-items: center;
+  }
+
+  h5 {
+    margin: 0;
+  }
+}
+
+.custom-success {
+  background: linear-gradient(
+                  to bottom,
+                  red 0%,
+                  red 40%,
+                  white 40%,
+                  white 60%,
+                  red 60%,
+                  red 100%
+  );
+  width: 300px;    /* adjust as needed */
+  height: 150px;   /* adjust as needed */
+}
+
+
+/* Card container spacing */
+.row.g-4 {
+  margin-top: 1rem;
+}
+
+/* Profile Card */
+.profile-card {
+  border-radius: 1rem;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+  }
+
+  .profile-avatar {
+    width: 120px;
+    height: 120px;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 4px solid #0d6efd;
+  }
+
+  .profile-name {
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+
+  .profile-rank {
+    color: #6D767EFF;
+    margin-bottom: 1rem;
+  }
+
+  .profile-details li {
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+
+  .profile-contact i {
+    font-size: 1.3rem;
+    color: #0d6efd;
+    transition: color 0.2s;
+
+    &:hover {
+      color: darken(#0d6efd, 10%);
+    }
+  }
+}
+
+/* Info Cards */
+.info-card {
+  border-radius: 1rem;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  transition: transform 0.2s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+  }
+
+  h6 {
+    text-transform: uppercase;
+    font-size: 0.85rem;
+    letter-spacing: 0.5px;
+  }
+
+  h3 {
+    font-weight: 600;
+  }
+
+  small {
+    opacity: 0.85;
+  }
+
+  i {
+    opacity: 0.6;
+  }
+}
+
+
+
+
+/* make every card a column-flex and stretch to its container */
+.profile-card,
+.info-card {
+  display: flex;
+  flex-direction: column;
+}
+
+/* ensure body area expands */
+.profile-card .card-body,
+.info-card .card-body {
+  flex: 1;
+}
+
+/* avatar sizing */
+.avatar-wrapper {
+  width: 120px;
+  height: 120px;
+  margin: 0 auto;
+}
+.profile-avatar,
+.avatar-placeholder {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+/* placeholder initials style */
+.avatar-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f0f2f5;
+  color: #6c757d;
+  font-size: 1.5rem;
+  font-weight: bold;
+  border: 2px solid #eef2f7;
+}
+
+
+//////////NEWWWW
+
+
+/* make every card a vertical flex container */
+.profile-card,
+.info-card {
+  display: flex;
+  flex-direction: column;
+}
+
+/* let the body expand to fill the card height */
+.profile-card .card-body,
+.info-card .card-body {
+  flex: 1;
+}
+
+/* avatar sizing */
+.avatar-wrapper {
+  width: 120px;
+  height: 120px;
+  margin: 0 auto;
+}
+.profile-avatar,
+.avatar-placeholder {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+/* initials placeholder style */
+.avatar-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f0f2f5;
+  color: #6c757d;
+  font-size: 1.5rem;
+  font-weight: bold;
+  border: 2px solid #eef2f7;
+}
+
+/* Banner area */
+.profile-header {
+  height: 100px;
+  background: linear-gradient(135deg, #f5f5f5 0%, #e0e0e0 100%);
+}
+
+/* Avatar overlap */
+.avatar-container {
+  position: relative;
+  top: -50px;
+  margin: 0 auto;
+  width: 100px;
+  height: 100px;
+  border: 4px solid #fff;
+  border-radius: 50%;
+  background: #fff;
+  overflow: hidden;
+  z-index: 1;
+}
+
+/* Avatar image or initials */
+.profile-avatar,
+.avatar-placeholder {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+  background: #fafafa;
+}
+
+.avatar-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #6c757d;
+  font-size: 1.25rem;
+  font-weight: bold;
+}
+
+/* Tweak card-body to account for avatar */
+.profile-card .card-body {
+  padding-top: 0; /* we’re using pt-5 inline */
+}
+
+/* Name & rank spacing */
+.profile-name {
+  margin-bottom: .25rem;
+}
+.profile-rank {
+  font-size: .9rem;
+}
+
+/* Details list */
+.profile-details li {
+  font-size: .95rem;
+}
+
+/* Contact icons */
+.profile-contact i {
+  font-size: 1.25rem;
+}
+
+/* Banner area */
+.profile-header {
+  height: 60px;   /* reduced from 100px */
+  background: linear-gradient(135deg, #f5f5f5 0%, #e0e0e0 100%);
+}
+
+/* Avatar overlap: smaller & pulled up less */
+.avatar-container {
+  position: relative;
+  top: -40px;          /* was -50px */
+  margin: 0 auto -20px;/* pulls up into the banner */
+  width: 80px;         /* was 100px */
+  height: 80px;        /* was 100px */
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: #fff;
+  overflow: hidden;
+  z-index: 1;
+}
+
+/* Avatar image or initials */
+.profile-avatar,
+.avatar-placeholder {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+  background: #fafafa;
+}
+
+.avatar-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #6c757d;
+  font-size: 1.25rem;
+  font-weight: bold;
+}
+
+/* Body padding is now pt-4 */
+.profile-card .card-body {
+  padding-top: 1rem;   /* matches pt-4 (~1rem) */
+}
+
+/* Name & rank spacing */
+.profile-name {
+  margin-bottom: .25rem;
+}
+.profile-rank {
+  font-size: .9rem;
+}
+
+/* Details list */
+.profile-details li {
+  font-size: .95rem;
+}
+
+/* Contact icons */
+.profile-contact i {
+  font-size: 1.25rem;
+}
+
+.mw-color-danger {
+  background-color: #ED1F24;
+}
+
+.mw-color-success {
+  background-color: #37b381;
+}
+
+.mw-color-info {
+  background-color: #27AAE1;
+}
+
+.floating-button {
+  position: fixed;
+  color: #FFFFFF;
+  background-color: #27AAE1;
+  top: 25%;
+  right: 10px;
+  transform: translateY(-50%);
+  z-index: 1050;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 6px; /* optional rounded corners */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+}
+
+
+

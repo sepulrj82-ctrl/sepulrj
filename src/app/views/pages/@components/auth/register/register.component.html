@@ -1,0 +1,310 @@
+<div class="container">
+    <div class="row w-100 mx-0 auth-page">
+        <div class="col-md-8 col-xl-5 mx-auto">
+            <div>
+                <app-circle-stepper
+                    [currentStep]="currentStep"
+                    [totalSteps]="4"
+                    (nextStepEvent)="onNextStep()"
+                    (previousStepEvent)="onPreviousStep()">
+                </app-circle-stepper>
+            </div>
+
+            <div class="card">
+                <div class="row">
+                    <div class="auth-form-wrapper px-5 py-3">
+                        <div class="d-flex justify-content-between">
+                            <p class="small text-muted d-flex align-items-center gap-2">
+                                <i class="bx bx-arrow-back"></i>
+                                <a (click)="backToLogin()" style="cursor: pointer;">Kembali ke Log Masuk</a>
+                            </p>
+
+                            <div class="nav-item" ngbDropdown>
+                                <a class="nav-link" ngbDropdownToggle id="languageDropdown" role="button">
+                                    <img [src]="langService.currentLocale === 'Malay' ? 'images/flags/my.svg' : 'images/flags/uk.svg'"
+                                         class="w-20px"
+                                         [title]="'langService.currentLocale'"
+                                         [alt]="'langService.currentLocale'">
+                                </a>
+                                <div ngbDropdownMenu aria-labelledby="languageDropdown">
+                                    @for (lang of langService.languageList; track lang.code) {
+                                        <a ngbDropdownItem class="py-2 d-flex"
+                                           (click)="langService.setLanguage(lang.value)">
+                                            <img src="images/flags/{{lang.flag}}.svg"
+                                                 class="w-20px me-1" title="us" alt="us">
+                                            <span class="ms-2">{{ lang.label }}</span></a>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                        <div class="header">
+                            <div class="nobleui-logo d-block mb-2">
+                                <img class="login-logo" src="images/logo/MyWIRA.png" alt="logo">
+                            </div>
+                        </div>
+                        <h5 class="text-primary fw-bold mb-1">{{ 'auth.register.title' | translate }}</h5>
+                        <h6 class="custom-subtitle text-secondary fw-normal mb-3">{{ 'auth.register.subTitle' | translate }}</h6>
+                        <form class="forms-sample" #registerForm="ngForm">
+
+                            <!-- Form Section -->
+                            <div [ngSwitch]="currentStep">
+                                <div *ngSwitchCase="1">
+                                    <div class="mb-2">
+                                        <label class="form-label" for="username"
+                                               [ngClass]="{'text-danger': (registerForm.submitted || username.touched) && (username.invalid)}">
+                                            {{ 'auth.register.profileDetail.lblIcNo' | translate }} <span
+                                                class="text-danger">*</span></label>
+                                        <div class="input-group">
+                                            <input type="text" class="form-control"
+                                                   placeholder="{{ 'auth.register.profileDetail.valIcNo' | translate }}"
+                                                   name="username" id="username"
+                                                   [(ngModel)]="signupRequest.username" required
+                                                   pattern="^[0-9]+$"
+                                                   #username="ngModel"
+                                                   [ngClass]="{'is-invalid': (registerForm.submitted || username.touched) && (username.invalid)}">
+                                        </div>
+                                        <div *ngIf="(registerForm.submitted || username.touched) && username.invalid"
+                                             class="text-danger small">
+                                            <span *ngIf="username.errors?.required">{{ 'error.isRequired' | translate }} </span>
+                                            <span *ngIf="username.errors?.pattern">{{ 'auth.register.profileDetail.errorIcNo' | translate }} </span>
+                                        </div>
+                                    </div>
+
+                                    <div class="mb-2">
+                                        <label class="form-label" for="militaryNo"
+                                               [ngClass]="{'text-danger': (registerForm.submitted || militaryNo.touched) && (militaryNo.invalid)}">
+                                            {{ 'auth.register.profileDetail.lblMilitaryNo' | translate }}
+                                            <span class="text-danger">*</span></label>
+                                        <div class="input-group">
+                                            <input type="text" class="form-control"
+                                                   placeholder=" {{ 'auth.register.profileDetail.valMilitaryNo' | translate }}"
+                                                   name="militaryNo" id="militaryNo"
+                                                   [(ngModel)]="signupRequest.militaryNo" required
+                                                   pattern="^\d+$"
+                                                   #militaryNo="ngModel"
+                                                   [ngClass]="{'is-invalid': (registerForm.submitted || militaryNo.touched) && (militaryNo.invalid)}">
+                                        </div>
+                                        <div *ngIf="(registerForm.submitted || militaryNo.touched) && militaryNo.invalid"
+                                             class="text-danger small">
+                                            <span *ngIf="militaryNo.errors?.required">{{ 'error.isRequired' | translate }} </span>
+                                            <span *ngIf="militaryNo.errors?.pattern">{{ 'auth.register.profileDetail.errorMilitaryNo' | translate }} </span>
+                                        </div>
+                                    </div>
+
+                                    <div class="mb-2">
+                                        <label class="form-label" for="email"
+                                               [ngClass]="{'text-danger': (registerForm.submitted || email.touched) && (email.invalid)}"> {{ 'auth.register.profileDetail.lblEmail' | translate }}
+                                            <span class="text-danger">*</span></label>
+                                        <div class="input-group">
+                                            <input type="email" class="form-control"
+                                                   placeholder="someone@example.com"
+                                                   name="email" id="email"
+                                                   [(ngModel)]="signupRequest.email" required email
+                                                   #email="ngModel"
+                                                   [ngClass]="{'is-invalid': (registerForm.submitted || email.touched) && (email.invalid)}">
+                                        </div>
+                                        <div *ngIf="(registerForm.submitted || email.touched) && email.invalid"
+                                             class="text-danger small">
+                                            <span *ngIf="email.errors?.required">{{ 'error.isRequired' | translate }}</span>
+                                            <span *ngIf="email.errors?.email">{{ 'auth.register.profileDetail.errorEmail' | translate }}</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div *ngSwitchCase="2">
+                                    <form class="forms-sample" #otpForm="ngForm">
+
+                                        <div class="d-flex flex-column align-items-center mt-3 mb-3">
+                                            <label class="card-subtitle fw-bold mb-3px text-center">{{ 'auth.register.otpDetail.title' | translate }}</label>
+                                        </div>
+
+                                        <div class="mb-3">
+                                            <label for="otp" class="form-label">
+                                                {{ 'auth.register.otpDetail.lblOTP' | translate }} :
+                                            </label>
+
+                                            <!-- Input group: OTP input + button -->
+                                            <div class="input-group">
+                                                <input
+                                                        type="text"
+                                                        class="form-control"
+                                                        id="otp"
+                                                        name="otp"
+                                                        [(ngModel)]="otp"
+                                                        placeholder=""
+                                                />
+
+                                                <!-- Button: Send OTP -->
+                                                <ng-container *ngIf="!isOTPSent">
+                                                    <button
+                                                            class="btn btn-outline-primary"
+                                                            type="button"
+                                                            [disabled]="isOTPRequesting"
+                                                            (click)="requestOtp()">
+                                                      <span *ngIf="!isOTPRequesting">
+                                                        {{ 'auth.register.otpDetail.btnSendOTP' | translate }}
+                                                      </span>
+                                                      <span *ngIf="isOTPRequesting">
+                                                        <span class="spinner-border spinner-border-sm me-1"></span>
+                                                          {{ 'auth.register.otpDetail.requesting' | translate }}
+                                                      </span>
+                                                    </button>
+                                                </ng-container>
+
+                                                <!-- Button: Verify OTP -->
+                                                <ng-container *ngIf="isOTPSent">
+                                                    <button
+                                                            class="btn btn-outline-success"
+                                                            type="button"
+                                                            [disabled]="isOTPSubmitting"
+                                                            (click)="verifyOtp(otp)">
+                                                      <span *ngIf="!isOTPSubmitting">
+                                                        {{ 'auth.register.otpDetail.btnVerifyOTP' | translate }}
+                                                      </span>
+                                                        <span *ngIf="isOTPSubmitting">
+                                                        <span class="spinner-border spinner-border-sm me-1"></span>
+                                                            {{ 'auth.register.otpDetail.verifying' | translate }}
+                                                        </span>
+                                                    </button>
+                                                </ng-container>
+                                            </div>
+
+                                            <!-- "Requesting OTP" Message Under Input -->
+                                            <div class="form-text text-muted mt-1" *ngIf="!isFirstOTPSent">
+                                                Requesting OTP...
+                                            </div>
+
+                                            <!-- Error message -->
+                                            <div class="text-danger small mt-2" *ngIf="otp === null">
+                                                {{ 'auth.register.otpDetail.errorOTP' | translate }}
+                                            </div>
+
+                                            <!-- Timer -->
+                                            <div class="mt-2" *ngIf="isTimerRunning">
+                                                <p>
+                                                    {{ 'auth.register.otpDetail.lblTimer' | translate }}:
+                                                    {{ getFormattedTime() }}
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </form>
+
+                                </div>
+
+                                <div *ngSwitchCase="3">
+                                    <h6 class="fw-bold mb-3 mt-2">{{ 'auth.register.accDetail.title' | translate }}</h6>
+
+                                    <div class="mb-3">
+                                        <label class="form-label" for="secureWord"
+                                               [ngClass]="{'text-danger': (registerForm.submitted || secureWord.touched) && (secureWord.invalid)}">
+                                            {{ 'auth.register.accDetail.lblSecureWord' | translate }} <span
+                                                class="text-danger">*</span></label>
+                                        <div class="input-group">
+                                            <input type="text" class="form-control"
+                                                   placeholder=" {{ 'auth.register.accDetail.valSecureWord' | translate }}"
+                                                   name="secureWord" id="secureWord"
+                                                   (input)="validateNewSecureWord()"
+                                                   [(ngModel)]="signupRequest.secureWord" required
+                                                   #secureWord="ngModel"
+                                                   [ngClass]="{'is-invalid': (registerForm.submitted || secureWord.touched) && (secureWord.invalid)}">
+                                        </div>
+                                        <ul class="text-danger small mt-2"
+                                            *ngIf="secureWordError.length > 0">
+                                            <li *ngFor="let error of secureWordError">{{ error }}</li>
+                                        </ul>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label"
+                                               [ngClass]="{'text-danger': (registerForm.submitted || password.touched) && (password.invalid || passwordErrors.length > 0)}">
+                                            {{ 'auth.register.accDetail.lblPassword' | translate }} <span
+                                                class="text-danger">*</span></label>
+                                        <div class="input-group">
+                                            <input [type]="passwordVisible1 ? 'text' : 'password'"
+                                                   class="form-control"
+                                                   placeholder="{{ 'auth.register.accDetail.valPassword' | translate }}"
+                                                   [(ngModel)]="signupRequest.password" name="password"
+                                                   required
+                                                   #password="ngModel" autocomplete="password"
+                                                   (input)="validatePassword()"
+                                                   [ngClass]="{'is-invalid': (registerForm.submitted || password.touched) && (password.invalid || passwordErrors.length > 0)}">
+                                            <span class="input-group-text"
+                                                  (click)="passwordVisible1 = !passwordVisible1"
+                                                  style="cursor: pointer;">
+                                                            <i class="feather"
+                                                               [ngClass]="passwordVisible1 ? 'icon-eye-off' : 'icon-eye'"></i>
+                                                        </span>
+                                        </div>
+                                        <div *ngIf="(registerForm.submitted || password.touched) && password.invalid"
+                                             class="text-danger small">
+                                            {{ 'error.isRequired' | translate }}
+                                        </div>
+                                        <ul class="text-danger small mt-2"
+                                            *ngIf="passwordErrors.length > 0">
+                                            <li *ngFor="let error of passwordErrors">{{ error }}</li>
+                                        </ul>
+                                    </div>
+
+                                    <div class="mb-5">
+                                        <label class="form-label"
+                                               [ngClass]="{'text-danger': (registerForm.submitted || confirmPassword.touched) && (confirmPassword.invalid || passwordMismatch)}">
+                                            {{ 'auth.register.accDetail.lblConfirmPassword' | translate }}
+                                            <span
+                                                    class="text-danger small">*</span></label>
+                                        <div class="input-group">
+                                            <input [type]="passwordVisible2 ? 'text' : 'password'"
+                                                   class="form-control"
+                                                   placeholder=" {{ 'auth.register.accDetail.valConfirmPassword' | translate }}"
+                                                   autocomplete="confirmPassword"
+                                                   [(ngModel)]="signupRequest.confirmPassword"
+                                                   name="confirmPassword"
+                                                   required #confirmPassword="ngModel"
+                                                   (input)="validateMismatchPasswords()"
+                                                   [ngClass]="{'is-invalid': (registerForm.submitted || confirmPassword.touched) && (confirmPassword.invalid || passwordMismatch)}">
+                                            <span class="input-group-text"
+                                                  (click)="passwordVisible2 = !passwordVisible2"
+                                                  style="cursor: pointer;">
+                                                          <i class="feather"
+                                                             [ngClass]="passwordVisible2 ? 'icon-eye-off' : 'icon-eye'"></i>
+                                                      </span>
+                                        </div>
+                                        <div *ngIf="(registerForm.submitted || confirmPassword.touched) && confirmPassword.invalid"
+                                             class="text-danger small">
+                                            <span *ngIf="confirmPassword.errors?.required">{{ 'error.isRequired' | translate }} </span>
+                                            <span *ngIf="passwordMismatch">{{ 'error.auth.password.mismatch' | translate }} </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+
+                        <!-- Navigation Buttons -->
+                        <div class="d-grid w-100 mb-3">
+                            <app-btn-spinner *ngIf="currentStep === 1"
+                                             [disabled]="isSubmitting"
+                                             type="button"
+                                             [btnClass]="'btn btn-primary mt-3'"
+                                             [start]="isSubmitting"
+                                             [text]="'auth.register.btnNext' | translate"
+                                             (click)="nextStep(registerForm)">
+                            </app-btn-spinner>
+                            <app-btn-spinner *ngIf="currentStep === 3"
+                                             [disabled]="isSubmitting"
+                                             type="submit"
+                                             [btnClass]="'btn btn-primary'"
+                                             [start]="isSubmitting"
+                                             [text]="'auth.register.btnRegister' | translate"
+                                             (click)="confirmSignup()"
+                                             icon="feather icon-edit me-2 fs-5">
+                            </app-btn-spinner>
+                        </div>
+<!--                        <a routerLink="/auth/login" class="d-flex justify-content-center mt-4">-->
+<!--                            {{ 'auth.register.btnAccountExist' | translate }}-->
+<!--                        </a>-->
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,154 @@
+
+<div class="d-flex justify-content-between align-items-center flex-wrap grid-margin">
+    <div class="d-flex justify-content-between align-items-center gap-3">
+        <h4 class="mb-3 mb-md-0">{{ 'admin.announcement.detail.title' | translate }}</h4>
+    </div>
+</div>
+
+<app-card [isLoading]="isLoading">
+
+    <app-card-header>
+        <div class="row">
+            <div class="col-md-12">
+                <div class="row text-center text-md-start">
+                    <div class="col-12 col-md-4 d-flex align-items-center justify-content-center justify-content-md-start gap-2 mb-2">
+                        <span class="fw-bold text-white">{{ 'admin.announcement.detail.status' | translate }}:</span>
+                        <span class="badge rounded-pill px-3 py-2"
+                              [ngClass]="announcementData?.status ? 'bg-success': 'bg-danger'">
+                            {{ announcementData?.status ? ('admin.announcement.detail.active' | translate) : ('admin.announcement.detail.inactive' | translate) }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </app-card-header>
+
+    <app-card-content>
+        <div class="row" *ngIf="announcementData">
+
+            <div class="col-12 col-md-4 mb-3">
+                <label class="form-label text-muted">{{ 'admin.announcement.detail.startDate' | translate }} :</label>
+                <h6 class="text-dark">{{ announcementData.startDate | date : 'dd MMMM yyyy' || '-' }}</h6>
+            </div>
+
+            <div class="col-12 col-md-4 mb-3">
+                <label class="form-label text-muted">{{ 'admin.announcement.detail.endDate' | translate }} :</label>
+                <h6 class="text-dark">{{ announcementData.endDate | date : 'dd MMMM yyyy' || '-' }}</h6>
+            </div>
+
+            <div class="col-12 col-md-4 mb-3">
+                <label class="form-label text-muted">{{ 'admin.announcement.detail.titleLabel' | translate }} (MS):</label>
+                <h6 class="text-dark">{{ announcementData.titleMs || '-' }}</h6>
+            </div>
+
+            <div class="col-12 col-md-4 mb-3">
+                <label class="form-label text-muted">{{ 'admin.announcement.detail.titleLabelEn' | translate }} (EN):</label>
+                <h6 class="text-dark">{{ announcementData.title || '-' }}</h6>
+            </div>
+
+            <div class="col-12 col-md-4 mb-3">
+                <label class="form-label text-muted">{{ 'admin.announcement.detail.content' | translate }} (MS):</label>
+                <div class="text-dark" [innerHTML]="announcementData.contentMs || '-'"></div>
+            </div>
+
+            <div class="col-12 col-md-4 mb-3">
+                <label class="form-label text-muted">{{ 'admin.announcement.detail.contentEn' | translate }} (EN):</label>
+                <div class="text-dark" [innerHTML]="announcementData.content || '-'"></div>
+            </div>
+
+            <div class="bg-primary p-2 border rounded shadow-sm mb-4 col-12">
+                <label class="form-label mb-0 text-white h5 fw-bold text-uppercase">
+                    {{ 'admin.announcement.detail.imageSection' | translate }}
+                </label>
+            </div>
+
+            <div class="col-12 mb-4 d-flex justify-content-around flex-wrap gap-4">
+                <div class="text-center">
+                    <label class="form-label d-block text-muted">{{ 'admin.announcement.detail.uploadImageDesktop' | translate }}</label>
+                    <img [src]="announcementData.imageUrl || fallbackImage"
+                         (error)="handleImgError($event)"
+                         alt="Desktop Image"
+                         class="img-fluid border rounded shadow-sm"
+                         style="max-width: 150px; height: auto; max-height: 100px;">
+                    <div class="small text-muted mt-1">{{ announcementData.imageUrl ? 'Uploaded' : 'No File' }}</div>
+                </div>
+
+                <div class="text-center">
+                    <label class="form-label d-block text-muted">{{ 'admin.announcement.detail.uploadImageThumbnail' | translate }}</label>
+                    <img [src]="announcementData.imageThumbnailUrl || fallbackImage"
+                         (error)="handleImgError($event)"
+                         alt="Thumbnail Image"
+                         class="img-fluid border rounded shadow-sm"
+                         style="max-width: 150px; height: auto; max-height: 100px;">
+                    <div class="small text-muted mt-1">{{ announcementData.imageThumbnailUrl ? 'Uploaded' : 'No File' }}</div>
+                </div>
+
+                <div class="text-center">
+                    <label class="form-label d-block text-muted">{{ 'admin.announcement.detail.uploadImageMobile' | translate }}</label>
+                    <img [src]="announcementData.imageMobileUrl || fallbackImage"
+                         (error)="handleImgError($event)"
+                         alt="Mobile Image"
+                         class="img-fluid border rounded shadow-sm"
+                         style="max-width: 150px; height: auto; max-height: 100px;">
+                    <div class="small text-muted mt-1">{{ announcementData.imageMobileUrl ? 'Uploaded' : 'No File' }}</div>
+                </div>
+            </div>
+
+            <div class="bg-primary p-2 border rounded shadow-sm mb-4 col-12">
+                <label class="form-label mb-0 text-white h5 fw-bold text-uppercase">
+                    {{ 'admin.announcement.detail.linkSection' | translate }}
+                </label>
+            </div>
+
+            <div class="col-12 col-md-4 mb-3">
+                <label class="form-label text-muted">{{ 'admin.announcement.detail.websiteLink' | translate }} : </label>
+                <div class="d-flex align-items-center gap-2">
+                    <h6 class="text-dark mb-0 text-truncate">{{ announcementData.link || '-' }}</h6>
+                    <a *ngIf="announcementData.link" [href]="announcementData.link" target="_blank"
+                       ngbTooltip="{{ 'admin.announcement.detail.openWebsiteLink' | translate }}" placement="top">
+                        <i class="bx bx-link-external"></i>
+                    </a>
+                </div>
+            </div>
+
+            <div class="col-12 col-md-4 mb-3">
+                <label class="form-label text-muted">{{ 'admin.announcement.detail.facebookLink' | translate }} : </label>
+                <div class="d-flex align-items-center gap-2">
+                    <h6 class="text-dark mb-0 text-truncate">{{ announcementData.facebookLink || '-' }}</h6>
+                </div>
+            </div>
+
+            <div class="col-12 col-md-4 mb-3">
+                <label class="form-label text-muted">{{ 'admin.announcement.detail.instagramLink' | translate }} : </label>
+                <div class="d-flex align-items-center gap-2">
+                    <h6 class="text-dark mb-0 text-truncate">{{ announcementData.instagramLink || '-' }}</h6>
+
+                </div>
+            </div>
+
+            <div class="col-12 col-md-4 mb-3">
+                <label class="form-label text-muted">{{ 'admin.announcement.detail.youTubeLink' | translate }} : </label>
+                <div class="d-flex align-items-center gap-2">
+                    <h6 class="text-dark mb-0 text-truncate">{{ announcementData.youtubeLink || '-' }}</h6>
+                </div>
+            </div>
+
+        </div>
+    </app-card-content>
+
+    <app-card-footer>
+        <div class="p-3 d-flex justify-content-center gap-2">
+            <app-btn-process type="button"
+                             [btnClass]="'btn-light'"
+                             [text]="'common.btnBack' | translate"
+                             (click)="goBack()">
+            </app-btn-process>
+            <app-btn-process type="button"
+                             [btnClass]="'btn-primary'"
+                             [text]="'common.btnUpdate' | translate"
+                             icon="bx bx-edit"
+                             (click)="goToEdit()">
+            </app-btn-process>
+        </div>
+    </app-card-footer>
+</app-card>

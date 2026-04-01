@@ -1,0 +1,99 @@
+<!--@if (!withdrawalHistory) {-->
+<!--    <div class="text-center my-5">-->
+<!--        <p class="lead">{{'withdrawal2.death.submission.text1'|translate}}</p>-->
+<!--        <p class="text-muted">{{'withdrawal2.death.submission.text2'|translate}}</p>-->
+<!--        <a routerLink="/" class="btn btn-primary mt-3">{{'common.btnBack'|translate}}</a>-->
+<!--    </div>-->
+<!--} @else {-->
+    <div class="container py-5">
+        <div class="row align-items-center gx-5">
+            <!-- Left panel -->
+            <div class="col-12 col-lg-6 mb-5 mb-lg-0">
+                <div class="text-center px-4">
+                    <div class="icon-wrapper mb-4">
+                        <i class="bx bx-check-circle"></i>
+                    </div>
+                    <h2 class="fw-bold mb-2">{{'withdrawal2.death.submission.message'|translate}}</h2>
+                    <p class="text-muted">
+                        {{'withdrawal2.death.submission.text3'|translate}}
+                        {{ withdrawalHistory?.creationTime | date:'dd MM yyyy' }}
+                        {{'withdrawal2.death.submission.text4'|translate}} {{ withdrawalHistory?.creationTime | date:'h:mm a' }}
+                    </p>
+                </div>
+            </div>
+
+            <!-- Right panel -->
+            <div class="col-12 col-lg-6">
+                <div class="card status-card shadow-sm">
+                    <div class="card-body">
+                        <p class="text-primary small mb-1 text-center">{{'withdrawal2.death.submission.titleStatus'|translate}}</p>
+                        <h3 class="text-center mb-4">{{ getDisplayStatus(withdrawalDto.withdrawalStatus) }}</h3>
+                        <hr>
+
+                        <div class="mb-4">
+                            <h6 class="fw-bold text-primary mb-2">{{'withdrawal2.death.submission.titleWithdrawal'|translate}}</h6>
+                            <dl class="row mb-0">
+                                <dt class="col-6">{{'withdrawal2.death.submission.referenceNo'|translate}}</dt>
+                                <dd class="col-6 text-end">{{ withdrawalDto?.referenceNo}}</dd>
+                                <dt class="col-6">{{'withdrawal2.death.submission.applyDate'|translate}}</dt>
+                                <dd class="col-6 text-end">{{ withdrawalDto?.creationTime | date:'dd MMMM yyyy':'':'ms' }}</dd>
+                            </dl>
+                        </div>
+
+                        <!-- Contributor/Tentera Info -->
+                        <div class="mb-4">
+                            <h6 class="fw-bold text-primary mb-2">{{'withdrawal2.death.title2'|translate}}</h6>
+                            <dl class="row mb-0">
+                                <dt class="col-6">{{'withdrawal2.death.name'|translate}}</dt>
+                                <dd class="col-6 text-end">{{ withdrawalDto?.contributorName }}</dd>
+                                <dt class="col-6">{{'withdrawal2.death.militaryNo'|translate}}</dt>
+                                <dd class="col-6 text-end">{{ withdrawalDto?.contributorMilitaryNo }}</dd>
+                                <dt class="col-6">{{'withdrawal2.death.icNo'|translate}}</dt>
+                                <dd class="col-6 text-end">{{ withdrawalDto?.contributorIcNo }}</dd>
+                                <dt class="col-6">{{'withdrawal2.death.deathDate'|translate}}</dt>
+                                <dd class="col-6 text-end">{{ withdrawalDto?.terminationDate | date: 'dd MMM yyyy'}}</dd>
+                            </dl>
+                        </div>
+
+                        <!-- Waris/Beneficiary Info -->
+                        <div class="mb-4">
+                            <h6 class="fw-bold text-primary mb-2">{{'withdrawal2.death.title1'|translate}}</h6>
+                            <dl class="row mb-0">
+                                <dt class="col-6">{{'withdrawal2.death.name'|translate}}</dt>
+                                <dd class="col-6 text-end">{{ withdrawalDto?.beneficiaryName }}</dd>
+                                <dt class="col-6">{{'withdrawal2.death.icNo'|translate}}</dt>
+                                <dd class="col-6 text-end">{{ withdrawalDto?.beneficiaryIcNo }}</dd>
+                                <dt class="col-6">{{'withdrawal2.death.email'|translate}}</dt>
+                                <dd class="col-6 text-end">{{ withdrawalDto?.beneficiaryEmail }}</dd>
+                                <dt class="col-6">{{'withdrawal2.death.phoneNo'|translate}}</dt>
+                                <dd class="col-6 text-end">{{ withdrawalDto?.beneficiaryPhoneNo }}</dd>
+                                <dt class="col-6">{{'withdrawal2.death.address'|translate}}</dt>
+                                <dd class="col-6 text-end">{{ withdrawalDto?.beneficiaryAddress }}</dd>
+                                <dt class="col-6">{{'withdrawal2.death.relation'|translate}}</dt>
+                                <dd class="col-6 text-end">{{ withdrawalDto?.beneficiaryRelation }}</dd>
+
+                            </dl>
+                        </div>
+
+                        <div class="small mb-4">
+                            <p>
+                                {{'withdrawal2.death.submission.description1'|translate}}
+                            </p>
+                            <p>
+                                {{'withdrawal2.death.submission.description2'|translate}} <strong> {{'withdrawal2.death.submission.description3'|translate}}</strong>.
+                            </p>
+                            <p>
+                                <strong> {{'withdrawal2.death.submission.description4'|translate}}:</strong>  {{'withdrawal2.death.submission.description5'|translate}}
+                            </p>
+                        </div>
+
+                        <div class="d-grid gap-3">
+                            <button class="btn btn-primary" (click)="back()"> {{'common.btnBack'|translate}}</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+<!--}-->
+

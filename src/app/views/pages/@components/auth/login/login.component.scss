@@ -1,0 +1,206 @@
+// -----------------------------------------
+// Variables
+// -----------------------------------------
+$mobile-small: 375px;
+$mobile-medium: 412px;
+
+// -----------------------------------------
+// Layout & Containers
+// -----------------------------------------
+.login-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  padding: 6px;
+}
+
+.login-box {
+  display: flex;
+  max-width: 950px;
+  width: 100%;
+  height: 700px;
+  background: white;
+  border-radius: 10px;
+  box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+}
+
+.login-form {
+  flex: 1;
+  padding: 40px;
+}
+
+.login-image {
+  position: relative;
+  flex: 1.5;
+  background: url('../../../../../../../public/images/ltat-login.webp') no-repeat right center;
+  background-size: cover;
+  display: none;
+  border-radius: 0 10px 10px 0;
+}
+
+@media (min-width: 768px) {
+  .login-image,
+  .display-image {
+    display: block;
+  }
+}
+
+// -----------------------------------------
+// Header
+// -----------------------------------------
+.header,
+.mywira-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mywira-header {
+  margin-bottom: 6px;
+}
+
+// -----------------------------------------
+// Logos & Images
+// -----------------------------------------
+.login-logo {
+  height: 140px;
+  width: 140px;
+
+  @media (max-width: $mobile-small),
+  (max-width: $mobile-medium) {
+    height: 100px;
+    width: 100px;
+  }
+}
+
+.font-size {
+  font-size: 24px;
+
+  @media (max-width: $mobile-small),
+  (max-width: $mobile-medium) {
+    font-size: 18px;
+  }
+}
+
+// -----------------------------------------
+// Text & Typography
+// -----------------------------------------
+.login-title {
+  font-family: Arial, sans-serif;
+  font-size: 28px;
+  font-weight: bold;
+  color: #2B2D86;
+  margin-bottom: 10px;
+
+  @media (max-width: $mobile-small),
+  (max-width: $mobile-medium) {
+    font-size: 22px;
+  }
+}
+
+.login-subtitle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  margin-bottom: 10px;
+
+  @media (max-width: $mobile-small),
+  (max-width: $mobile-medium) {
+    font-size: 12px;
+  }
+}
+
+.sub-title-cfm {
+  font-size: 14px;
+  color: dimgrey;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  @media (max-width: $mobile-small),
+  (max-width: $mobile-medium) {
+    font-size: 13px;
+  }
+}
+
+.custom-subtitle {
+  @media (max-width: $mobile-small),
+  (max-width: $mobile-medium) {
+    font-size: 13px;
+  }
+}
+
+// -----------------------------------------
+// Form & Buttons
+// -----------------------------------------
+.form-check-input {
+  border: 2px solid #7e83b7;
+}
+
+.custom-login {
+  display: flex;
+  justify-content: center;
+  margin-top: 20px;
+}
+
+.mydigitalid-btn {
+  background-color: white;
+  border: 1px solid #ccc;
+  padding: 8px 30px;            /* wider padding for pill look */
+  border-radius: 999px;          /* fully rounded corners */
+  cursor: pointer;
+  display: flex;
+  align-items: center;           /* vertical centering */
+  justify-content: center;       /* horizontal centering */
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  font-size: 16px;               /* optional: adjust text size */
+  gap: 8px;                      /* optional: space between image and text */
+}
+
+.mydigitalid-btn img {
+  height: 32px;
+  display: block;
+}
+
+// -----------------------------------------
+// Utility Classes
+// -----------------------------------------
+.secure-word-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: solid 1px #e9ecef;
+  border-radius: 5px;
+  padding: 3px;
+  background-color: whitesmoke;
+}
+
+.overlay {
+  background: rgba(43, 45, 134, 0.85);
+  color: white;
+  padding: 40px;
+  height: 100%;
+  border-radius: 0 16px 16px 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+}
+
+p {
+  width: 100%;
+  text-align: center;
+  border-radius: 5px;
+  border-bottom: 1px solid #e9ecef;
+  line-height: 0.1em;
+  margin: 10px 0 20px;
+
+  span {
+    background: #fff;
+    padding: 0 10px;
+  }
+}
+

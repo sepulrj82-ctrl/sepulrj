@@ -1,0 +1,144 @@
+<div class="d-flex align-items-center justify-content-between p-3 border-bottom tx-16">
+    <div class="d-flex align-items-center">
+        <h4>{{ 'userProfile.nominee.detail.title' | translate }}</h4>
+    </div>
+</div>
+
+<form class="forms-sample" #form="ngForm" (ngSubmit)="onSubmit(form)">
+    <div class="p-4 border-bottom">
+        <div class="row" *ngIf="nomineeDto">
+            <div class="col-md-12 mb-3">
+                <label class="form-label"
+                       [ngClass]="{'text-danger': (form.submitted || nomineeName.touched) && !nomineeName.valid}">{{ 'userProfile.nominee.detail.name' | translate }}
+                    <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" [(ngModel)]="nomineeDto.name" name="nomineeName" required #nomineeName="ngModel"
+                       [ngClass]="{'is-invalid': (form.submitted || nomineeName.touched) && nomineeName.invalid}">
+                <div *ngIf="(form.submitted || nomineeName.touched) && nomineeName.invalid" class="text-danger small">
+                    Nama diperlukan.
+                </div>
+            </div>
+
+            <div class="col-md-12 mb-3">
+                <label class="form-label" [ngClass]="{'text-danger': (form.submitted || nomineeRelationship.touched) && !nomineeRelationship.valid}">{{ 'userProfile.nominee.detail.relationship' | translate }}
+                    <span class="text-danger">*</span></label>
+                <select class="form-select" [(ngModel)]="nomineeDto.relationship" name="nomineeRelationship" required #nomineeRelationship="ngModel"
+                        [ngClass]="{'is-invalid': (form.submitted || nomineeRelationship.touched) && nomineeRelationship.invalid}">
+                    <option value="">Sila Pilih</option>
+                    <option *ngFor="let rel of relationships" [value]="rel">{{ rel }}</option>
+                </select>
+                <div *ngIf="(form.submitted || nomineeRelationship.touched) && nomineeRelationship.invalid" class="text-danger small">
+                    Sila pilih hubungan.
+                </div>
+            </div>
+
+            <div class="col-md-12 mb-3">
+                <label class="form-label"
+                       [ngClass]="{'text-danger': (form.submitted || nomineeIcNo.touched) && !nomineeIcNo.valid}">{{ 'userProfile.nominee.detail.icNo' | translate }}
+                    <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" [(ngModel)]="nomineeDto.icNo" name="nomineeIcNo" required #nomineeIcNo="ngModel"
+                       [ngClass]="{'is-invalid': (form.submitted || nomineeIcNo.touched) && nomineeIcNo.invalid}">
+                <div *ngIf="(form.submitted || nomineeIcNo.touched) && nomineeIcNo.invalid" class="text-danger small">
+                    No Kad Pengenalan diperlukan.
+                </div>
+            </div>
+
+            <div class="col-md-12 mb-3">
+                <label class="form-label">{{ 'userProfile.nominee.detail.housePhoneNo' | translate }}</label>
+                <input type="text" class="form-control" [(ngModel)]="nomineeDto.phone" name="nomineePhone" #nomineePhone="ngModel">
+            </div>
+
+            <div class="col-md-12 mb-3">
+                <label class="form-label"
+                       [ngClass]="{'text-danger': (form.submitted || nomineeMobile.touched) && !nomineeMobile.valid}">{{ 'userProfile.nominee.detail.phoneNo' | translate }}
+                    <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" [(ngModel)]="nomineeDto.mobile" name="nomineeMobile" required #nomineeMobile="ngModel"
+                       [ngClass]="{'is-invalid': (form.submitted || nomineeMobile.touched) && nomineeMobile.invalid}">
+                <div *ngIf="(form.submitted || nomineeMobile.touched) && nomineeMobile.invalid" class="text-danger small">
+                    No telefon bimbit diperlukan.
+                </div>
+            </div>
+
+            <div class="col-md-12 mb-3">
+                <label class="form-label"
+                       [ngClass]="{'text-danger': (form.submitted || nomineeEmail.touched) && !nomineeEmail.valid}">{{ 'userProfile.nominee.detail.email' | translate }}
+                    <span class="text-danger">*</span></label>
+                <input type="email" class="form-control" [(ngModel)]="nomineeDto.email" name="nomineeEmail" required #nomineeEmail="ngModel"
+                       [ngClass]="{'is-invalid': (form.submitted || nomineeEmail.touched) && nomineeEmail.invalid}">
+                <div *ngIf="(form.submitted || nomineeEmail.touched) && nomineeEmail.invalid" class="text-danger small">
+                    Sila masukkan alamat E-mel yang sah.
+                </div>
+            </div>
+
+            <div class="col-md-12 mb-3">
+                <label class="form-label"
+                       [ngClass]="{'text-danger': (form.submitted || nomineeAddress.touched) && !nomineeAddress.valid}">{{ 'userProfile.nominee.detail.address' | translate }}
+                    <span class="text-danger">*</span></label>
+                <textarea class="form-control" [(ngModel)]="nomineeDto.address" name="nomineeAddress" required #nomineeAddress="ngModel"
+                          [ngClass]="{'is-invalid': (form.submitted || nomineeAddress.touched) && nomineeAddress.invalid}"></textarea>
+                <div *ngIf="(form.submitted || nomineeAddress.touched) && nomineeAddress.invalid" class="text-danger small">
+                    Alamat diperlukan.
+                </div>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label class="form-label"
+                       [ngClass]="{'text-danger': (form.submitted || nomineePostcode.touched) && !nomineePostcode.valid}">{{ 'userProfile.nominee.detail.postcode' | translate }}
+                    <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" [(ngModel)]="nomineeDto.postcode" name="nomineePostcode" required #nomineePostcode="ngModel"
+                       [ngClass]="{'is-invalid': (form.submitted || nomineePostcode.touched) && nomineePostcode.invalid}">
+                <div *ngIf="(form.submitted || nomineePostcode.touched) && nomineePostcode.invalid" class="text-danger small">
+                    Poskod diperlukan.
+                </div>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label class="form-label"
+                       [ngClass]="{'text-danger': (form.submitted || nomineeCity.touched) && !nomineeCity.valid}">{{ 'userProfile.nominee.detail.city' | translate }}
+                    <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" [(ngModel)]="nomineeDto.city" name="nomineeCity" required #nomineeCity="ngModel"
+                       [ngClass]="{'is-invalid': (form.submitted || nomineeCity.touched) && nomineeCity.invalid}">
+                <div *ngIf="(form.submitted || nomineeCity.touched) && nomineeCity.invalid" class="text-danger small">
+                    Bandar diperlukan.
+                </div>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label class="form-label" [ngClass]="{'text-danger': (form.submitted || nomineeState.touched) && !nomineeState.valid}">{{ 'userProfile.nominee.detail.state' | translate }}
+                    <span class="text-danger">*</span></label>
+                <select class="form-select" [(ngModel)]="nomineeDto.stateId" name="state" required #nomineeState="ngModel" [ngClass]="{'is-invalid': (form.submitted || nomineeState.touched) && nomineeState.invalid}">
+                    <option value="">Sila Pilih</option>
+                    @for (val of states; track val.id) {
+                        <option [value]="val.id">{{ val.description }}</option>
+                    }
+                </select>
+                <div *ngIf="(form.submitted || nomineeState.touched) && nomineeState.invalid" class="text-danger small">
+                    Please select a state.
+                </div>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label class="form-label" [ngClass]="{'text-danger': (form.submitted || nomineeCountry.touched) && !nomineeCountry.valid}">{{ 'userProfile.nominee.detail.country' | translate }}
+                    <span class="text-danger">*</span></label>
+                <select class="form-select" [(ngModel)]="nomineeDto.countryId" name="country" required #nomineeCountry="ngModel" [ngClass]="{'is-invalid': (form.submitted || nomineeCountry.touched) && nomineeCountry.invalid}">
+                    <option value="">Sila Pilih</option>
+                    @for (val of countries; track val.id) {
+                        <option [value]="val.id">{{ val.description }}</option>
+                    }
+                </select>
+                <div *ngIf="(form.submitted || nomineeCountry.touched) && nomineeCountry.invalid" class="text-danger small">
+                    Please select a country.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="p-3 d-flex justify-content-end gap-2">
+        <button type="button" class="btn btn-link d-flex align-items-center me-2" (click)="onBack()"> <i class='bx bx-left-arrow-circle me-2 fs-5'></i> {{ 'userProfile.nominee.detail.backButton' | translate }}</button>
+        <app-btn-spinner type="submit" [start]="isSubmitting" text="{{ 'userProfile.nominee.detail.updateButton' | translate }}" icon="bx bx-check" (click)="onSubmit(form)">
+        </app-btn-spinner>
+    </div>
+
+</form>
+
+<app-otp #otpModal [currentUserDto]="userDto" (otpSubmitted)="handleOtp($event)" (cancelled)="handleOtpCancel()">
+</app-otp>

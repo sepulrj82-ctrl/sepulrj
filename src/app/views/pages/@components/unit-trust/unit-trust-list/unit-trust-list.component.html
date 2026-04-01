@@ -1,0 +1,81 @@
+@if (contributorAccount?.accountNo) {
+<app-card>
+    <app-card-header>
+        <h4 class="text-white">{{ 'unitTrust.accountNo' | translate }} : {{ contributorAccount?.accountNo }}</h4>
+    </app-card-header>
+
+    <app-card-content>
+        <div class="row mb-3 justify-content-between">
+            <div class="col-12 d-flex flex-column">
+                <!-- Desktop Table View -->
+                <div class="table-responsive pt-3 d-none d-md-block">
+                    <table class="table table-striped">
+                        <thead>
+                        <tr>
+                            <th>{{ 'unitTrust.type' | translate }}</th>
+                            <th>{{ 'unitTrust.balanceDate' | translate }}</th>
+                            <th>{{ 'unitTrust.unit' | translate }}</th>
+                            <th>{{ 'unitTrust.pricePerUnit' | translate }} (RM)</th>
+                            <th>{{ 'unitTrust.priceTotal' | translate }}</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr *ngFor="let item of unitTrust">
+                            <td>{{ item?.schemeName }}</td>
+                            <td class="text-uppercase">{{ item?.asofDate | date:'dd MMMM yyyy':'':'ms' }}</td>
+                            <td>{{ item?.units | number: '1.2' }}</td>
+                            <td>{{ item?.nav | number: '1.2' }}</td>
+                            <td>{{ getPriceTotal(item) | number: '1.2' }}</td>
+                        </tr>
+                        </tbody>
+                        <tfoot>
+                        <tr *ngIf="unitTrust?.length === 0">
+                            <td colspan="5" class="text-center">
+                                {{ 'common.noItem' | translate }}
+                            </td>
+                        </tr>
+                        </tfoot>
+                    </table>
+                </div>
+
+                <!-- Mobile Card View -->
+                <div class="d-block d-md-none">
+                    <ng-container *ngIf="unitTrust?.length > 0; else noItemMobile">
+                        <div class="mb-3" *ngFor="let item of unitTrust">
+                            <div class="">
+                                <p class="mb-2"><strong>{{ 'unitTrust.type' | translate }}:</strong> {{ item?.schemeName }}</p>
+                                <p class="mb-2"><strong>{{ 'unitTrust.balanceDate' | translate }}:</strong> {{ item?.asofDate | date:'dd MMMM yyyy':'':'ms' }}</p>
+                                <p class="mb-2"><strong>{{ 'unitTrust.unit' | translate }}:</strong> {{ item?.units | number: '1.2' }}</p>
+                                <p class="mb-2"><strong>{{ 'unitTrust.pricePerUnit' | translate }} (RM):</strong> {{ item?.nav | number: '1.2' }}</p>
+                                <p ><strong>{{ 'unitTrust.priceTotal' | translate }}:</strong> {{ getPriceTotal(item) | number: '1.2' }}</p>
+                            </div>
+                        </div>
+                    </ng-container>
+                    <ng-template #noItemMobile>
+                        <div class="text-center py-3">
+                            {{ 'common.noItem' | translate }}
+                        </div>
+                    </ng-template>
+                </div>
+            </div>
+        </div>
+    </app-card-content>
+</app-card>
+
+    <!-- Spinner -->
+    <div class="text-center my-3" *ngIf="!unitTrust">
+        <app-spinner [start]="true"></app-spinner>
+    </div>
+} @else {
+<!-- No items alert -->
+    <ngb-alert [dismissible]="false" [type]="'fill-light'"
+    class="text-center">
+    <div class="d-flex flex-column align-items-center">
+        <div>
+             <i class="feather icon-info mb-2"></i>
+                {{ 'common.noItem' | translate }}
+        </div>
+        </div>
+    </ngb-alert>
+}
+

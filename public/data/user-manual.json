@@ -1,0 +1,107 @@
+[
+  {
+    "section": "userGuide.login.section",
+    "items": [
+      { "title": "userGuide.login.menu1",
+        "file": {
+          "en": "MyWIRA_User_Login_Manual-en.pdf",
+          "ms": ""
+        } 
+      },
+      { "title": "userGuide.login.menu2", 
+        "file": {
+          "en": "MyWIRA_Dashboard_User_Manual-en.pdf",
+          "ms": ""
+        }
+      },
+      { "title": "userGuide.login.menu3",
+        "file": {
+          "en": "MyWIRA_User_Profile_Manual-en.pdf",
+          "ms": ""
+        } 
+      },
+      { "title": "userGuide.login.menu4",
+        "file": {
+          "en": "MyWIRA_Penyata_Manual-en.pdf",
+          "ms": ""
+        } 
+      }
+    ]
+  },
+  {
+    "section": "userGuide.withdrawal.section",
+    "items": [
+      { "title": "userGuide.withdrawal.menu1", 
+        "file": {
+          "en": "MyWIRA_Hajj_Withdrawal_Manual-en.pdf",
+          "ms": ""
+        } 
+      },
+      { "title": "userGuide.withdrawal.menu2", 
+        "file": {
+          "en": "MyWIRA_Education_Withdrawal_Manual-en.pdf",
+          "ms": ""
+        } 
+      },
+      { "title": "userGuide.withdrawal.menu3", 
+        "file": {
+          "en": "MyWIRA_Housing_Withdrawal_Manual-en.pdf",
+          "ms": ""
+        } 
+      },
+      { "title": "userGuide.withdrawal.menu4", 
+        "file": {
+          "en": "MyWIRA_50_Year_Withdrawal_Manual-en.pdf",
+          "ms": ""
+        } 
+      },
+      { "title": "userGuide.withdrawal.menu6", 
+        "file": {
+          "en": "MyWIRA_EOS_Withdrawal_Manual-en.pdf",
+          "ms": ""
+        } 
+      },
+      { "title": "userGuide.withdrawal.menu7", 
+        "file": {
+          "en": "MyWIRA_Sukarela_Withdrawal_Manual-en.pdf",
+          "ms": ""
+        } 
+      },
+      { "title": "userGuide.withdrawal.menu8", 
+        "file": {
+          "en": "MyWIRA_Dormant_Withdrawal_Manual-en.pdf",
+          "ms": ""
+        } 
+      },
+      { "title": "userGuide.withdrawal.menu9", 
+        "file": {
+          "en": "MyWIRA_DEATH_Withdrawal_Manual-en.pdf",
+          "ms": ""
+        } 
+      },
+      { "title": "userGuide.withdrawal.menu10", 
+        "file": {
+          "en": "MyWIRA_Disability_Withdrawal_Manual-en.pdf",
+          "ms": ""
+        } 
+      }
+    ]
+  },
+  {
+    "section": "userGuide.contribution.section",
+    "items": [
+      { "title": "userGuide.contribution.menu1", 
+        "file": {
+          "en": "MyWIRA_TCA_Manual-en.pdf",
+          "ms": ""
+        } 
+      },
+      { "title": "userGuide.contribution.menu2", 
+        "file": {
+          "en": "MyWIRA_VC_Manual-en.pdf",
+          "ms": ""
+        } 
+      }
+    ]
+  }
+]

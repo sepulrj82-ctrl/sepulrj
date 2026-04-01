@@ -1,0 +1,39 @@
+<!-- src/app/views/layout/base/base.component.html -->
+<div class="main-wrapper" [class.sidebar-open]="isSidebarOpen">
+    <!-- top navbar -->
+    <app-navbar (menuToggle)="toggleSidebar()"></app-navbar>
+
+    <div class="layout-body" [class.has-sidebar]="isAdmin">
+        @if (isAdmin) {
+            <app-sidebar
+                    class="layout-sidebar"
+                    [open]="isSidebarOpen"
+                    [menuItems]="menuItems"
+                    (linkClick)="closeSidebar()">
+            </app-sidebar>
+        }
+
+        <!-- main content -->
+        <div class="page-wrapper" [ngClass]="isAdmin ? 'admin-top' : 'user-top'" style="width: 100%">
+            <!-- 👇 full width instead of fixed Bootstrap container -->
+            <div class="page-content container-fluid"  style="width: 100% !important;">
+                @if (isLoading) {
+                    <div class="spinner-wrapper">
+                        <div class="spinner">Loading...</div>
+                    </div>
+                } @else {
+                    <router-outlet></router-outlet>
+                }
+            </div>
+
+            <app-footer></app-footer>
+        </div>
+    </div>
+
+    <!-- mobile backdrop -->
+    @if (isSidebarOpen) {
+        <div class="sidebar-backdrop" (click)="closeSidebar()"></div>
+    }
+
+    <app-sticky-navbar></app-sticky-navbar>
+</div>

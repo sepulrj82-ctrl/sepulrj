@@ -1,0 +1,115 @@
+<div class="d-flex justify-content-between align-items-center flex-wrap border-bottom p-3 mb-3">
+    <!-- Left Section: Title -->
+    <div>
+        <h4 class="mb-0">Tetapan Media Sosial</h4>
+    </div>
+
+    <!-- Right Section: Button -->
+    <div>
+        <app-btn-spinner
+                type="button"
+                text="Tetapan Media Sosial"
+                icon="bx bxs-file-plus"
+                routerLink="/admin/contact-us/social-link/edit"
+                routerLinkActive="active">
+        </app-btn-spinner>
+    </div>
+</div>
+
+<app-card>
+    <app-card-content>
+        <div class="p-2">
+            <div class="row mb-3 justify-content-between">
+                <div class="col-12 d-flex flex-column">
+                    <div class="table-responsive pt-3">
+                        <table class="table table-striped">
+                            <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Icon</th>
+                                <th>Title</th>
+                                <th>URL</th>
+                                <th>Actions</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr *ngFor="let link of page?.content; let i = index">
+                                <td>{{ (currentPage - 1) * pageSize + i + 1 }}</td>
+                                <td>
+                                    <a href="#" (click)="onEdit(link); $event.preventDefault()">
+                                        <img
+                                                [src]="link?.thumbnailImageUrl || fallbackImage"
+                                                (error)="handleImgError($event)"
+                                                class="thumbnail"
+                                                alt="thumbnail"
+                                        />
+                                    </a>
+                                </td>
+                                <td [innerHTML]="link.title"></td>
+                                <td [innerHTML]="link.urlLink"></td>
+                                <td class="text-center sticky-action">
+                                    <div ngbDropdown class="dropdown dropdown-z-fix " container="body">
+                                        <button type="button"
+                                                ngbDropdownToggle
+                                                class="dropdown-toggle btn btn-secondary btn-sm no-dropdown-toggle-icon"
+                                                title="Actions"
+                                                id="actionDropdown-{{link?.uuid}}"
+                                                aria-expanded="false">
+                                            <i class="bx bx-dots-vertical-rounded"></i>
+                                        </button>
+
+                                        <ul ngbDropdownMenu class="dropdown-menu" aria-labelledby="actionDropdown-{{link?.uuid}}">
+
+                                            <li>
+                                                <a href="javascript:void(0)"
+                                                   class="dropdown-item"
+                                                   title="View Detail"
+                                                   (click)="onEdit(link); $event.preventDefault()">
+                                                    <i class="feather icon-eye me-2"></i> Edit Details
+                                                </a>
+                                            </li>
+
+                                            <li>
+                                                <a href="javascript:void(0)"
+                                                   class="dropdown-item"
+                                                   title="View Detail"
+                                                   (click)="onDelete(link); $event.preventDefault()">
+                                                    <i class="feather icon-trash me-2"></i> Delete
+                                                </a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="col-md-12 d-flex align-items-center justify-content-end">
+                        <label class="me-2">{{'admin.announcement.list.lblItemPerPage'|translate}}:</label>
+                        <select class="form-select w-auto" [(ngModel)]="pageSize" (change)="onPageSizeChange()">
+                            <option *ngFor="let size of pageSizes" [value]="size">{{ size }}</option>
+                        </select>
+                    </div>
+
+                    <div class="mt-3">
+                        <ngb-pagination
+                                class="d-flex justify-content-end pagination-rounded"
+                                [collectionSize]="page?.totalElements"
+                                [(page)]="currentPage"
+                                [boundaryLinks]="true"
+                                [pageSize]="page?.size"
+                                [maxSize]="3"
+                                [rotate]="true"
+                                (pageChange)="getPage()">
+                        </ngb-pagination>
+                    </div>
+
+                    @if (isLoading) {
+                        <app-spinner [start]="isLoading"></app-spinner>
+                    }
+                </div>
+            </div>
+        </div>
+    </app-card-content>
+</app-card>

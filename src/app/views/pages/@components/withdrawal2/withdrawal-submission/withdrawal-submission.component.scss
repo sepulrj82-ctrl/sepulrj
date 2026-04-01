@@ -1,0 +1,54 @@
+.container {
+  background-color: #e2ecff; // light blue page background
+}
+
+.icon-wrapper {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #e8ffe9 0%, #fff 100%);
+  border: 3px solid rgba(48, 189, 78, 0.3); // Green border
+  box-shadow: 0 4px 32px 0 rgba(48, 189, 78, 0.13), 0 2px 12px 0 rgba(0, 0, 0, 0.07);
+  border-radius: 50%;
+  width: 150px;
+  height: 150px;
+  font-size: 5rem;
+  color: #30bd4e; // Vibrant green for icon
+  position: relative;
+  animation: popIn 0.7s cubic-bezier(.55,1.4,.47,.99);
+  transition: box-shadow 0.2s;
+}
+
+.icon-wrapper i {
+  filter: drop-shadow(0 2px 8px #30bd4e88);
+  background: -webkit-linear-gradient(45deg, #43ea6a 60%, #30bd4e 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 4px 16px #30bd4e33;
+}
+
+@keyframes popIn {
+  0%   { transform: scale(0.7) rotate(-10deg); opacity: 0; }
+  60%  { transform: scale(1.15) rotate(2deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0); }
+}
+
+@keyframes popIn {
+  from { transform: scale(0.5); opacity: 0; }
+  to   { transform: scale(1); opacity: 1; }
+}
+
+.status-card {
+  border-radius: 1rem;
+}
+
+.status-card dt {
+  font-weight: 500;
+  color: #6c757d;
+}
+
+.status-card dd {
+  margin-bottom: 1rem;
+  font-weight: 600;
+  color: #212529;
+}

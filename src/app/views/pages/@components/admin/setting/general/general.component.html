@@ -1,0 +1,63 @@
+<div class="d-flex align-items-center justify-content-between p-3 border-bottom tx-16">
+    <div class="d-flex align-items-center">
+        <h4>{{'admin.general.title'|translate}}</h4>
+    </div>
+</div>
+@if (!isLoading) {
+<form class="forms-sample" #form="ngForm" (ngSubmit)="onSubmit(form)">
+    <div class="p-4 border-bottom">
+        <div class="">
+            <ng-container *ngFor="let moduleCode of groupedConfigs | keyvalue">
+                <h5 class="mb-2" [ngSwitch]="moduleCode.key">
+                    <ng-container *ngSwitchCase="'CONTRIBUTION'">{{'admin.general.contributionConfig'|translate}}</ng-container>
+                    <ng-container *ngSwitchCase="'FEEDBACK'">{{'admin.general.feedbackConfig'|translate}}</ng-container>
+                    <ng-container *ngSwitchCase="'INQUIRY'">{{'admin.general.inquiryConfig'|translate}}</ng-container>
+                    <ng-container *ngSwitchCase="'PASSWORD'">{{'admin.general.passwordConfig'|translate}}</ng-container>
+                    <ng-container *ngSwitchCase="'SYSTEM'">{{'admin.general.systemConfig'|translate}}</ng-container>
+                </h5>
+                <hr>
+                <div *ngFor="let item of moduleCode.value" class="row align-items-center mb-3">
+                    <div class="col-md-9">
+                        @if(ls.currentLocale === 'Malay') {
+                        <label class="mb-0">{{ item['nameMs'] }}
+                        <div class="text-muted small">{{ item['descriptionMs'] }}</div>
+                                </label>
+                        } @else {
+                        <label class="mb-0">{{ item['nameEn'] }}
+                        <div class="text-muted small">{{ item['descriptionEn'] }}</div>
+                                </label>
+                        }
+                    </div>
+                    <div class="col-md-3">
+                        @if(item['type'] == 'numeric'){
+                        <input type="number" [name]="item.key" class="form-control" placeholder="0" [(ngModel)]="item.value">
+                        } @else if(item['type'] == 'boolean') {
+                        <div class="form-check form-switch">
+                            <!-- Automatically binds the checkbox state using ngModel -->
+                            <input class="form-check-input" type="checkbox" role="switch"
+                                   [name]="item.key"
+                                   [(ngModel)]="item.value"
+                                   [value]="'true'">
+                            <label class="form-check-label">{{ item.name }}</label>
+                                </div>
+                        } @else {
+                        <input type="text" [name]="item.key" class="form-control" placeholder="0" [(ngModel)]="item.value">
+                        }
+                    </div>
+                </div>
+            </ng-container>
+        </div>
+    </div>
+
+    <div class="p-3 d-flex justify-content-center gap-2">
+        <app-btn-process    type="submit"
+                            [start]="isSubmitting"
+                            text="{{ 'userProfile.detail.updateButton' | translate }}"
+                            [icon]="'bx bx-edit'"
+                            (click)="onSubmit(form)">
+        </app-btn-process>
+    </div>
+</form>
+} @else {
+    <app-spinner [start]="isLoading"></app-spinner>
+}

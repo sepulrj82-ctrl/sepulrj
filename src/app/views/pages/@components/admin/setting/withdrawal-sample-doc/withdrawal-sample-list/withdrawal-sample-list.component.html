@@ -1,0 +1,176 @@
+<div class="d-flex align-items-center justify-content-between p-3 border-bottom tx-16">
+    <div class="d-flex align-items-center">
+        <h4 class="mb-0">{{'admin.withdrawalSampleDoc.list.title'|translate}}</h4>
+    </div>
+    <app-btn-spinner type="button"
+                     [text]="'admin.withdrawalSampleDoc.list.btnNew' | translate"
+                     icon="bx bxs-file-plus"
+                     routerLink="/admin/setting/withdrawal-sample-doc/create"
+                     routerLinkActive="active">
+    </app-btn-spinner>
+</div>
+
+<div class="p-4">
+
+    <div class="row mb-3 justify-content-between">
+        <div class="row mb-3">
+
+            <div class="col-md-4">
+                <label class="form-label fw-bold">
+                    {{ 'admin.withdrawalSampleDoc.list.lblWithdrawalType' | translate }}
+                </label>
+                <select class="form-select" [(ngModel)]="filterType" (change)="onSearch()">
+                    <option value="">{{ 'admin.withdrawalSampleDoc.list.optAll' | translate }}</option>
+                    <option *ngFor="let type of withdrawalTypeList" [value]="type">
+                        {{ type }}
+                    </option>
+                </select>
+            </div>
+
+            <div class="col-md-8">
+                <label class="form-label fw-bold">
+                    {{ 'admin.withdrawalSampleDoc.list.lblSearchInput' | translate }}
+                </label>
+                <div class="d-flex gap-2">
+                    <input type="text" class="form-control"
+                           [(ngModel)]="filterSearch"
+                           (keyup.enter)="onSearch()"
+                           placeholder="{{ 'admin.withdrawalSampleDoc.list.placeholderSearch' | translate }}">
+
+                    <app-btn-spinner type="button"
+                                     [start]="isLoading"
+                                     [text]="'admin.withdrawalSampleDoc.list.btnSearch' | translate"
+                                     icon="bx bx-search"
+                                     [btnClass]="'btn btn-primary text-nowrap'"
+                                     (click)="onSearch()">
+                    </app-btn-spinner>
+
+                    <app-btn-spinner type="button"
+                                     [btnClass]="'btn-secondary text-nowrap'"
+                                     [start]="isLoading"
+                                     [text]="'admin.withdrawalSampleDoc.list.btnReset' | translate"
+                                     icon="bx bx-refresh"
+                                     (click)="onReset()">
+                    </app-btn-spinner>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 d-flex flex-column">
+            <div class="table-responsive pt-3">
+                <table class="table table-striped align-middle">
+                    <thead>
+                    <tr>
+                        <th>{{ 'admin.withdrawalSampleDoc.list.lblIndex' | translate }}</th>
+                        <th>{{ 'admin.withdrawalSampleDoc.list.lblCode' | translate }}</th>
+                        <th>{{ 'admin.withdrawalSampleDoc.list.lblName' | translate }}</th>
+                        <th>{{ 'admin.withdrawalSampleDoc.list.lblType' | translate }}</th>
+                        <th>{{ 'admin.withdrawalSampleDoc.list.lblDoc' | translate }}</th>
+                        <th>{{ 'admin.withdrawalSampleDoc.list.lblStatus' | translate }}</th>
+                        <th>{{ 'admin.withdrawalSampleDoc.list.lblAction' | translate }}</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr *ngFor="let data of page?.content; let i = index">
+                        <td>{{ (currentPage - 1) * pageSize + i + 1 }}</td>
+
+                        <td>
+                            <a href="javascript:void(0)" class="text-primary fw-bold text-decoration-none" (click)="view(data)">
+                                {{ data?.documentCode }}
+                            </a>
+                        </td>
+
+                        <td>{{ data?.name }}</td>
+
+                        <td>
+                            {{ data?.withdrawalType }}
+                        </td>
+
+                        <td>
+                            <button *ngIf="data?.docUrl"
+                                    type="button"
+                                    class="btn btn-sm btn-link p-0 text-decoration-none"
+                                    [ngClass]="data?.status ? 'text-primary' : 'text-muted'"
+                                    [disabled]="!data?.status"
+                                    (click)="openDocument(data)">
+                                <i class="bx bx-download me-1"></i>
+                                {{ 'admin.withdrawalSampleDoc.list.btnView' | translate }}
+                            </button>
+                            <span *ngIf="!data?.docUrl" class="text-muted">-</span>
+                        </td>
+
+                        <td>
+                            <span class="badge rounded-pill font-size-11"
+                                  [ngClass]="data?.status ? 'bg-success' : 'bg-danger'">
+                                {{ (data?.status ? 'admin.withdrawalSampleDoc.list.statusActive' : 'admin.withdrawalSampleDoc.list.statusInactive') | translate }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <div ngbDropdown container="body" class="d-inline-block">
+
+                                <button type="button"
+                                        ngbDropdownToggle
+                                        class="btn btn-outline-primary btn-sm no-dropdown-arrow"
+                                        id="actionDropdown-{{data?.id}}">
+                                    <i class="bx bx-dots-vertical-rounded"></i>
+                                </button>
+                                <div ngbDropdownMenu ="'actionDropdown-' + data?.id">
+                                    <button ngbDropdownItem (click)="view(data)">
+                                        <i class="bx bx-edit-alt me-2"></i>
+                                        {{ 'admin.withdrawalSampleDoc.list.btnEdit' | translate }}
+                                    </button>
+
+                                    <button ngbDropdownItem (click)="onDelete(data)" class="text-danger">
+                                        <i class="bx bx-trash me-2"></i>
+                                        {{ 'admin.withdrawalSampleDoc.list.btnDelete' | translate }}
+                                    </button>
+                                </div>
+                            </div>
+                        </td>
+
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="d-flex flex-column flex-lg-row align-items-center justify-content-between gap-3 mt-3 w-100">
+
+                <div class="d-flex align-items-center gap-2">
+                    <span class="text-secondary">{{ 'admin.withdrawalSampleDoc.list.lblSize' | translate }}</span>
+                    <select class="form-select form-select-sm w-auto"
+                            [(ngModel)]="pageSize"
+                            (change)="onPageSizeChange()">
+                        <option *ngFor="let size of pageSizes" [value]="size">{{ size }}</option>
+                    </select>
+                    <span class="text-secondary ms-2">
+                         {{ resultStart }} - {{ resultEnd }}
+                        {{ 'admin.withdrawalSampleDoc.list.lblOf' | translate }}
+                        {{ page?.totalElements || 0 }}
+                        {{ 'admin.withdrawalSampleDoc.list.lblResults' | translate }}
+                    </span>
+                </div>
+
+                <div class="d-flex justify-content-center justify-content-lg-end">
+                    <ngb-pagination
+                            class="pagination-rounded"
+                            [collectionSize]="page?.totalElements"
+                            [(page)]="currentPage"
+                            [pageSize]="page?.size"
+                            [maxSize]="3"
+                            [rotate]="true"
+                            [ellipses]="false"
+                            [boundaryLinks]="true"
+                            (pageChange)="getPage()">
+                        <ng-template ngbPaginationPrevious><i class="bx bx-chevron-left"></i></ng-template>
+                        <ng-template ngbPaginationNext><i class="bx bx-chevron-right"></i></ng-template>
+                    </ngb-pagination>
+                </div>
+            </div>
+
+            @if (isLoading) {
+                <app-spinner [start]="isLoading"></app-spinner>
+            }
+        </div>
+    </div>
+</div>

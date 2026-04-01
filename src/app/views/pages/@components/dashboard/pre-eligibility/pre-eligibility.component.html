@@ -1,0 +1,61 @@
+<div class="container p-4">
+    <ul class="list-group" *ngFor="let item of eligibilityList; let i = index">
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+            <div class="d-flex align-items-center">
+                <i *ngIf="item.allowed" class="bx bxs-check-circle custom-success btn-icon-prepend me-2"></i>
+
+                <span [ngSwitch]="item.withdrawalType">
+                  <!-- EDUCATION or PENGAJIAN -->
+                  <ng-container *ngSwitchCase="'EDUCATION'">
+                    {{ 'dashboard.inService.educationWithdrawal' | translate }}
+                  </ng-container>
+                  <ng-container *ngSwitchCase="'PENGAJIAN'">
+                    {{ 'dashboard.inService.educationWithdrawal' | translate }}
+                  </ng-container>
+                    <!-- HOUSING or PERUMAHAN -->
+                  <ng-container *ngSwitchCase="'HOUSING'">
+                    {{ 'dashboard.inService.housingAssetWithdrawal' | translate }}
+                  </ng-container>
+                  <ng-container *ngSwitchCase="'PERUMAHAN'">
+                    {{ 'dashboard.inService.housingAssetWithdrawal' | translate }}
+                  </ng-container>
+                    <!-- HAJI or HAJJ -->
+                  <ng-container *ngSwitchCase="'HAJI'">
+                    {{ 'dashboard.inService.hajjWithdrawal' | translate }}
+                  </ng-container>
+                  <ng-container *ngSwitchCase="'HAJJ'">
+                    {{ 'dashboard.inService.hajjWithdrawal' | translate }}
+                  </ng-container>
+
+                    <!-- PROGRAM -->
+                  <ng-container *ngSwitchCase="'PROGRAM'">
+                    {{ 'dashboard.inService.programWithdrawal' | translate }}
+                  </ng-container>
+
+                    <!-- FIFTY_YEAR -->
+                  <ng-container *ngSwitchCase="'FIFTY_YEAR'">
+                    {{ 'dashboard.inService.fiftyYearWithdrawal' | translate }}
+                  </ng-container>
+
+                    <!-- VOLUNTARY -->
+                  <ng-container *ngSwitchCase="'VOLUNTARY'">
+                    {{ 'dashboard.inService.voluntaryWithdrawal' | translate }}
+                  </ng-container>
+                </span>
+            </div>
+
+            <button type="button"
+                    class="btn badge bg-primary fs-6"
+                    [disabled]="!item.allowed"
+                    (click)="navToWithdrawal(item.withdrawalType)">
+                {{ 'dashboard.applyNow' | translate }}
+            </button>
+        </li>
+    </ul>
+
+    <div *ngIf="eligibilityList.length === 0" class="text-center pt-4">
+        {{ 'common.noItem' | translate }}
+    </div>
+
+    <app-spinner *ngIf="!eligibilityList" [start]="true"></app-spinner>
+</div>

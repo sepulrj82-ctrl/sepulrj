@@ -1,0 +1,42 @@
+.thumbnail {
+  width: 80px;
+  height: 80px;
+  object-fit: cover;
+  border-radius: 4px;
+}
+
+.fixed-badge {
+  min-width: 80px;
+  text-align: center;
+}
+
+/* --- KOD STICKY TANPA RALAT --- */
+
+::ng-deep .table-responsive {
+  overflow: visible !important;
+}
+
+.table {
+  border-collapse: separate !important;
+  border-spacing: 0;
+}
+
+.sticky-action-column {
+  /* Guna satu sahaja position yang paling standard dahulu */
+  position: sticky !important;
+  right: 0 !important;
+  background-color: #ffffff !important;
+  z-index: 10 !important;
+  border-left: 1px solid #dee2e6 !important;
+}
+
+thead th.sticky-action-column {
+  z-index: 11 !important;
+  background-color: #f9fafb !important;
+  top: 0;
+}
+
+.custom-btn {
+  background-color: var(--bs-secondary);
+  color: #FFFFFF;
+}

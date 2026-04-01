@@ -1,0 +1,18 @@
+.cursor-pointer {
+  cursor: pointer;
+}
+
+.table {
+  th {
+    white-space: nowrap;
+  }
+
+  td {
+    vertical-align: middle;
+  }
+}
+
+.custom-btn {
+  background-color: var(--bs-secondary);
+  color: #FFFFFF;
+}

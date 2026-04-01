@@ -1,0 +1,375 @@
+<div class="d-flex justify-content-between align-items-center flex-wrap border-bottom p-3 mb-3">
+    <div>
+        <h4 class="mb-3 mb-md-0">{{ 'admin.contactSetting.location.edit.locationTitle' | translate }}</h4>
+    </div>
+</div>
+
+<app-card>
+    <app-card-content>
+        <form class="forms-sample" #locationForm="ngForm">
+            <div class="row" *ngIf="locationDto">
+
+        <div class="col-md-12 mb-3">
+            <label class="form-label font-weight-bold">
+                Sequence Number <span class="text-danger">*</span> :
+            </label>
+            <input type="number" class="form-control w-25"
+                   name="seq"
+                   [(ngModel)]="locationDto.seq"
+                   required
+                   #seq="ngModel"
+                   [ngClass]="{'is-invalid': (locationForm.submitted || seq.touched) && seq.invalid}">
+            <div class="text-muted small mt-1">Susunan dalam senarai (Nombor kecil di atas).</div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label" [ngClass]="{'text-danger': (locationForm.submitted) && !label.valid}">
+                {{'admin.contactSetting.location.edit.displayTitle'|translate}}
+                <span class="text-danger">*</span> : </label>
+            <input type="text" class="form-control"
+                   name="label"
+                   [(ngModel)]="locationDto.label"
+                   required #label="ngModel"
+                   [ngClass]="{'is-invalid': (locationForm.touched) && label.invalid}">
+            <div *ngIf="(locationForm.submitted) && label.invalid" class="text-danger small">
+                {{'error.isRequired'}}
+            </div>
+        </div>
+
+
+
+        <!-- Timeslot for operation time-->
+        <h5 class="text-primary mb-3"> {{ 'admin.contactSetting.location.edit.subTitle3' | translate }}</h5>
+        <h6 class="text-subtitle mb-3" style="font-style: italic">{{'contactUs.mainLanguage'|translate}} (Malay)</h6>
+
+        <div class="mb-3">
+            <label class="form-label" [ngClass]="{'text-danger': (locationForm.submitted) && !counterOperationLabel.valid}">
+                {{ 'admin.contactSetting.location.edit.lblCounterTitle' | translate }}
+                <span class="text-danger">*</span> : </label>
+            <input type="text" class="form-control"
+                   name="counterOperationLabel"
+                   [(ngModel)]="locationDto.counterOperationLabel"
+                   required #counterOperationLabel="ngModel"
+                   [ngClass]="{'is-invalid': (locationForm.touched) && counterOperationLabel.invalid}">
+            <div *ngIf="(locationForm.submitted) && counterOperationLabel.invalid" class="text-danger small">
+                {{'error.isRequired'}}
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label" [ngClass]="{'text-danger': (locationForm.submitted) && !ltatHotlineOperationLabel.valid}">
+                {{ 'admin.contactSetting.location.edit.lblCallCentreHotlineTimeTitle' | translate }}
+                <span class="text-danger">*</span> : </label>
+            <input type="text" class="form-control"
+                   name="ltatHotlineOperationLabel"
+                   [(ngModel)]="locationDto.ltatHotlineOperationLabel"
+                   required #ltatHotlineOperationLabel="ngModel"
+                   [ngClass]="{'is-invalid': (locationForm.touched) && ltatHotlineOperationLabel.invalid}">
+            <div *ngIf="(locationForm.submitted) && ltatHotlineOperationLabel.invalid" class="text-danger small">
+                {{'error.isRequired'}}
+            </div>
+        </div>
+
+        <h6 class="text-subtitle mb-3" style="font-style: italic">{{'contactUs.otherLanguage'|translate}} (English)</h6>
+
+        <div class="mb-3">
+            <label class="form-label" [ngClass]="{'text-danger': (locationForm.submitted) && !counterOperationLabelEn.valid}">
+                {{ 'admin.contactSetting.location.edit.lblCounterTitle' | translate }}
+                <span class="text-danger">*</span> : </label>
+            <input type="text" class="form-control"
+                   name="counterOperationLabelEn"
+                   [(ngModel)]="locationDto.counterOperationLabelEn"
+                   required #counterOperationLabelEn="ngModel"
+                   [ngModelOptions]="{standalone: true}"
+                   [ngClass]="{'is-invalid': (locationForm.submitted) && counterOperationLabelEn.invalid}">
+            <div *ngIf="(locationForm.submitted) && counterOperationLabelEn.invalid" class="text-danger small">
+                {{'error.isRequired'}}
+            </div>
+        </div>
+        <div class="mb-3">
+            <label class="form-label" [ngClass]="{'text-danger': (locationForm.submitted) && !ltatHotlineOperationLabelEn.valid}">
+                {{ 'admin.contactSetting.location.edit.lblCallCentreHotlineTimeTitle' | translate }}
+                <span class="text-danger">*</span> : </label>
+            <input type="text" class="form-control"
+                   name="ltatHotlineOperationLabelEn"
+                   [(ngModel)]="locationDto.ltatHotlineOperationLabelEn"
+                   required #ltatHotlineOperationLabelEn="ngModel"
+                   [ngModelOptions]="{standalone: true}"
+                   [ngClass]="{'is-invalid': (locationForm.submitted) && ltatHotlineOperationLabelEn.invalid}">
+            <div *ngIf="(locationForm.submitted) && ltatHotlineOperationLabelEn.invalid" class="text-danger small">
+                {{'error.isRequired'}}
+            </div>
+        </div>
+
+        <div class="col-12 mb-4">
+            <!--  outer tabs: Counter vs Hotline -->
+            <ul ngbNav #timeslotTypeNav="ngbNav"
+                class="nav nav-tabs mb-3"
+                [(activeId)]="activeTimeslotType">
+
+                <!--  Counter Tabs -->
+                <li [ngbNavItem]="'COUNTER'">
+                    <a ngbNavLink>
+                        <i class="bx bx-store me-1"></i>
+                        {{ 'admin.contactSetting.location.edit.lblCounterTime' | translate }}
+                        <span class="badge bg-primary ms-2">{{ countSlotsByType('COUNTER') }}</span>
+                    </a>
+                    <ng-template ngbNavContent>
+                        <div class="card">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="mb-0">{{ 'admin.contactSetting.location.edit.counterTableTitle' | translate }}</h6>
+                                    <small class="text-muted">{{ 'admin.contactSetting.location.edit.counterDisc' | translate }}</small>
+                                </div>
+                                <div class="d-flex gap-2">
+                                    <button type="button"
+                                            class="btn btn-outline-secondary btn-sm"
+                                            (click)="copyFromDayModal(activeDayCounter, 'COUNTER')">
+                                        <i class="bx bx-copy"></i> Salin dari...
+                                    </button>
+                                    <button type="button"
+                                            class="btn btn-outline-primary btn-sm"
+                                            (click)="addTimeSlot(activeDayCounter, 'COUNTER')">
+                                        <i class="bx bx-plus"></i> {{ 'admin.contactSetting.location.edit.addTimeslotBtn' | translate }}
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="card-body">
+                                <ul ngbNav #navCounter="ngbNav"
+                                    class="nav nav-pills flex-wrap gap-2 mb-3"
+                                    [(activeId)]="activeDayCounter">
+
+                                    <li *ngFor="let day of days" [ngbNavItem]="day.key">
+                                        <a ngbNavLink class="d-flex align-items-center gap-1">
+                                            {{ getDayLabel(day) }}
+                                            <span class="badge bg-light text-dark">{{ countSlotsByDayAndType(day.key, 'COUNTER') }}</span>
+                                        </a>
+                                        <ng-template ngbNavContent>
+                                            <div class="table-responsive">
+                                                <table class="table table-sm align-middle">
+                                                    <thead class="table-light">
+                                                    <tr>
+                                                        <th style="width: 170px;">{{ 'admin.contactSetting.location.edit.clmStartTime' | translate }}</th>
+                                                        <th style="width: 170px;">{{ 'admin.contactSetting.location.edit.clmEndTime' | translate }}</th>
+                                                        <th class="text-end" style="width: 100px;">{{ 'admin.contactSetting.location.edit.clmAction' | translate }}</th>
+                                                    </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                    <tr *ngFor="let slot of slotsByDayAndType(day.key, 'COUNTER'); let i = index; trackBy: trackByIndex"
+                                                        [class.table-danger]="!validateTimeslot(slot)">
+                                                        <td>
+                                                            <input type="time"
+                                                                   class="form-control form-control-sm"
+                                                                   [(ngModel)]="slot.startTime"
+                                                                   [name]="'counter_start_' + day.key + '_' + i"
+                                                                   (change)="validateTimeslot(slot)"
+                                                                   required>
+                                                        </td>
+                                                        <td>
+                                                            <input type="time"
+                                                                   class="form-control form-control-sm"
+                                                                   [(ngModel)]="slot.endTime"
+                                                                   [name]="'counter_end_' + day.key + '_' + i"
+                                                                   (change)="validateTimeslot(slot)"
+                                                                   required>
+                                                        </td>
+
+                                                        <td class="text-end">
+                                                            <button type="button"
+                                                                    class="btn btn-sm btn-danger"
+                                                                    (click)="removeTimeSlot(slot)"
+                                                                    [title]=" 'admin.contactSetting.location.list.btnDelete' | translate ">
+                                                                <i class="bx bx-trash"></i>
+                                                            </button>
+                                                        </td>
+                                                    </tr>
+
+                                                    <tr *ngIf="slotsByDayAndType(day.key, 'COUNTER').length === 0">
+                                                        <td colspan="4" class="text-center text-muted py-4">
+                                                            <i class="bx bx-info-circle me-1"></i>
+                                                            {{ 'admin.contactSetting.location.edit.noTimeslot' | translate }} {{ getDayLabel(day) }}
+                                                        </td>
+                                                    </tr>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </ng-template>
+                                    </li>
+                                </ul>
+
+                                <div [ngbNavOutlet]="navCounter"></div>
+                            </div>
+                        </div>
+                    </ng-template>
+                </li>
+
+                <!--  Hotline Tab -->
+                <li [ngbNavItem]="'HOTLINE'">
+                    <a ngbNavLink>
+                        <i class="bx bx-phone me-1"></i>
+                        {{ 'admin.contactSetting.location.edit.lblCallCentreHotlineTime' | translate }}
+                        <span class="badge bg-success ms-2">{{ countSlotsByType('HOTLINE') }}</span>
+                    </a>
+                    <ng-template ngbNavContent>
+                        <div class="card">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="mb-0">{{ 'admin.contactSetting.location.edit.hotlineTableTitle' | translate }}</h6>
+                                    <small class="text-muted">{{ 'admin.contactSetting.location.edit.hotlineDisc' | translate }}</small>
+                                </div>
+                                <div class="d-flex gap-2">
+                                    <button type="button"
+                                            class="btn btn-outline-secondary btn-sm"
+                                            (click)="copyFromDayModal(activeDayCounter, 'HOTLINE')">
+                                        <i class="bx bx-copy"></i> Salin dari...
+                                    </button>
+                                    <button type="button"
+                                            class="btn btn-outline-success btn-sm"
+                                            (click)="addTimeSlot(activeDayHotline, 'HOTLINE')">
+                                        <i class="bx bx-plus"></i> {{ 'admin.contactSetting.location.edit.addTimeslotBtn' | translate }}
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="card-body">
+                                <ul ngbNav #navHotline="ngbNav"
+                                    class="nav nav-pills flex-wrap gap-2 mb-3"
+                                    [(activeId)]="activeDayHotline">
+
+                                    <li *ngFor="let day of days" [ngbNavItem]="day.key">
+                                        <a ngbNavLink class="d-flex align-items-center gap-1">
+                                            {{ getDayLabel(day) }}
+                                            <span class="badge bg-light text-dark">{{ countSlotsByDayAndType(day.key, 'HOTLINE') }}</span>
+                                        </a>
+
+                                        <ng-template ngbNavContent>
+                                            <div class="table-responsive">
+                                                <table class="table table-sm align-middle">
+                                                    <thead class="table-light">
+                                                    <tr>
+                                                        <th style="width: 170px;">{{ 'admin.contactSetting.location.edit.clmStartTime' | translate }}</th>
+                                                        <th style="width: 170px;">{{ 'admin.contactSetting.location.edit.clmEndTime' | translate }}</th>
+                                                        <th class="text-end" style="width: 100px;">{{ 'admin.contactSetting.location.edit.clmAction' | translate }}</th>
+                                                    </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                    <tr *ngFor="let slot of slotsByDayAndType(day.key, 'HOTLINE'); let i = index; trackBy: trackByIndex"
+                                                        [class.table-danger]="!validateTimeslot(slot)">
+                                                        <td>
+                                                            <input type="time"
+                                                                   class="form-control form-control-sm"
+                                                                   [(ngModel)]="slot.startTime"
+                                                                   [name]="'hotline_start_' + day.key + '_' + i"
+                                                                   (change)="validateTimeslot(slot)"
+                                                                   required>
+                                                        </td>
+                                                        <td>
+                                                            <input type="time"
+                                                                   class="form-control form-control-sm"
+                                                                   [(ngModel)]="slot.endTime"
+                                                                   [name]="'hotline_end_' + day.key + '_' + i"
+                                                                   (change)="validateTimeslot(slot)"
+                                                                   required>
+                                                        </td>
+                                                        <td class="text-end">
+                                                            <button type="button"
+                                                                    class="btn btn-sm btn-danger"
+                                                                    (click)="removeTimeSlot(slot)"
+                                                                    [title]=" 'admin.contactSetting.location.list.btnDelete' | translate ">
+                                                                <i class="bx bx-trash"></i>
+                                                            </button>
+                                                        </td>
+                                                    </tr>
+
+                                                    <tr *ngIf="slotsByDayAndType(day.key, 'HOTLINE').length === 0">
+                                                        <td colspan="4" class="text-center text-muted py-4">
+                                                            <i class="bx bx-info-circle me-1"></i>
+                                                            {{ 'admin.contactSetting.location.edit.noTimeslot' | translate }} {{ getDayLabel(day) }}
+                                                        </td>
+                                                    </tr>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </ng-template>
+                                    </li>
+                                </ul>
+
+                                <div [ngbNavOutlet]="navHotline"></div>
+                            </div>
+                        </div>
+                    </ng-template>
+                </li>
+            </ul>
+
+            <div [ngbNavOutlet]="timeslotTypeNav"></div>
+        </div>
+        <h5 class="text-primary mb-3"> {{ 'admin.contactSetting.location.edit.subTitle4' | translate }}</h5>
+
+        <div class="col-md-6 mb-3">
+            <h6 class="text-subtitle mb-3" style="font-style: italic">{{'contactUs.mainLanguage'|translate}} (Malay)</h6>
+            <label class="form-label" [ngClass]="{'text-danger': (locationForm.submitted)}">
+                {{ 'admin.contactSetting.location.edit.lblAddress' | translate }} <span class="text-danger">*</span> : </label>
+            <angular-editor name="address"
+                            [(ngModel)]="locationDto.address"
+                            [config]="editorConfig"
+                            [ngModelOptions]="{standalone: true}"
+                            #address="ngModel">
+            </angular-editor>
+        </div>
+
+        <div class="col-md-6 mb-3">
+            <h6 class="text-subtitle mb-3" style="font-style: italic">{{'contactUs.otherLanguage'|translate}} (English)</h6>
+            <label class="form-label" [ngClass]="{'text-danger': (locationForm.submitted)}">
+                {{ 'admin.contactSetting.location.edit.lblAddress' | translate }} <span class="text-danger">*</span> : </label>
+            <angular-editor name="addressEn"
+                            [(ngModel)]="locationDto.addressEn"
+                            [config]="editorConfig"
+                            [ngModelOptions]="{standalone: true}"
+                            #addressEn="ngModel">
+            </angular-editor>
+        </div>
+
+        <div class="col-md-6 mb-3">
+            <label class="form-label"
+                   [ngClass]="{'text-danger': (locationForm.submitted) && !map.valid}">{{ 'admin.contactSetting.location.edit.lblMapLink' | translate }}
+                <span class="text-danger">*</span> : </label>
+            <input type="text"
+                   class="form-control"
+                   name="map" required
+                   [(ngModel)]="locationDto.map"
+                   #map="ngModel"
+                   [ngClass]="{'is-invalid': (locationForm.submitted) && map.invalid}">
+        </div>
+
+                <div class="col-md-6 mb-3">
+                    <div class="position-relative">
+                        <div name="map2" class="map-container rounded-top">
+                            <iframe [src]="mapUrl"
+                                    width="auto" height="auto" style="border:0;" allowfullscreen="" loading="lazy"
+                                    referrerpolicy="no-referrer-when-downgrade"></iframe>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </app-card-content>
+
+    <app-card-footer>
+        <div class="text-end d-flex align-items-center justify-content-center gap-2 p-3 mb-3">
+            <app-btn-process
+                    type="button"
+                    [btnClass]="'btn-light me-2'"
+                    text="{{ 'admin.emailTemplate.btnBack' | translate }}"
+                    (click)="onBack()">
+            </app-btn-process>
+            <app-btn-process type="submit"
+                             class="ms-2"
+                             [start]="isSubmitting"
+                             text="{{'admin.publicHoliday.btnUpdate'|translate}}"
+                             [icon]="'bx bx-edit'"
+                             (click)="onSubmit(locationForm)">
+            </app-btn-process>
+        </div>
+    </app-card-footer>
+</app-card>

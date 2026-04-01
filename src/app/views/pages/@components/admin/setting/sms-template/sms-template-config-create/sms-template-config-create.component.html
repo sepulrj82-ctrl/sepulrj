@@ -1,0 +1,56 @@
+<div class="d-flex justify-content-between align-items-center flex-wrap grid-margin">
+    <div>
+        <h4 class="mb-3 mb-md-0">{{'admin.smsTemplate.title'|translate}}</h4>
+    </div>
+
+    <app-btn-spinner *ngIf="smsTemplateConfig?.id" type="submit" [btnClass]="'btn-warning'" [start]="isSubmitting" text="{{'admin.smsTemplate.btnTestSms'|translate}}" icon="bx bx-send" (click)="openTestSmsModal()">
+    </app-btn-spinner>
+</div>
+<form class="forms-sample" #form="ngForm" (ngSubmit)="onSubmit(form)">
+    <div class="row" *ngIf="smsTemplateConfig">
+
+        <div class="col-md-12 mb-3">
+            <label class="form-label">{{'admin.smsTemplate.code'|translate}} : </label>
+            <input [disabled]="smsTemplateConfig.isDefault" type="text" class="form-control" [(ngModel)]="smsTemplateConfig.code" name="code"  #code="ngModel">
+        </div>
+
+        <div class="col-md-12 mb-3">
+            <label class="form-label" [ngClass]="{'text-danger': (form.submitted || description.touched) && !description.valid}">
+                {{'admin.smsTemplate.desc'|translate}} <span class="text-danger">*</span> : </label>
+            <input type="text" class="form-control" [(ngModel)]="smsTemplateConfig.description" name="description" required #description="ngModel" [ngClass]="{'is-invalid': (form.submitted || description.touched) && description.invalid}">
+            <div *ngIf="(form.submitted || description.touched) && description.invalid" class="text-danger small" >
+                {{'common.isRequired'|translate}}
+            </div>
+        </div>
+
+        <div class="col-md-12 mb-3">
+            <label class="form-label col-form-label">{{'admin.smsTemplate.body'|translate}} : </label>
+            <textarea class="form-control" rows="4" [(ngModel)]="smsTemplateConfig.smsBodyEn" name="smsBodyEn"
+                      #smsBodyEn="ngModel" [ngClass]="{'is-invalid': (form.submitted || smsBodyEn.touched) && smsBodyEn.invalid}"></textarea>
+
+            <div *ngIf="(form.submitted || smsBodyEn.touched) && smsBodyEn.invalid" class="text-danger small">
+                {{'common.isRequired'|translate}}
+            </div>
+        </div>
+
+    </div>
+
+    <div class="text-end d-flex align-items-center justify-content-center gap-2">
+        <app-btn-process
+                type="button"
+                [btnClass]="'btn-light'"
+                text="{{ 'admin.emailTemplate.btnBack' | translate }}"
+                (click)="onBack()">
+        </app-btn-process>
+        <app-btn-process type="submit"
+                         [start]="isSubmitting" text="
+                        {{'admin.emailTemplate.btnUpdate'|translate}}"
+                         [icon]="'bx bx-edit'"
+                         (click)="onSubmit(form)">
+        </app-btn-process>
+    </div>
+</form>
+
+
+<app-test-sms #testEmailModal [smsCode]="smsTemplateConfig?.code" (smsSubmitted)="handleTestSms($event)" (cancelled)="handleTestSmsCancel()">
+</app-test-sms>

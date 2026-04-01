@@ -1,0 +1,271 @@
+<div class="d-flex justify-content-between align-items-center flex-wrap grid-margin">
+    <div class="d-flex justify-content-between align-items-center gap-3">
+        <h4 class="mb-3 mb-md-0">{{ 'admin.announcement.detail.title' | translate }}</h4>
+    </div>
+</div>
+
+<form #form="ngForm" (ngSubmit)="onSubmit(form)">
+    <app-card [isLoading]="isLoading">
+        <app-card-header>
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="row text-center text-md-start">
+                        <div class="col-12 col-md-4 d-flex align-items-center justify-content-center justify-content-md-start gap-2">
+                            <span>{{ 'admin.announcement.detail.status' | translate }}:</span>
+                            <span class="badge rounded-pill bg-{{announcementDto?.status ? 'success': 'danger'}}">
+                                            {{ announcementDto?.status ? ('admin.announcement.detail.active' | translate) : ('admin.announcement.detail.inactive' | translate) }}
+                                        </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </app-card-header>
+
+        <app-card-content>
+            <div class="row" *ngIf="announcementDto">
+                <div class="col-md-12 mb-3">
+                    <label class="form-label"
+                           [ngClass]="{'text-danger': (form.submitted || sequence.touched) && !sequence.valid}">
+                        {{ 'admin.announcement.detail.sequence' | translate }}
+                        <span class="text-danger">*</span>
+                        <small class="text-muted">{{'admin.announcement.detail.elnSequence' | translate }}</small>
+                    </label>
+                    <input
+                            type="number"
+                            class="form-control"
+                            name="sequence"
+                            [(ngModel)]="announcementDto.sequence"
+                            min="1"
+                            #sequence="ngModel"
+                            [placeholder]="'admin.announcement.detail.sequencePlaceholder' | translate"
+                            [ngClass]="{'is-invalid': (form.submitted || sequence.touched) && sequence.invalid}">
+
+                    <div *ngIf="(form.submitted || sequence.touched) && sequence.invalid" class="text-danger small">
+                        <span *ngIf="sequence.errors?.['min']">
+                            {{ 'admin.announcement.detail.sequenceMin' | translate }}
+                        </span>
+                    </div>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label class="form-label"
+                           [ngClass]="{'text-danger': (form.submitted || startDate.touched) && !startDate.valid}">
+                        {{ 'admin.announcement.detail.startDate' | translate }} <span class="text-danger">*</span>
+                    </label>
+                    <input type="date" class="form-control"
+                           name="startDate"
+                           [(ngModel)]="announcementDto.startDate"
+                           [ngModel]="announcementDto.startDate | date:'yyyy-MM-dd'"
+                           required #startDate="ngModel"
+                           [ngClass]="{'is-invalid': (form.submitted || startDate.touched) && startDate.invalid}">
+                    <div *ngIf="(form.submitted || startDate.touched) && startDate.invalid" class="text-danger small">
+                        {{ 'error.isRequired' | translate }}
+                    </div>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label class="form-label"
+                           [ngClass]="{'text-danger': (form.submitted || endDate.touched) && !endDate.valid}">
+                        {{ 'admin.announcement.detail.endDate' | translate }} <span class="text-danger">*</span>
+                    </label>
+                    <input type="date" class="form-control" name="endDate"
+                           [(ngModel)]="announcementDto.endDate"
+                           [ngModel]="announcementDto.endDate | date:'yyyy-MM-dd'"
+                           [min]="announcementDto.startDate"
+                           required #endDate="ngModel"
+                           [ngClass]="{'is-invalid': (form.submitted || endDate.touched) && endDate.invalid}"/>
+                    <div *ngIf="(form.submitted || endDate.touched) && endDate.invalid" class="text-danger small">
+                        <span *ngIf="endDate.errors?.required">{{ 'error.isRequired' | translate }}</span>
+                    </div>
+                </div>
+
+                <div class="col-md-12 mb-3">
+                    <label class="form-label"
+                           [ngClass]="{'text-danger': (form.submitted || title.touched) && !title.valid}">
+                        {{ 'admin.announcement.detail.titleLabel' | translate }} <span class="text-danger">*</span>
+                    </label>
+                    <input class="form-control" name="titleMs"
+                           [(ngModel)]="announcementDto.titleMs"
+                           required #title="ngModel"
+                           [ngClass]="{'is-invalid': (form.submitted || title.touched) && title.invalid}"/>
+                    <div *ngIf="(form.submitted || title.touched) && title.invalid" class="text-danger small">
+                        <span *ngIf="title.errors?.required">{{ 'error.isRequired' | translate }}</span>
+                    </div>
+                </div>
+
+                <div class="col-md-12 mb-3">
+                    <label class="form-label"
+                           [ngClass]="{'text-danger': (form.submitted || title.touched) && !title.valid}">
+                        {{ 'admin.announcement.detail.titleLabelEn' | translate }} <span class="text-danger">*</span>
+                    </label>
+                    <input class="form-control" name="title"
+                           [(ngModel)]="announcementDto.title"
+                           required #title="ngModel"
+                           [ngClass]="{'is-invalid': (form.submitted || title.touched) && title.invalid}"/>
+                    <div *ngIf="(form.submitted || title.touched) && title.invalid" class="text-danger small">
+                        <span *ngIf="title.errors?.required">{{ 'error.isRequired' | translate }}</span>
+                    </div>
+                </div>
+
+                <div class="col-md-12 mb-3">
+                    <label class="form-label"
+                           [ngClass]="{'text-danger': (form.submitted || content.touched) && !content.valid}">
+                        {{ 'admin.announcement.detail.content' | translate }} <span class="text-danger">*</span>
+                        : </label>
+                    <angular-editor id="contentMs"
+                                    name="contentMs"
+                                    [(ngModel)]="announcementDto.contentMs"
+                                    [config]="editorConfig"
+                                    [ngModelOptions]="{standalone: true}"
+                                    #content="ngModel"
+                                    required>
+                    </angular-editor>
+                    <div *ngIf="(form.submitted || content.touched) && content.invalid" class="text-danger small">
+                        <span *ngIf="content.errors?.required">{{ 'error.isRequired' | translate }}</span>
+                    </div>
+                </div>
+
+                <div class="col-md-12 mb-3">
+                    <label class="form-label"
+                           [ngClass]="{'text-danger': (form.submitted || content.touched) && !content.valid}">
+                        {{ 'admin.announcement.detail.contentEn' | translate }} <span class="text-danger">*</span>
+                        : </label>
+                    <angular-editor id="content"
+                                    name="content"
+                                    [(ngModel)]="announcementDto.content"
+                                    [config]="editorConfig"
+                                    [ngModelOptions]="{standalone: true}"
+                                    #content="ngModel"
+                                    required>
+                    </angular-editor>
+                    <div *ngIf="(form.submitted || content.touched) && content.invalid" class="text-danger small">
+                        <span *ngIf="content.errors?.required">{{ 'error.isRequired' | translate }}</span>
+                    </div>
+                </div>
+
+                <div class="col-md-12 mb-3">
+                    <label class="form-label">
+                        {{ 'admin.announcement.detail.uploadImageDesktop' | translate }} :
+                    </label>
+                    <app-file-upload2
+                            [existingEntry]="existingFilesDesktop"
+                            [dimensionHint]="'1440px x 1920px (Portrait)'"
+                            [maxFileSizeMB]="10"
+                            (uploadedEvt)="getUploadResultDesktop($event)">
+                    </app-file-upload2>
+                </div>
+
+                <div class="col-md-12 mb-3">
+                    <label class="form-label">
+                        {{ 'admin.announcement.detail.uploadImageThumbnail' | translate }} :
+                    </label>
+                    <app-file-upload2
+                            [existingEntry]="existingFilesThumbnail"
+                            [dimensionHint]="'951px x 563px (Landscape)'"
+                            [maxFileSizeMB]="10"
+                            (uploadedEvt)="getUploadResultThumbnail($event)">
+                    </app-file-upload2>
+                </div>
+
+                <div class="col-md-12 mb-3">
+                    <label class="form-label">
+                        {{ 'admin.announcement.detail.uploadImageMobile' | translate }} :
+                    </label>
+                    <app-file-upload2
+                            [existingEntry]="existingFilesMobile"
+                            [dimensionHint]="'1080px x 1920px (Portrait)'"
+                            [maxFileSizeMB]="10"
+                            (uploadedEvt)="getUploadResultMobile($event)">
+                    </app-file-upload2>
+                </div>
+
+                <div class="container py-3">
+                    <div class="alert alert-secondary" role="alert">
+                        <h5 class="mb-3 fw-semibold">{{ 'common.fileUpload.requirements' | translate }}</h5>
+                        <ul class="mb-0 ps-3">
+                            <li>{{ "admin.announcement.detail.fileType" | translate }}</li>
+                            <li>{{ "admin.announcement.detail.fileSize" | translate }}</li>
+                            <li>{{ 'admin.announcement.detail.recommendedSize' | translate }}:
+                                <ul class="mt-1">
+                                    <li>{{ 'admin.announcement.detail.desktopResolution' | translate }}</li>
+                                    <li>{{ 'admin.announcement.detail.tabletResolution' | translate }}</li>
+                                    <li>{{ 'admin.announcement.detail.mobileResolution' | translate }}</li>
+                                    <li>{{ 'admin.announcement.detail.thumbnailResolution' | translate }}</li>
+                                    <li>{{ 'admin.announcement.detail.imageTextResolution' | translate }}</li>
+                                </ul>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">{{ 'admin.announcement.detail.websiteLink' | translate }} : </label>
+                    <div class="input-group">
+                        <input class="form-control" name="link"
+                               [(ngModel)]="announcementDto.link" #link="ngModel"/>
+                        <a *ngIf="announcementDto.link" [href]="announcementDto.link" target="_blank"
+                           class="input-group-text"
+                           ngbTooltip="{{ 'admin.announcement.detail.openWebsiteLink' | translate }}" placement="top">
+                            <i class="bx bx-link-external"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">{{ 'admin.announcement.detail.facebookLink' | translate }} : </label>
+                    <div class="input-group">
+                        <input class="form-control" name="facebookLink"
+                               [(ngModel)]="announcementDto.facebookLink" #facebookLink="ngModel"/>
+                        <a *ngIf="announcementDto.facebookLink" [href]="announcementDto.facebookLink" target="_blank"
+                           class="input-group-text"
+                           ngbTooltip="{{ 'admin.announcement.detail.openFacebookLink' | translate }}" placement="top">
+                            <i class="bx bxl-facebook"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">{{ 'admin.announcement.detail.instagramLink' | translate }} : </label>
+                    <div class="input-group">
+                        <input class="form-control" name="instagramLink"
+                               [(ngModel)]="announcementDto.instagramLink" #instagramLink="ngModel"/>
+                        <a *ngIf="announcementDto.instagramLink" [href]="announcementDto.instagramLink" target="_blank"
+                           class="input-group-text"
+                           ngbTooltip="{{ 'admin.announcement.detail.openInstagramLink' | translate }}" placement="top">
+                            <i class="bx bxl-instagram"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">{{ 'admin.announcement.detail.youTubeLink' | translate }} : </label>
+                    <div class="input-group">
+                        <input class="form-control" name="youTubeLink"
+                               [(ngModel)]="announcementDto.youtubeLink" #youTubeLink="ngModel"/>
+                        <a *ngIf="announcementDto.youtubeLink" [href]="announcementDto.youtubeLink" target="_blank"
+                           class="input-group-text"
+                           ngbTooltip="{{ 'admin.announcement.detail.openYoutubeLink' | translate }}" placement="top">
+                            <i class="bx bxl-youtube"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </app-card-content>
+
+        <app-card-footer>
+            <div class="text-end d-flex align-items-center justify-content-center gap-2">
+                <app-btn-process type="button"
+                                 [btnClass]="'btn-light'"
+                                 [text]="'common.btnBack' | translate"
+                                 (click)="onBack()">
+                </app-btn-process>
+                <app-btn-process type="submit"
+                                 [start]="isSubmitting"
+                                 [text]="'common.btnUpdate' | translate"
+                                 icon="bx bx-edit"
+                                 (click)="onSubmit(form)">
+                </app-btn-process>
+            </div>
+        </app-card-footer>
+    </app-card>
+</form>

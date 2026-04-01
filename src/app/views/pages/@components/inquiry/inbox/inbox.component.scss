@@ -1,0 +1,23 @@
+.star {
+  font-size: 1rem;
+  color: gray; /* Default black/gray for unselected stars */
+  transition: color 0.3s;
+}
+
+.star.selected {
+  color: gold; /* Selected stars are yellow */
+}
+
+.label-width {
+  min-width: 100px; /* Ensures all labels have the same width */
+  text-align: right; /* Aligns text to the right for better spacing */
+}
+
+.custom-btn {
+  background-color: var(--bs-secondary);
+  color: #FFFFFF;
+}
+
+.text-transform-none {
+  text-transform: none !important;
+}

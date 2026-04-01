@@ -1,0 +1,136 @@
+<div class="row g-3">
+    <div class="col-12 col-lg-4">
+        <div class="border rounded h-100 p-3 position-relative bg-body">
+            <h6 class="mb-3">{{ cards.inService.title | translate | uppercase }}</h6>
+            <app-spinner *ngIf="cards.inService.loading" [start]="true"></app-spinner>
+
+            <div *ngIf="cards.inService.error" class="alert alert-danger mb-0">
+                {{ 'lcms.preEligibility.failedToLoad' | translate }}
+            </div>
+
+            <ng-container *ngIf="!cards.inService.loading && !cards.inService.error">
+                <div *ngIf="cards.inService.items.length === 0" class="text-secondary">
+                    {{ 'lcms.preEligibility.noData' | translate }}
+                </div>
+
+                <div *ngIf="cards.inService.items.length > 0" class="d-flex flex-column gap-3">
+                    <div
+                            *ngFor="let item of cards.inService.items; trackBy: trackByWithdrawalType"
+                            class="d-flex flex-column gap-1"
+                    >
+                        <div class="fw-semibold">
+                            {{ item.withdrawalType | titlecase }}
+                        </div>
+
+                        <div class="d-flex align-items-start justify-content-between gap-2">
+                            <ul *ngIf="item.reasons.length > 0" class="mb-0 ps-3 flex-grow-1">
+                                <li *ngFor="let reason of item.reasons" class="text-secondary">
+                                    {{ reason }}: {{ ('lcms.eligibility.' + reason) | translate }}
+                                </li>
+                            </ul>
+
+                            <div *ngIf="item.reasons.length === 0" class="flex-grow-1"></div>
+
+                            <span [class.text-success]="item.allowed"
+                                  [class.text-danger]="!item.allowed"
+                                  class="flex-shrink-0"
+                            >
+                                {{ (item.allowed ? 'lcms.preEligibility.allowed' : 'lcms.preEligibility.notAllowed') | translate }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </ng-container>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-4">
+        <div class="border rounded h-100 p-3 position-relative bg-body">
+            <h6 class="mb-3">{{ cards.endService.title | translate | uppercase }}</h6>
+            <app-spinner *ngIf="cards.endService.loading" [start]="true"></app-spinner>
+
+            <div *ngIf="cards.endService.error" class="alert alert-danger mb-0">
+                {{ 'lcms.preEligibility.failedToLoad' | translate }}
+            </div>
+
+            <ng-container *ngIf="!cards.endService.loading && !cards.endService.error">
+                <div *ngIf="cards.endService.items.length === 0" class="text-secondary">
+                    {{ 'lcms.preEligibility.noData' | translate }}
+                </div>
+
+                <div *ngIf="cards.endService.items.length > 0" class="d-flex flex-column gap-3">
+                    <div
+                            *ngFor="let item of cards.endService.items; trackBy: trackByWithdrawalType"
+                            class="d-flex flex-column gap-1"
+                    >
+                        <div class="fw-semibold">
+                            {{ item.withdrawalType | titlecase }}
+                        </div>
+
+                        <div class="d-flex align-items-start justify-content-between gap-2">
+                            <ul *ngIf="item.reasons.length > 0" class="mb-0 ps-3">
+                                <li *ngFor="let reason of item.reasons" class="text-secondary">
+                                    {{ reason }}: {{ ('lcms.eligibility.' + reason) | translate }}
+                                </li>
+                            </ul>
+
+                            <div *ngIf="item.reasons.length === 0" class="flex-grow-1"></div>
+
+                            <span [class.text-success]="item.allowed"
+                                  [class.text-danger]="!item.allowed"
+                                  class="flex-shrink-0"
+                            >
+                              {{ (item.allowed ? 'lcms.preEligibility.allowed' : 'lcms.preEligibility.notAllowed') | translate }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </ng-container>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-4">
+        <div class="border rounded h-100 p-3 position-relative bg-body">
+            <h6 class="mb-3">{{ cards.hybrid.title | translate | uppercase }}</h6>
+            <app-spinner *ngIf="cards.hybrid.loading" [start]="true"></app-spinner>
+
+            <div *ngIf="cards.hybrid.error" class="alert alert-danger mb-0">
+                {{ 'lcms.preEligibility.failedToLoad' | translate }}
+            </div>
+
+            <ng-container *ngIf="!cards.hybrid.loading && !cards.hybrid.error">
+                <div *ngIf="cards.hybrid.items.length === 0" class="text-secondary">
+                    {{ 'lcms.preEligibility.noData' | translate }}
+                </div>
+
+                <div *ngIf="cards.hybrid.items.length > 0" class="d-flex flex-column gap-3">
+                    <div
+                            *ngFor="let item of cards.hybrid.items; trackBy: trackByWithdrawalType"
+                            class="d-flex flex-column gap-1"
+                    >
+                        <div class="fw-semibold">
+                            {{ item.withdrawalType | titlecase }}
+                        </div>
+
+                        <div class="d-flex align-items-start justify-content-between gap-2">
+                            <ul *ngIf="item.reasons.length > 0" class="mb-0 ps-3">
+                                <li *ngFor="let reason of item.reasons" class="text-secondary">
+                                    {{ reason }}: {{ ('lcms.eligibility.' + reason) | translate }}
+                                </li>
+                            </ul>
+
+                            <div *ngIf="item.reasons.length === 0" class="flex-grow-1"></div>
+
+                            <span [class.text-success]="item.allowed"
+                                  [class.text-danger]="!item.allowed"
+                                  class="flex-shrink-0"
+                            >
+                              {{ (item.allowed ? 'lcms.preEligibility.allowed' : 'lcms.preEligibility.notAllowed') | translate }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </ng-container>
+        </div>
+    </div>
+</div>

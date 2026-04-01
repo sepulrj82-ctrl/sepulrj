@@ -1,0 +1,19 @@
+<form #form="ngForm" (ngSubmit)="onSubmit()" novalidate>
+    <div class="col-md-12">
+        <div class="card border-0 shadow-md rounded-4 text-center py-4 px-3 mb-4"
+             style="background: linear-gradient(135deg, #f8f9fa, #ffffff);">
+            <div class="card-body">
+                <div class="text-uppercase text-muted small letter-spacing mb-2">
+                    {{'withdrawal2.fiftyYear.totalEligibleWithdrawal'|translate}}
+                </div>
+                <h2 class="fw-bold text-primary mb-3 mt-3">
+                    {{ currentBalance | currency:'RM ':'symbol':'1.2-2' }}
+                </h2>
+                <p class="text-secondary small mt-2">
+                    {{'withdrawal2.fiftyYear.maxMsg'|translate}}
+                </p>
+            </div>
+        </div>
+    </div>
+
+</form>

@@ -1,0 +1,76 @@
+<div class="otp-modal-backdrop" *ngIf="isVisible">
+    <div class="otp-modal">
+        <img class="logo" src="https://res.cloudinary.com/dc5egug0p/image/upload/v1744645302/ae16f80dcee4539e800f0a9d45d7073765eaea7ca24f1_zdxdf0.jpg" alt="MyWIRA" />
+
+        <h1 class="brand-title">MyWIRA</h1>
+        <p class="sub-header">LEMBAGA TABUNG ANGKATAN TENTERA</p>
+
+        <h2 class="section-title">Test SMS Template</h2>
+
+        <form class="forms-sample" #form="ngForm" (ngSubmit)="submit(form)">
+            <div class="row mt-2">
+                <div class="col-md-12 mb-3 text-start">
+                    <label class="form-label"
+                           [ngClass]="{'text-danger': (form.submitted || sms.touched) && !sms.valid}">
+                        Phone No <span class="text-danger"> *</span>
+                    </label>
+                    <input type="text"
+                           class="form-control"
+                           [(ngModel)]="smsReceiver"
+                           name="smsReceiver"
+                           required
+                           #sms="ngModel"
+                           [ngClass]="{'is-invalid': (form.submitted || sms.touched) && sms.invalid}">
+                    <div *ngIf="(form.submitted || sms.touched) && sms.invalid"
+                         class="text-danger small">
+                        Phone No is required.
+                    </div>
+                </div>
+
+                <div class="col-md-12 mb-3 text-start">
+                    <label class="form-label"
+                           [ngClass]="{'text-danger': (form.submitted || name.touched) && !name.valid}">
+                        Fullname<span class="text-danger"> *</span>
+                    </label>
+                    <input type="text"
+                           class="form-control"
+                           [(ngModel)]="fullName"
+                           name="fullName"
+                           required
+                           #name="ngModel"
+                           [ngClass]="{'is-invalid': (form.submitted || name.touched) && name.invalid}">
+                    <div *ngIf="(form.submitted || name.touched) && name.invalid"
+                         class="text-danger small">
+                        FullName is required.
+                    </div>
+                </div>
+
+                <div class="col-md-12 mb-3 text-start">
+                    <label class="form-label">
+                        OTP Code
+                    </label>
+                    <input type="text"
+                           class="form-control"
+                           [(ngModel)]="otpCode"
+                           name="fullName"
+                           required
+                           #otp="ngModel"
+                           >
+                </div>
+            </div>
+
+
+
+
+            <div class="p-3 d-flex justify-content-center gap-2">
+                <button type="button" class="btn btn-link d-flex align-items-center me-2" (click)="cancel()">
+                    <i class='bx bx-left-arrow-circle me-2 fs-5'></i>
+                    {{ 'userProfile.detail.backButton' | translate }}
+                </button>
+                <app-btn-spinner type="submit" [btnClass]="'btn-warning'" [start]="isSubmiting" text="Send SMS" icon="bx bx-send" [disabled]="!smsReceiver" (click)="submit(form)">
+                </app-btn-spinner>
+            </div>
+        </form>
+
+    </div>
+</div>

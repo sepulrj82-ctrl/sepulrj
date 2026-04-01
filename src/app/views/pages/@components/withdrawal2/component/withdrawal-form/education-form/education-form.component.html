@@ -1,0 +1,191 @@
+<form #form="ngForm" (ngSubmit)="onSubmit()" novalidate>
+
+
+    <div class="row g-3">
+        <!-- Universiti -->
+        <div class="col-md-12">
+            <label class="form-label" [ngClass]="{'text-danger': (form.submitted || university.touched) && !university.valid}">
+                {{'withdrawal2.education.university'|translate}} <span class="text-danger">*</span> :
+            </label>
+            <select
+                    class="form-select"
+                    [(ngModel)]="withdrawalDto.university"
+                    name="university"
+                    required
+                    #university="ngModel"
+                    [ngClass]="{'is-invalid': (form.submitted || university.touched) && university.invalid}">
+                <option value="">{{'withdrawal2.education.selectDefault'|translate}}</option>
+                <option *ngFor="let u of universities" [value]="u.id">
+                    {{ u.description }}
+                </option>
+            </select>
+            <div *ngIf="(form.submitted || university.touched) && university.invalid" class="text-danger small">
+                {{'common.requiredField' | translate}}
+            </div>
+        </div>
+
+        <!-- Taraf Pendidikan -->
+        <div class="col-md-12">
+            <label class="form-label" [ngClass]="{'text-danger': (form.submitted || educationLevel.touched) && !educationLevel.valid}">
+                {{'withdrawal2.education.program'|translate}} <span class="text-danger">*</span> :
+            </label>
+            <select
+                    class="form-select"
+                    [(ngModel)]="withdrawalDto.educationLevel"
+                    name="educationLevel"
+                    required
+                    #educationLevel="ngModel"
+                    [ngClass]="{'is-invalid': (form.submitted || educationLevel.touched) && educationLevel.invalid}">
+                <option value="" disabled selected>{{'withdrawal2.education.selectProgram'|translate}}</option>
+                <option *ngFor="let r of educationList" [value]="r.code">{{ r.description }}</option>
+            </select>
+            <div *ngIf="(form.submitted || educationLevel.touched) && educationLevel.invalid" class="text-danger small">
+                {{'common.requiredField' | translate}}
+            </div>
+        </div>
+
+        <!-- No Resit -->
+        <div class="col-md-12">
+            <label class="form-label" [ngClass]="{'text-danger': (form.submitted || receiptNo.touched) && !receiptNo.valid}">
+                {{'withdrawal2.education.receiptNo'|translate}} <span class="text-danger">*</span> :
+            </label>
+            <input
+                    type="text"
+                    class="form-control"
+                    [(ngModel)]="withdrawalDto.receiptNo"
+                    name="receiptNo"
+                    required
+                    #receiptNo="ngModel"
+                    [ngClass]="{'is-invalid': (form.submitted || receiptNo.touched) && receiptNo.invalid}"/>
+            <div *ngIf="(form.submitted || receiptNo.touched) && receiptNo.invalid" class="text-danger small">
+                {{'common.requiredField' | translate}}
+            </div>
+        </div>
+
+        <!-- No Resit -->
+        <div class="col-md-12">
+            <label class="form-label" [ngClass]="{'text-danger': (form.submitted || receiptDate.touched) && !receiptDate.valid}">
+                {{'withdrawal2.education.receiptDate'|translate}} <span class="text-danger">*</span> :
+            </label>
+            <!-- Tarikh Resit -->
+<!--            <input-->
+<!--                    type="date"-->
+<!--                    class="form-control"-->
+<!--                    [(ngModel)]="withdrawalDto.receiptDate"-->
+<!--                    name="receiptDate"-->
+<!--                    required-->
+<!--                    #receiptDate="ngModel"-->
+<!--                    [min]="minDate"-->
+<!--                    [max]="maxDate"-->
+<!--                    [ngClass]="{'is-invalid': (form.submitted || receiptDate.touched) && receiptDate.invalid}"-->
+<!--            />-->
+
+            <input
+                    class="form-control"
+                    ngbDatepicker
+                    #d="ngbDatepicker"
+                    [(ngModel)]="verifiedDateStruct"
+                    [minDate]="minDateStruct"
+                    [maxDate]="maxDateStruct"
+                    placeholder="dd/MM/yyyy"
+                    (click)="d.toggle()"
+                    name="receiptDate"
+                    required
+                    #receiptDate="ngModel"
+            />
+
+            <div *ngIf="(form.submitted || receiptDate.touched) && receiptDate.invalid" class="text-danger small">
+                {{'common.requiredField' | translate}}
+            </div>
+        </div>
+
+
+        <!-- Amaun Resit -->
+        <div class="col-md-12">
+            <label class="form-label" [ngClass]="{'text-danger': (form.submitted || amount.touched) && !amount.valid}">
+                {{'withdrawal2.education.receiptAmount'|translate}} <span class="text-danger">*</span> :
+            </label>
+            <div class="input-group has-validation">
+<!--                <span class="input-group-text">RM</span>-->
+<!--                <input-->
+<!--                        type="number"-->
+<!--                        class="form-control"-->
+<!--                        [(ngModel)]="withdrawalDto.receiptAmount"-->
+<!--                        (ngModelChange)="calculateEntitlement()"-->
+<!--                        name="amount"-->
+<!--                        required-->
+<!--                        [min]="minAmount"-->
+<!--                        #amount="ngModel"-->
+<!--                        [ngClass]="{'is-invalid': (form.submitted || amount.touched) && amount.invalid || withdrawalDto.receiptAmount < minAmount}"-->
+<!--                />-->
+
+                <div class="input-group">
+                    <span class="input-group-text">RM</span>
+                    <input
+                            type="text"
+                            (ngModelChange)="onReceiptAmountChange($event)"
+                            class="form-control"
+                            [(ngModel)]="withdrawalDto.receiptAmount"
+                            [min]="minAmount"
+                            name="amount"
+                            required
+                            #amount="ngModel"
+                            mask="separator.2"
+                            thousandSeparator=","
+                            decimalMarker="."
+                            [ngClass]="{'is-invalid': (form.submitted || amount.touched) && amount.invalid}"
+                            placeholder="0.00"
+                    />
+                </div>
+
+                <p>*{{'withdrawal2.education.receiptDisclaimer'|translate}}</p>
+            </div>
+            <div *ngIf="(form.submitted || amount.touched) && amount.invalid" class="text-danger small">
+                {{'common.requiredField' | translate}}
+            </div>
+            <div class="invalid-feedback d-block" *ngIf="withdrawalDto.receiptAmount < minAmount">
+                {{'withdrawal2.education.receiptAmountMin'|translate}} {{ minAmount | number:'1.2-2' }}
+            </div>
+        </div>
+
+        <div class="col-md-12">
+            <label class="form-label" [ngClass]="{'text-danger': (form.submitted || amount.touched) && !amount.valid}">
+                {{'withdrawal2.education.receiptAmountEligible'|translate}} :
+            </label>
+            <div class="input-group has-validation">
+                <span class="input-group-text">RM</span>
+
+                <input
+                        type="text"
+                        class="form-control"
+                        [(ngModel)]="withdrawalDto.amount"
+                        name="entitlement"
+                        required
+                        disabled
+                        #entitlement="ngModel"
+                        mask="separator.2"
+                        thousandSeparator=","
+                        decimalMarker="."
+                        [ngClass]="{'is-invalid': (form.submitted || amount.touched) && amount.invalid}"
+                        placeholder="0.00"
+                />
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-12">
+        <div class="card border-0 shadow-md rounded-4 text-center py-4 px-3 mb-4" style="background: linear-gradient(135deg, #f8f9fa, #ffffff);">
+            <div class="card-body">
+                <div class="text-uppercase text-muted small letter-spacing mb-2">
+                    {{'withdrawal2.education.totalEligibleWithdrawal'|translate}}
+                </div>
+                <h2 class="fw-bold text-primary mb-3 mt-3">
+                    {{ withdrawalDto.amount | currency:'RM ':'symbol':'1.2-2' }}
+                </h2>
+                <p class="text-secondary small mt-2">
+                    {{'withdrawal2.education.totalMaxWithdrawal'|translate}}
+                </p>
+            </div>
+        </div>
+    </div>
+</form>

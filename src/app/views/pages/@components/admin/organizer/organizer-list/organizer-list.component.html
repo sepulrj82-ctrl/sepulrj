@@ -1,0 +1,104 @@
+<div class="d-flex justify-content-between align-items-center flex-wrap grid-margin">
+    <div class="d-flex justify-content-between align-items-center gap-3">
+        <h4 class="mb-3 mb-md-0">{{ 'admin.organizer.list.title' | translate }}</h4>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+        <!-- Add Organizer Button - LEFT -->
+        <app-btn-spinner
+                type="button"
+                text="{{'admin.organizer.list.btnAddOrganizer' | translate }}"
+                icon="bx bxs-file-plus"
+                routerLink="/admin/organizer/edit"
+                routerLinkActive="active">
+        </app-btn-spinner>
+
+        <!-- Export Dropdown - RIGHT -->
+        <div class="btn-group" role="group" ngbDropdown>
+            <button type="button" class="btn custom-btn dropdown-toggle rounded-pill py-2" ngbDropdownToggle [disabled]="exportLoading">
+                <span *ngIf="!exportLoading"><i class="bx bx-download me-1"></i> {{ 'common.btnExport' | translate }}</span>
+                <span *ngIf="exportLoading"><span class="spinner-border spinner-border-sm me-1"></span>{{ 'common.loading' | translate }}</span>
+            </button>
+            <div ngbDropdownMenu>
+                <a class="dropdown-item" href="javascript:void(0)" (click)="openExportModal(exportModal, 'csv')">
+                    <i class="bx bx-file me-2"></i> {{ 'common.btnExportExcel' | translate }}
+                </a>
+                <a class="dropdown-item" href="javascript:void(0)" (click)="openExportModal(exportModal, 'pdf')">
+                    <i class="bx bx-file me-2"></i> {{ 'common.btnExportPdf' | translate }}
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<app-card [isLoading]="loading">
+    <app-card-content>
+        <div class="row mb-3 justify-content-between">
+            <div class="col-12 d-flex flex-column">
+                <div class="table-responsive pt-3">
+                    <table class="table table-striped">
+                        <thead>
+                        <tr>
+                            <th>{{'admin.organizer.list.sequence' | translate }}</th>
+                            <th>{{'admin.organizer.list.name' | translate }}</th>
+                            <th>{{'admin.organizer.list.showField' | translate }}</th>
+                            <th>{{'admin.organizer.list.action' | translate }}</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr *ngFor="let org of organizers; let i = index">
+                            <td>{{ org.sequence || '-' }}</td>
+                            <td>{{ org.name || '-' }}</td>
+                            <td>
+                                <span *ngIf="org.showField" class="badge bg-success"><i class="bx bx-check"></i> Yes</span>
+                                <span *ngIf="!org.showField" class="badge bg-secondary"><i class="bx bx-x"></i> No</span>
+                            </td>
+                            <td>
+                                <div class="dropdown" ngbDropdown placement="bottom-end">
+                                    <button class="btn btn-outline-primary btn-sm no-dropdown-toggle-icon" type="button" ngbDropdownToggle>
+                                        <i class="bx bx-dots-vertical-rounded"></i>
+                                    </button>
+                                    <ul class="dropdown-menu" ngbDropdownMenu>
+                                        <li><a class="dropdown-item" (click)="editOrganizer(org.id)"><i class="bx bx-edit me-2"></i>{{ "admin.organizer.list.btnEdit" | translate }}</a></li>
+                                        <li><a class="dropdown-item text-danger" (click)="deleteOrganizer(org.id)"><i class="bx bx-trash me-2"></i>{{ "admin.organizer.list.btnDelete" | translate }}</a></li>
+                                    </ul>
+                                </div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </app-card-content>
+</app-card>
+
+<!-- Export Modal -->
+<ng-template #exportModal let-modal>
+    <div class="modal-header border-bottom">
+        <h5 class="modal-title">{{ 'inquiry.selectColumnTitle' | translate }}</h5>
+        <button type="button" class="btn-close" (click)="modal.dismiss()"></button>
+    </div>
+    <div class="modal-body">
+        <div class="form-check mb-4">
+            <input class="form-check-input" type="checkbox" id="selectAll" [checked]="isAllSelected()" (change)="toggleAll($event)">
+            <label class="form-check-label fw-bold" for="selectAll">{{ 'inquiry.selectAll' | translate }}</label>
+        </div>
+        <div class="row">
+            <div class="col-12" *ngFor="let col of exportColumns">
+                <div class="form-check mb-3">
+                    <input class="form-check-input" type="checkbox" [(ngModel)]="col.selected" [id]="col.id" (change)="onColumnChange()">
+                    <label class="form-check-label w-100" [for]="col.id">{{ col.labelKey | translate }}</label>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal-footer border-top">
+        <button type="button" class="btn btn-light" (click)="modal.close()">
+            {{ 'admin.einvitation.detail.btnCancel' | translate }}
+        </button>
+        <button type="button" class="btn btn-primary" (click)="confirmExport()" [disabled]="exportLoading">
+            <span *ngIf="exportLoading" class="spinner-border spinner-border-sm me-1"></span>
+            {{ 'common.btnExport' | translate }}
+        </button>
+    </div>
+</ng-template>

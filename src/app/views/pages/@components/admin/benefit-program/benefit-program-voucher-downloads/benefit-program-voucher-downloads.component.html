@@ -1,0 +1,193 @@
+<div class="d-flex justify-content-between align-items-center flex-wrap grid-margin">
+    <div class="d-flex justify-content-between align-items-center gap-3">
+        <h4 class="mb-3 mb-md-0">{{'admin.benefitProgram.voucherDownloads.title'|translate}}</h4>
+        <span *ngIf="benefitProgramTitle" class="text-muted">{{ benefitProgramTitle }}</span>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+        <app-btn-spinner type="button" [start]="isLoading"
+            text="{{'admin.benefitProgram.voucherDownloads.btnBack'|translate}}" icon="bx bx-arrow-back"
+            btnClass="btn-secondary" (click)="onBack()">
+        </app-btn-spinner>
+    </div>
+</div>
+
+<app-card>
+    <app-card-header>
+        {{'admin.benefitProgram.voucherDownloads.cardTitle'|translate}}
+    </app-card-header>
+
+    <app-card-content>
+        <!-- Error State -->
+        <div *ngIf="hasError && !isLoading" class="alert alert-danger alert-dismissible fade show mb-3" role="alert">
+            <i class="bx bx-error-circle me-2"></i>
+            <strong>{{'admin.benefitProgram.voucherDownloads.error.title'|translate}}</strong> {{ errorMessage }}
+            <button type="button" class="btn btn-sm btn-outline-danger ms-3" (click)="onRetry()">
+                <i class="bx bx-refresh me-1"></i> {{'admin.benefitProgram.voucherDownloads.btnRetry'|translate}}
+            </button>
+        </div>
+
+        <!-- Filters -->
+        <form [formGroup]="filterForm" class="mb-4">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label for="statusFilter"
+                        class="form-label">{{'admin.benefitProgram.voucherDownloads.filter.status'|translate}}</label>
+                    <select id="statusFilter" class="form-select" formControlName="status">
+                        <option [value]="null">{{'admin.benefitProgram.voucherDownloads.filter.allStatuses'|translate}}
+                        </option>
+                        <option [value]="StatusEnum.Downloaded">
+                            {{'admin.benefitProgram.voucherDownloads.status.downloaded'|translate}}</option>
+                        <option [value]="StatusEnum.Redeemed">
+                            {{'admin.benefitProgram.voucherDownloads.status.redeemed'|translate}}</option>
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <label for="dateFrom"
+                        class="form-label">{{'admin.benefitProgram.voucherDownloads.filter.dateFrom'|translate}}</label>
+                    <input type="date" id="dateFrom" class="form-control" formControlName="dateFrom">
+                </div>
+
+                <div class="col-md-3">
+                    <label for="dateTo"
+                        class="form-label">{{'admin.benefitProgram.voucherDownloads.filter.dateTo'|translate}}</label>
+                    <input type="date" id="dateTo" class="form-control" formControlName="dateTo">
+                </div>
+            </div>
+
+            <div class="row mt-3">
+                <div class="col-12 d-flex justify-content-end gap-2">
+                    <button type="button" class="btn btn-link d-flex align-items-center" (click)="onResetFilters()"
+                        [disabled]="!hasActiveFilters || isLoading">
+                        <i class="bx bx-reset me-2 fs-5"></i>
+                        {{'admin.benefitProgram.voucherDownloads.btnReset'|translate}}
+                    </button>
+                    <app-btn-spinner type="button" [start]="isSearching"
+                        text="{{'admin.benefitProgram.voucherDownloads.btnSearch'|translate}}" icon="bx bx-search-alt-2"
+                        (click)="onSearch()">
+                    </app-btn-spinner>
+                </div>
+            </div>
+        </form>
+
+        <div class="table-responsive position-relative">
+            <table class="table">
+                <thead class="sticky-header">
+                    <tr>
+                        <th>
+                            #
+                        </th>
+                        <th>
+                            {{'admin.benefitProgram.voucherDownloads.table.code'|translate}}
+                        </th>
+                        <th>
+                            {{'admin.benefitProgram.voucherDownloads.table.user'|translate}}
+                        </th>
+                        <th>{{'admin.benefitProgram.voucherDownloads.table.icNo'|translate}}</th>
+                        <th>{{'admin.benefitProgram.voucherDownloads.table.militaryNo'|translate}}</th>
+                        <th class="sortable" (click)="onSort('status')">
+                            {{'admin.benefitProgram.voucherDownloads.table.status'|translate}} <i
+                                [class]="getSortIcon('status')"></i>
+                        </th>
+                        <th class="sortable" (click)="onSort('issuedAt')">
+                            {{'admin.benefitProgram.voucherDownloads.table.issuedAt'|translate}} <i
+                                [class]="getSortIcon('issuedAt')"></i>
+                        </th>
+                        <th class="sortable" (click)="onSort('expiresAt')">
+                            {{'admin.benefitProgram.voucherDownloads.table.expiresAt'|translate}} <i
+                                [class]="getSortIcon('expiresAt')"></i>
+                        </th>
+                        <th class="sortable" (click)="onSort('redeemedAt')">
+                            {{'admin.benefitProgram.voucherDownloads.table.redeemedAt'|translate}} <i
+                                [class]="getSortIcon('redeemedAt')"></i>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody *ngIf="!isLoading">
+                    <tr *ngFor="let item of page?.content; let i = index">
+                        <td>{{ (currentPage - 1) * pageSize + i + 1 }}</td>
+                        <td>
+                            <code class="text-primary">{{ item.code || 'N/A' }}</code>
+                        </td>
+                        <td>
+                            <div class="d-flex flex-column">
+                                <span class="fw-semibold">{{ item.userName || 'N/A' }}</span>
+                                <small class="text-muted">{{ item.userEmail || '' }}</small>
+                            </div>
+                        </td>
+                        <td>{{ item.userIcNo || 'N/A' }}</td>
+                        <td>{{ item.userMilitaryNo || 'N/A' }}</td>
+                        <td>
+                            <span class="badge rounded-pill fixed-badge" [ngClass]="getStatusBadgeClass(item.status)">
+                                {{ item.status || 'Unknown' }}
+                            </span>
+                            <span *ngIf="item.expired"
+                                class="badge bg-danger ms-1">{{'admin.benefitProgram.voucherDownloads.badge.expired'|translate}}</span>
+                        </td>
+                        <td>{{ item.issuedAt ? (item.issuedAt | date: 'dd/MM/yyyy HH:mm') : 'N/A' }}</td>
+                        <td [ngClass]="getExpiryStatusClass(item)">
+                            {{ item.expiresAt ? (item.expiresAt | date: 'dd/MM/yyyy HH:mm') : 'N/A' }}
+                        </td>
+                        <td>{{ item.redeemedAt ? (item.redeemedAt | date: 'dd/MM/yyyy HH:mm') : '-' }}</td>
+                    </tr>
+
+                    <!-- Empty State -->
+                    <tr *ngIf="isEmpty">
+                        <td colspan="9" class="text-center py-5">
+                            <div class="empty-state">
+                                <i class="bx bx-inbox bx-lg text-muted mb-3"></i>
+                                <p class="text-muted mb-0">
+                                    {{ hasActiveFilters ?
+                                    ('admin.benefitProgram.voucherDownloads.empty.filtered'|translate) :
+                                    ('admin.benefitProgram.voucherDownloads.empty.noData'|translate) }}
+                                </p>
+                                <button *ngIf="hasActiveFilters" type="button" class="btn btn-sm btn-link"
+                                    (click)="onResetFilters()">
+                                    {{'admin.benefitProgram.voucherDownloads.btnClearFilters'|translate}}
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            @if (isLoading) {
+            <app-spinner [start]="isLoading"></app-spinner>
+            }
+        </div>
+
+        <div class="row mt-3" *ngIf="page && !isEmpty">
+            <div class="col-12">
+                <div class="row g-3">
+                    <div class="col-12 col-lg-8">
+                        <div class="d-flex flex-column flex-sm-row align-items-start align-items-sm-center gap-2 gap-sm-3">
+                            <div class="d-flex align-items-center gap-2">
+                                <label class="me-2 mb-0 text-nowrap">{{'admin.benefitProgram.voucherDownloads.itemsPerPage'|translate}}:</label>
+                                <select class="form-select w-auto" [(ngModel)]="pageSize" (change)="onPageSizeChange()">
+                                    <option *ngFor="let size of pageSizes" [value]="size">{{ size }}</option>
+                                </select>
+                            </div>
+
+                            <span class="text-muted small" *ngIf="page">
+                                {{'admin.benefitProgram.voucherDownloads.showing'|translate}} {{ (currentPage - 1) * pageSize + 1 }}
+                                {{'admin.benefitProgram.voucherDownloads.to'|translate}}
+                                {{ Math.min(currentPage * pageSize, page.totalElements || 0) }}
+                                {{'admin.benefitProgram.voucherDownloads.of'|translate}}
+                                {{ page.totalElements || 0 }} {{'admin.benefitProgram.voucherDownloads.entries'|translate}}
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-lg-4">
+                        <div class="d-flex justify-content-center justify-content-lg-end">
+                            <ngb-pagination class="pagination-rounded mb-0"
+                                [collectionSize]="page.totalElements || 0" [(page)]="currentPage" [pageSize]="pageSize" [maxSize]="5"
+                                [rotate]="true" [boundaryLinks]="true" (pageChange)="onPageChange($event)">
+                            </ngb-pagination>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            </div>
+    </app-card-content>
+</app-card>

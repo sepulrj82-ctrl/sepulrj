@@ -1,0 +1,24 @@
+<button
+        class="btn rounded-pill w-100 d-flex align-items-center justify-content-center"
+        [ngClass]="[
+          btnClass ? btnClass : 'btn-primary',
+          (start || disabled) ? 'btn-grey-disabled' : ''
+        ]"
+        [type]="type"
+        [disabled]="start || disabled">
+
+    <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true" *ngIf="start"></span>
+    <i *ngIf="icon && !start && iconPosition === 'start'" [class]="icon" class="me-2 fs-5"></i>
+
+
+    <ng-container *ngIf="!start; else loading">
+        {{ text }}
+    </ng-container>
+
+    <i *ngIf="icon && !start && iconPosition === 'end'" [class]="icon" class="ms-2 fs-5"></i>
+
+    <ng-template #loading>
+        ...Loading
+    </ng-template>
+
+</button>

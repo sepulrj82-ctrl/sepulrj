@@ -1,0 +1,154 @@
+/* ====================================
+   E-INVITATION TABLE FIX
+   ==================================== */
+
+/* ✓ CHECKLIST 1: Remove CSS truncation for event name column */
+.col-event-name {
+  /* Remove any existing truncation */
+  white-space: normal !important;
+  word-wrap: break-word !important;
+  word-break: break-word !important;
+  overflow-wrap: break-word !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+
+  /* BALANCED width - enough space but not monopolizing table */
+  min-width: 300px;
+  max-width: 450px;
+  width: 35%; /* Balanced: enough for long names, leaves space for other columns */
+
+  /* Better readability for wrapped text */
+  line-height: 1.5;
+  vertical-align: top;
+  padding: 12px 16px;
+}
+
+/* ✓ CHECKLIST 2: Ensure responsive layout */
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.table {
+  width: 100%;
+  table-layout: auto;
+  border-collapse: collapse;
+}
+
+/* Ensure all table cells allow wrapping */
+.table td,
+.table th {
+  white-space: normal;
+  word-wrap: break-word;
+  padding: 12px 16px;
+  vertical-align: top;
+}
+
+/* Keep status badges and action buttons inline */
+.table td .badge,
+.table td .btn {
+  white-space: nowrap;
+}
+
+/* ✓ CHECKLIST 3: Responsive breakpoints for different screen sizes */
+@media screen and (max-width: 1400px) {
+  .col-event-name {
+    min-width: 280px;
+    max-width: 400px;
+    width: 33%;
+  }
+}
+
+@media screen and (max-width: 1200px) {
+  .col-event-name {
+    min-width: 250px;
+    max-width: 350px;
+    width: 32%;
+  }
+
+  .table td,
+  .table th {
+    padding: 10px 12px;
+    font-size: 14px;
+  }
+}
+
+@media screen and (max-width: 992px) {
+  .col-event-name {
+    min-width: 220px;
+    max-width: 300px;
+    width: 30%;
+  }
+
+  .table td,
+  .table th {
+    padding: 8px 10px;
+    font-size: 13px;
+  }
+}
+
+@media screen and (max-width: 768px) {
+  .table-responsive {
+    overflow-x: scroll;
+  }
+
+  .col-event-name {
+    min-width: 180px;
+    max-width: 250px;
+  }
+
+  .table td,
+  .table th {
+    padding: 8px;
+    font-size: 12px;
+  }
+}
+
+/* Optional: Add tooltip support for very long event names */
+.col-event-name[title] {
+  cursor: help;
+}
+
+/* Ensure action column stays compact */
+.table td:last-child {
+  white-space: nowrap;
+  width: 80px;
+  text-align: center;
+}
+
+/* Detail page: Prevent form inputs from breaking layout */
+.form-control,
+.form-select {
+  white-space: normal;
+  word-wrap: break-word;
+}
+
+/* Audit log table - keep compact */
+.table-sm td,
+.table-sm th {
+  white-space: normal;
+  word-wrap: break-word;
+  font-size: 0.875rem;
+}
+
+/* ✓ Testing with long names: Add hyphenation for very long words */
+.col-event-name {
+  hyphens: auto;
+  -webkit-hyphens: auto;
+  -ms-hyphens: auto;
+}
+.custom-btn {
+  background-color: var(--bs-secondary);
+  color: #FFFFFF;
+}
+
+.mw-color-info {
+  background-color: #27AAE1;
+  color: white;
+}
+
+.custom-btn {
+  background-color: var(--bs-secondary);
+  color: #FFFFFF;
+}

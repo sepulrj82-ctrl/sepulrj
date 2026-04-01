@@ -1,0 +1,264 @@
+<div class="otp-modal-backdrop" *ngIf="isVisible">
+    <div class="otp-modal position-relative p-4 rounded shadow bg-white">
+
+        <!-- Modal Header -->
+        <div class="modal-header border-0 pb-2">
+            <button type="button" class="btn-close" aria-label="Close" (click)="cancel()"></button>
+        </div>
+
+        <div class="modal-body py-2">
+
+            <div [ngSwitch]="currentStep">
+            <div *ngSwitchCase="1" class="d-flex flex-column align-items-center text-center w-100">
+
+                <!-- Validate User -->
+                <label class="section-title mb-3">Pengesahan Pengguna</label>
+
+                <ng-container *ngIf="showPasswordField === false">
+                  <label class="card-subtitle mb-2 mt-3">Pilih pengesahan melalui:</label>
+
+                    <!-- Digital ID Section -->
+                    <div class="mb-3">
+
+                        <button type="button" class="mydigitalid-btn" (click)="onMyDID()">
+                            <img src="images/logo/mydid.png" alt="MyDigitalID" />
+                        </button>
+
+                        <div class="mt-3 mb-3">
+                            <span class="text-secondary fw-bold">
+                                {{ 'auth.login.detail.or' | translate | uppercase}}
+                            </span>
+                        </div>
+
+                        <button type="button" class="mydigitalid-btn" (click)="onSelectOtp()">
+                            <span class="fw-bold">One Time PIN (OTP)</span>
+                        </button>
+                    </div>
+                </ng-container>
+
+
+                <ng-container *ngIf="showPasswordField === true">
+
+                    <div class="secure-word-box border">
+                        <h2 style="color: black">{{ currentUserDto.secureWord }}</h2>
+                    </div>
+
+                    <p class="text-secondary small fst-italic mb-2">
+                        {{ 'auth.login.detail.msgSecureWord' | translate }}
+                    </p>
+
+                    <div class="form-check mb-4">
+                        <input type="checkbox"
+                               class="form-check-input custom-bold-checkbox"
+                               id="isSecureWord"
+                               name="isSecureWord"
+                               [(ngModel)]="isSecureWord">
+                        <label class="form-check-label fw-bold" for="isSecureWord">
+                            Ya! Ini adalah kata keselamatan saya.
+                        </label>
+                    </div>
+
+
+                    <!-- Password Input -->
+                    <div class="mb-3 w-100">
+                        <label for="password" class="form-label text-start d-block">
+                            {{ 'auth.login.detail.labelPassword' | translate }}
+                        </label>
+                        <div class="input-group">
+                            <input
+                                    [type]="passwordVisible1 ? 'text' : 'password'"
+                                    class="form-control"
+                                    id="password"
+                                    name="password"
+                                    placeholder="{{ 'auth.login.detail.placeholderPassword' | translate }}"
+                                    [(ngModel)]="verifyPasswordReq.password"
+                                    [disabled]="!isSecureWord"
+                                    (keyup.enter)="validatePassword()" />
+                                <span
+                                    class="input-group-text bg-white border-start-0"
+                                    [class.disabled]="!isSecureWord"
+                                    [ngClass]="{ 'text-muted': !isSecureWord }"
+                                    [style.cursor]="isSecureWord ? 'pointer' : 'not-allowed'"
+                                    (click)="isSecureWord && (passwordVisible1 = !passwordVisible1)">
+                                      <i class="feather"
+                                         [ngClass]="passwordVisible1 ? 'icon-eye' : 'icon-eye-off'"></i>
+                                    </span>
+
+                        </div>
+
+                        <!-- Error Message -->
+                        <div class="text-danger small mt-1" *ngIf="showErrorMessage">
+                            {{ errorLoginMessage }}
+                        </div>
+                    </div>
+
+                </ng-container>
+
+
+                <!-- Buttons -->
+                <div class="d-flex justify-content-center gap-2 mt-4">
+
+                    <app-btn-process *ngIf="showPasswordField === false"
+                            type="button"
+                            text="Kembali"
+                            [btnClass]="'btn-light'"
+                            (click)="cancel()">
+                    </app-btn-process>
+
+                    <app-btn-process *ngIf="showPasswordField === true"
+                            text="Seterusnya"
+                            [start]="isSubmitting"
+                            [disabled]="verifyPasswordReq.password === '' || verifyPasswordReq.password.length < 3"
+                            (click)="validatePassword()">
+                    </app-btn-process>
+                </div>
+            </div>
+
+            <div *ngSwitchCase="2">
+
+            </div>
+
+            <div *ngSwitchCase="2">
+                <label class="section-title mb-3 mt-1 d-block text-start">
+                @if(langService.currentLocale === 'Malay') {
+                    Pilih Kaedah Penghantaran OTP
+                    } @else {
+                    Select OTP Delivery Method
+                    }
+                </label>
+
+                <div class="form-check mb-4" *ngFor="let method of otpMethods">
+                    <!-- Radio button with label -->
+                    <div class="d-flex align-items-start">
+                        <input
+                                class="form-check-input me-2"
+                                type="radio"
+                                name="otpMethod"
+                                [value]="method.value"
+                                [(ngModel)]="selectedMethod"
+                                required
+                                style="align-self: flex-start;"/>
+                        <label class="form-check-label" style="align-self: flex-start;">
+                            <span>{{ method.label }}</span>
+                        </label>
+                    </div>
+
+
+                    <!-- Status Badge -->
+                    <div class="mt-2 text-start ps-0">
+                        <!-- EMAIL badge -->
+                        <ng-container *ngIf="method.value === 'EMAIL'">
+                            <span class="badge text-bg-light d-inline-flex align-items-center"
+                                  *ngIf="!currentUserDto?.userProfile?.isEmailVerified">
+                              <i class="bx bxs-error-circle text-warning me-1"></i>
+                                {{ 'userProfile.detail.verificationMsg' | translate }}
+                            </span>
+
+                            <span class="badge text-bg-light d-inline-flex align-items-center"
+                                  *ngIf="currentUserDto?.userProfile?.isEmailVerified">
+                                 <i class="bx bxs-badge-check badge-blue me-1"></i>
+                                {{ 'userProfile.detail.verified' | translate }}
+                             </span>
+                        </ng-container>
+
+                        <!-- SMS badge -->
+                        <ng-container *ngIf="method.value === 'SMS'">
+                            <span class="badge text-bg-light d-inline-flex align-items-center"
+                                  *ngIf="!currentUserDto?.userProfile?.isPhoneVerified">
+                              <i class="bx bxs-error-circle text-warning me-1"></i>
+                                {{ 'userProfile.detail.verificationMsg' | translate }}
+                            </span>
+
+                            <span class="badge text-bg-light d-inline-flex align-items-center"
+                                  *ngIf="currentUserDto?.userProfile?.isPhoneVerified">
+                                  <i class="bx bxs-badge-check badge-blue me-1"></i>
+                                {{ 'userProfile.detail.verified' | translate }}
+                            </span>
+                        </ng-container>
+                    </div>
+
+                </div>
+
+                <div class="p-4 d-flex flex-wrap justify-content-center gap-2">
+
+                    <app-btn-process
+                            type="submit"
+                            [start]="isSubmitting"
+                            text="Hantar"
+                            icon="feather icon-send"
+                            (click)="sendOtp()"
+                            [disabled]="!selectedMethod">
+                    </app-btn-process>
+
+<!--                    <app-btn-process-->
+<!--                            type="button"-->
+<!--                            [btnClass]="'btn-light'"-->
+<!--                            text="Kembali"-->
+<!--                            (click)="cancel()">-->
+<!--                    </app-btn-process>-->
+                </div>
+
+            </div>
+
+            <div *ngSwitchCase="3">
+
+                <div class="d-flex flex-column align-items-center mt-3">
+                    <i class="feather icon-send text-secondary fs-1 me-2 mb-3 text-center"></i>
+                    <label class="card-subtitle fw-bold mb-3px text-center">Masukkan OTP (One Time PIN)</label>
+                </div>
+
+                <div class="d-flex flex-column align-items-center text-center mt-3 w-100">
+                    <div *ngIf="selectedMethod === 'EMAIL'" class="mb-3 w-100">
+                        <p *ngIf="otpEmailStatus" class="text-muted mt-2 mb-0" [innerHTML]="otpEmailMsg"></p>
+                        <p *ngIf="!otpEmailStatus" class="text-danger mt-2 mb-0"[innerHTML]="otpEmailMsg"></p>
+                    </div>
+                    <div *ngIf="selectedMethod === 'SMS'" class="mb-3 w-100">
+                        <p *ngIf="otpSmsStatus" class="text-muted p-2 mb-0" [innerHTML]="otpSmsMsg"></p>
+                        <p *ngIf="!otpSmsStatus" class="text-danger mt-2 mb-0" [innerHTML]="otpSmsMsg"></p>
+                    </div>
+                </div>
+
+                <div class="form-group mt-3px mb-3px">
+                    <div class="input-group">
+                        <input
+                                type="text"
+                                [(ngModel)]="otpCode"
+                                id="otpInput"
+                                class="form-control "
+                                maxlength="6"
+                        />
+                        <button (click)="onRequestOtp()" class="btn btn-primary text-white d-flex align-items-center"
+                                [disabled]="isTimerRunning || isRequesting">
+                            <span *ngIf="isRequesting" class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                            Hantar
+                        </button>
+                    </div>
+                </div>
+
+                <p *ngIf="isTimerRunning" class="resend-timer ">OTP tamat tempoh dalam:
+                    <span>{{ getFormattedTime() }}</span></p>
+
+                <div class="d-flex justify-content-center mt-5">
+
+<!--                    <app-btn-process-->
+<!--                            type="button"-->
+<!--                            [btnClass]="'btn-light'"-->
+<!--                            [text]="'Kembali'"-->
+<!--                            [icon]="'bx bx-x'"-->
+<!--                            (click)="cancel()">-->
+<!--                    </app-btn-process>-->
+
+                    <app-btn-process
+                            type="submit"
+                            [start]="isSubmitting"
+                            [text]="'Seterusnya'"
+                            (click)="verifyOtp()"
+                            [disabled]="!otpCode || otpCode.length < 6">
+                    </app-btn-process>
+                </div>
+            </div>
+        </div>
+
+        </div>
+    </div>
+</div>

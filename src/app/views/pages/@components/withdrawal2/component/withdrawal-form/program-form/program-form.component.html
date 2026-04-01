@@ -1,0 +1,54 @@
+<form #form="ngForm" (ngSubmit)="onSubmit()" novalidate>
+    <div class="col-md-12">
+        <div class="card border-0 shadow-md rounded-4 text-center py-4 px-3 mb-4"
+             style="background: linear-gradient(135deg, #f8f9fa, #ffffff);">
+            <div class="card-body">
+                <div class="text-uppercase text-muted small letter-spacing mb-2">
+                    {{'withdrawal2.program.totalEligibleWithdrawal'|translate}}
+                </div>
+                <h2 class="fw-bold text-primary mb-3 mt-3">
+                    {{ entitlementAmount | currency:'RM ':'symbol':'1.2-2' }}
+                </h2>
+                <p class="text-secondary small mt-2">
+                    {{'withdrawal2.program.maxMsg'|translate}}
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <!-- PROGRAM SELECT -->
+        <div class="col-md-12">
+            <label class="form-label">
+                {{'withdrawal2.program.lbl'|translate}} <span class="text-danger"> *</span> :
+            </label>
+            <select
+                    class="form-select"
+                    name="program"
+                    [(ngModel)]="selectedProgramId"
+                    required
+                    #program="ngModel"
+                    (change)="onProgramChange()"
+                    [ngClass]="{'is-invalid': (form.submitted || program.touched) && program.invalid}">
+                <option [ngValue]="null" disabled selected>{{'common.defaultSelect'|translate}}</option>
+                <option *ngFor="let prog of programList" [ngValue]="prog.id">
+                    {{ prog.code }} - {{ prog.description }}
+                </option>
+            </select>
+            <div class="text-danger small" *ngIf="(form.submitted || program.touched) && program.invalid">
+               {{'error.isRequired'|translate}}
+            </div>
+        </div>
+
+        <div class="col-md-12 mt-2">
+            <div class="alert alert-info" *ngIf="entitlementAmount > 0">
+                <strong>{{'withdrawal2.program.processAmount'|translate}}:</strong>
+                <span class="ms-2">{{ entitlementAmount | currency:'RM ':'symbol':'1.2-2' }}</span>
+            </div>
+            <div class="alert alert-warning" *ngIf="entitlementAmount === 0">
+                <strong>{{'withdrawal2.program.errorSelectProcess'|translate}}</strong>
+            </div>
+        </div>
+
+    </div>
+</form>

@@ -1,0 +1,76 @@
+<div class="d-flex justify-content-between align-items-center flex-wrap grid-margin">
+    <div>
+        <h4 class="mb-3 mb-md-0">{{'admin.roleAccess.title'|translate}}</h4>
+    </div>
+</div>
+
+<form class="forms-sample" #form="ngForm" (ngSubmit)="onSubmit(form)">
+    <div class="row" *ngIf="role">
+
+        <!-- Role Name -->
+        <div class="col-md-12 mb-3">
+            <label class="form-label">{{'admin.roleAccess.name'|translate}} : </label>
+            <input type="text" class="form-control" [(ngModel)]="role.name" name="name" #name="ngModel">
+        </div>
+
+        <!-- Permissions -->
+        <div class="col-md-12 mb-3">
+            <label class="form-label">{{'admin.roleAccess.permissions'|translate}} : </label>
+            <div class="row">
+                <div *ngFor="let group of objectKeys(groupedPermissions)">
+                    <div class="bg-light p-2 mb-2 rounded">
+                        <div class="form-check">
+                            <input
+                                    type="checkbox"
+                                    class="form-check-input"
+                                    [id]="'group_' + group"
+                                    [checked]="isGroupFullySelected(group)"
+                                    (change)="toggleGroup(group, $event)"
+                            />
+                            <label class="form-check-label fw-bold text-uppercase" [for]="'group_' + group">
+                                {{ group }}
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="row m-2">
+                        <div class="col-md-4 mb-2" *ngFor="let perm of groupedPermissions[group]; trackBy: trackByName">
+                            <div class="form-check">
+                                <input
+                                        class="form-check-input"
+                                        type="checkbox"
+                                        [id]="'perm_' + perm.name"
+                                        [value]="perm.name"
+                                        (change)="onPermissionChange($event, perm)"
+                                        [checked]="hasPermission(perm)"
+                                />
+                                <label
+                                        class="form-check-label text-truncate"
+                                        [for]="'perm_' + perm.name"
+                                        [title]="perm.name"
+                                        style="max-width: 100%; display: inline-block;"
+                                >
+                                    {{ perm.name }}
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="text-end d-flex align-items-center justify-content-center gap-2">
+        <app-btn-process
+                type="button"
+                [btnClass]="'btn-light me-2'"
+                text="{{ 'common.btnBack' | translate }}"
+                (click)="onBack()">
+        </app-btn-process>
+        <app-btn-process type="submit"
+                         [start]="isSubmitting"
+                         text="{{'admin.poi.btnUpdate'|translate}}"
+                         icon="feather icon-edit" (click)="onSubmit(form)">
+        </app-btn-process>
+    </div>
+</form>

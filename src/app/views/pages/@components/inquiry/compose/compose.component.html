@@ -1,0 +1,212 @@
+
+@if (!isLoading){
+<div>
+  <div class="d-flex align-items-center p-3 border-bottom tx-16">
+    <span class="feather icon-edit icon-md me-2"></span>
+    {{ inquiryDto?.id > 0 ? ('inquiry.reply' | translate) :  ('inquiry.newMessage' | translate) }}
+  </div>
+</div>
+    <form class="forms-sample" #form="ngForm" (ngSubmit)="onSubmit(form)">
+        <div class="p-3 pb-0" *ngIf="inquiryDto">
+
+            @if (inquiryDto.type == InquiryDto.TypeEnum.Inquiry || inquiryDto?.type == InquiryDto.TypeEnum.Complaint || inquiryDto.type == InquiryDto.TypeEnum.Inbox){
+                <div class="subject">
+                    @if (getAllowUpdateStatus()) {
+                        <div class="row g-3 mb-3">
+                            <label class="col-12 col-md-2 col-form-label">Status:</label>
+                            <div class="col-12 col-md-10">
+                                <select
+                                        class="form-select"
+                                        [(ngModel)]="tempStatus"
+                                        name="status"
+                                        required
+                                        #status="ngModel"
+                                        [ngClass]="{ 'is-invalid': (form.submitted || status.touched) && status.invalid }"
+                                >
+                                    <option value="">{{'common.dropdownDefault'|translate}}</option>
+                                    <option [value]="InquiryDto.StatusEnum.New">{{ "inquiry.status.new" | translate}}</option>
+                                    <option [value]="InquiryDto.StatusEnum.InProgress">{{ "inquiry.status.inProgress" | translate}}</option>
+                                    <option [value]="InquiryDto.StatusEnum.Resolved">{{ "inquiry.status.resolved" | translate}}</option>
+                                </select>
+                                <div *ngIf="status.invalid && (form.submitted || status.touched)" class="text-danger small">
+                                    {{'error.isSelected'|translate}}
+                                </div>
+                            </div>
+                        </div>
+                    }
+
+
+                    <div class="row mb-3">
+                        <label class="col-md-2 col-form-label"
+                               [ngClass]="{'text-danger': (form.submitted || pointOfInterest.touched) && !pointOfInterest.valid}">{{ "inquiry.pointOfInterest" | translate}}
+                            <span class="text-danger">*</span></label>
+
+                        <div class="col-md-10">
+                            <select class="form-select" [(ngModel)]="pointOfInterestId" name="pointOfInterest" required #pointOfInterest="ngModel" [ngClass]="{'is-invalid': (form.submitted || pointOfInterest.touched) && pointOfInterest.invalid}" [disabled]="uuid > 0">
+                                <option value="">{{'common.dropdownDefault'|translate}}</option>
+                                <option *ngFor="let data of poiList" [value]="data.id">
+                                    @if (this.langService.currentLocale == 'English'){
+                                        {{ data.descriptionEn | titlecase}}
+                                    } @else {
+                                        {{ data.descriptionMs | titlecase}}
+                                    }
+                                </option>
+                            </select>
+
+                            <div *ngIf="(form.submitted || pointOfInterest.touched) && pointOfInterest.invalid" class="text-danger small">
+                                {{ "common.requiredField" | translate}}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-12">
+                    <div class="mb-3">
+                        <label class="form-label visually-hidden">{{ "inquiry.description" | translate}} </label>
+
+                        <angular-editor
+                                        [(ngModel)]="messageValue"
+                                        [config]="editorConfig"
+                                        name="messageValue"
+                                        #message="ngModel"
+                        required>
+                        </angular-editor>
+
+                        <div *ngIf="(form.submitted || message.touched) && message.invalid" class="text-danger small">
+                            {{ "common.requiredField" | translate}}
+                        </div>
+                    </div>
+                </div>
+            }  @else if (inquiryDto.type == InquiryDto.TypeEnum.Feedback){
+                <div class="subject">
+                    <div class="row mb-3">
+                        <label class="col-md-2 col-form-label"
+                               [ngClass]="{'text-danger': (form.submitted || pointOfInterest.touched) && !pointOfInterest.valid}">{{ "inquiry.pointOfInterest" | translate}}
+                            <span class="text-danger">*</span></label>
+
+                        <div class="col-md-10">
+                            <select class="form-select" [(ngModel)]="pointOfInterestId" name="pointOfInterest" required #pointOfInterest="ngModel" [ngClass]="{'is-invalid': (form.submitted || pointOfInterest.touched) && pointOfInterest.invalid}" [disabled]="uuid > 0">
+                                <option value="">{{'common.dropdownDefault'|translate}}</option>
+                                <option *ngFor="let data of poiList" [value]="data.id">
+                                    @if (this.langService.currentLocale == 'English'){
+                                        {{ data.descriptionEn | titlecase}}
+                                    } @else {
+                                        {{ data.descriptionMs | titlecase}}
+                                    }
+                                </option>
+                            </select>
+
+                            <div *ngIf="(form.submitted || pointOfInterest.touched) && pointOfInterest.invalid" class="text-danger small">
+                                {{ "common.requiredField" | translate}}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="to">
+                    <div class="row mb-3 align-items-center">
+                        <label class="col-md-2 col-form-label">{{ "inquiry.rating" | translate}}:</label>
+                        <div class="col-md-10 d-flex align-items-center">
+                    <span *ngFor="let star of stars; let i = index"
+                          (click)="rate(i + 1)"
+                          class="star"
+                          [class.selected]="i < rating">
+                      ★
+                    </span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="to">
+                    <div class="row mb-3">
+                        <label class="col-md-2 col-form-label" [ngClass]="{'text-danger': (form.submitted || comment.touched) && !comment.valid}">{{ "inquiry.comment" | translate}}</label>
+                        <div class="col-md-10">
+                            <div class="mb-3">
+<!--                                <textarea class="form-control" rows="4" [(ngModel)]="messageValue" name="comment"-->
+<!--                                           #comment="ngModel" placeholder="Komen..." [ngClass]="{'is-invalid': (form.submitted || comment.touched) && comment.invalid}"></textarea>-->
+
+                                <angular-editor
+                                        [(ngModel)]="messageValue"
+                                        [config]="editorConfig"
+                                        name="messageValue"
+                                        #comment="ngModel"
+                                        required>
+                                </angular-editor>
+
+
+                                <div *ngIf="(form.submitted || comment.touched) && comment.invalid" class="text-danger small">
+                                    {{ "common.requiredField" | translate}}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+
+            <div class="col-md-12 mb-3">
+                <div class="d-flex flex-column flex-md-row gap-2">
+                    <div>
+<!--                        <label class="form-label mb-0">{{ 'inquiry.upload' | translate }}</label><br>-->
+                    </div>
+                </div>
+<!--                <input type="file" multiple="true" class="form-control w-lg-50 mt-2" (change)="onFileSelected($event)" accept=".png, .jpg, .jpeg, .webp" />-->
+
+<!--                <app-file-upload-->
+<!--                        acceptFiles="image/*,application/pdf"-->
+<!--                        [multiple]="false"-->
+<!--                        [existingFiles]="existingFiles"-->
+<!--                        (uploadResult)="getUploadResult($event)"-->
+<!--                ></app-file-upload>-->
+
+                <app-file-upload2
+                        [existingEntry]="existingFile"
+                        (uploadedEvt)="getUploadResult($event)"
+                        (removedEvt)="removeUploader()">
+                </app-file-upload2>
+
+                @if(currentUserDto.roles == UserDto.RoleEnum.RoleAdmin || currentUserDto.roles == UserDto.RoleEnum.RoleMsd) {
+<!--                <div class="container py-3">-->
+<!--                    <div class="alert alert-secondary" role="alert">-->
+<!--                        <h5 class="mb-3 fw-semibold">{{ 'common.fileUpload.requirements' | translate }}</h5>-->
+<!--                        <ul class="mb-0 ps-3">-->
+<!--                            <li>{{ "common.fileUpload.fileType" | translate }}</li>-->
+<!--                            <li>{{ "common.fileUpload.fileSize" | translate }}</li>-->
+<!--                            <li>{{ 'common.fileUpload.recommendedSize' | translate }}:-->
+<!--                                <ul class="mt-1">-->
+<!--                                    <li>{{ 'common.fileUpload.tabletResolution' | translate }}</li>-->
+<!--                                    <li>{{ 'common.fileUpload.mobileResolution' | translate }}</li>-->
+<!--                                    <li>{{ 'common.fileUpload.thumbnailResolution' | translate }}</li>-->
+<!--                                    <li>{{ 'common.fileUpload.imageTextResolution' | translate }}</li>-->
+<!--                                </ul>-->
+<!--                            </li>-->
+<!--                        </ul>-->
+<!--                    </div>-->
+<!--                </div>-->
+                } @else {
+                <div class="form-label small text-secondary align-self-center mt-2">
+                    {{ "common.fileUpload.fileType" | translate}}
+                </div>
+                <div class="form-label small text-secondary align-self-center">
+                    {{ 'common.fileUpload.fileSize' | translate }}
+                </div>
+                }
+
+                <div *ngIf="fileTooLarge" class="text-danger mt-1">
+                    {{ "inquiry.fileTooLarge" | translate}}
+                </div>
+            </div>
+
+        </div>
+        <div class="px-3">
+            <div>
+                <div class="d-flex justify-content-end gap-2">
+                    <button type="button" class="btn btn-link d-flex align-items-center me-2" (click)="onBack()"> <i class='bx bx-left-arrow-circle me-2 fs-5'></i> {{ 'common.btnCancel' | translate}}</button>
+                    <app-btn-spinner [start]="isSubmitting" type="submit" text="{{ 'common.btnSubmit' | translate}}" icon="bx bx-check" (click)="onSubmit(form)">
+                    </app-btn-spinner>
+                </div>
+            </div>
+        </div>
+    </form>
+} @else {
+    <app-spinner [start]="isLoading"></app-spinner>
+}

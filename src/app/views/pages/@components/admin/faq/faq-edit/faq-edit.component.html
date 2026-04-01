@@ -1,0 +1,239 @@
+<div class="d-flex justify-content-between align-items-center flex-wrap grid-margin">
+    <div class="d-flex justify-content-between align-items-center gap-3">
+        <h4 class="mb-3 mb-md-0">{{ "admin.faq.title" | translate }}</h4>
+    </div>
+</div>
+
+<form #form="ngForm" (ngSubmit)="onSubmit(form)">
+    <app-card [isLoading]="isLoading">
+        <app-card-content>
+            <div class="row" *ngIf="faqDto">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label col-form-label">
+                        {{ "admin.faq.list.category" | translate }} :
+                    </label>
+
+                    <select
+                            class="form-select"
+                            [(ngModel)]="pointOfInterestId"
+                            name="pointOfInterestId"
+                            #pointOfInterestIdModel="ngModel"
+                            required
+                            (change)="onPoiChange()"
+                            [ngClass]="{
+              'is-invalid':
+                (form.submitted || pointOfInterestIdModel.touched) &&
+                pointOfInterestIdModel.invalid
+            }"
+                    >
+                        <option [ngValue]="null">Sila Pilih</option>
+                        <option *ngFor="let data of poiList" [ngValue]="data.id">
+                            @if (langService.currentLocale === 'Malay') {
+                                {{ data.descriptionMs | titlecase }}
+                            } @else {
+                                {{ data.descriptionEn | titlecase }}
+                            }
+                        </option>
+                    </select>
+
+                    <div
+                            *ngIf="
+              (form.submitted || pointOfInterestIdModel.touched) &&
+              pointOfInterestIdModel.invalid
+            "
+                            class="text-danger small"
+                    >
+                        {{ "common.isRequired" | translate }}
+                    </div>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label class="form-label col-form-label">
+                        {{ "admin.faq.list.subcategory" | translate }} :
+                    </label>
+
+                    <select
+                            class="form-select"
+                            [(ngModel)]="subcategoryId"
+                            name="subcategoryId"
+                            #subcategoryIdModel="ngModel"
+                            required
+                            [disabled]="!pointOfInterestId || isSubLoading"
+                            [ngClass]="{
+              'is-invalid':
+                (form.submitted || subcategoryIdModel.touched) &&
+                subcategoryIdModel.invalid
+            }"
+                    >
+                        <option [ngValue]="null">Sila Pilih</option>
+                        <option *ngFor="let s of subcategoryList" [ngValue]="s.id">
+                            @if (langService.currentLocale === 'Malay') {
+                                {{ s.descriptionMs | titlecase }}
+                            } @else {
+                                {{ s.descriptionEn | titlecase }}
+                            }
+                        </option>
+                    </select>
+
+                    <div
+                            *ngIf="
+              (form.submitted || subcategoryIdModel.touched) &&
+              subcategoryIdModel.invalid
+            "
+                            class="text-danger small"
+                    >
+                        {{ "common.isRequired" | translate }}
+                    </div>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label class="form-label col-form-label">Platform :</label>
+                    <select
+                            class="form-select"
+                            [(ngModel)]="faqDto.displayPlatform"
+                            name="displayPlatform"
+                            #displayPlatform="ngModel"
+                            required
+                            [ngClass]="{
+              'is-invalid':
+                (form.submitted || displayPlatform.touched) &&
+                displayPlatform.invalid
+            }"
+                    >
+                        <option *ngFor="let option of platformOptions" [value]="option.value">
+                            {{ option.label }}
+                        </option>
+                    </select>
+                    <div
+                            *ngIf="
+              (form.submitted || displayPlatform.touched) &&
+              displayPlatform.invalid
+            "
+                            class="text-danger small"
+                    >
+                        {{ "common.isRequired" | translate }}
+                    </div>
+                </div>
+
+                <div class="col-md-12 mb-3">
+                    <label class="form-label col-form-label">
+                        {{ "admin.faq.list.col1" | translate }} :
+                    </label>
+                    <angular-editor
+                            id="questionMy"
+                            [(ngModel)]="faqDto.questionMy"
+                            [config]="editorConfig"
+                            name="questionMy"
+                            #questionMy="ngModel"
+                            required
+                            [ngClass]="{
+              'is-invalid': (form.submitted || questionMy.touched) && questionMy.invalid
+            }"
+                    ></angular-editor>
+                    <div
+                            *ngIf="
+              (form.submitted || questionMy.touched) && questionMy.invalid
+            "
+                            class="text-danger small"
+                    >
+                        {{ "common.isRequired" | translate }}
+                    </div>
+                </div>
+
+                <div class="col-md-12 mb-3">
+                    <label class="form-label col-form-label">
+                        {{ "admin.faq.list.col2" | translate }} :
+                    </label>
+                    <angular-editor
+                            id="answerMy"
+                            [(ngModel)]="faqDto.answerMy"
+                            [config]="editorConfig"
+                            name="answerMy"
+                            #answerMy="ngModel"
+                            required
+                            [ngClass]="{
+              'is-invalid': (form.submitted || answerMy.touched) && answerMy.invalid
+            }"
+                    ></angular-editor>
+                    <div
+                            *ngIf="
+              (form.submitted || answerMy.touched) && answerMy.invalid
+            "
+                            class="text-danger small"
+                    >
+                        {{ "common.isRequired" | translate }}
+                    </div>
+                </div>
+
+                <div class="col-md-12 mb-3">
+                    <label class="form-label col-form-label">
+                        {{ "admin.faq.list.col3" | translate }} :
+                    </label>
+                    <angular-editor
+                            id="questionEn"
+                            [(ngModel)]="faqDto.questionEn"
+                            [config]="editorConfig"
+                            name="questionEn"
+                            #questionEn="ngModel"
+                            required
+                            [ngClass]="{
+              'is-invalid': (form.submitted || questionEn.touched) && questionEn.invalid
+            }"
+                    ></angular-editor>
+                    <div
+                            *ngIf="
+              (form.submitted || questionEn.touched) && questionEn.invalid
+            "
+                            class="text-danger small"
+                    >
+                        {{ "common.isRequired" | translate }}
+                    </div>
+                </div>
+
+                <div class="col-md-12 mb-3">
+                    <label class="form-label col-form-label">
+                        {{ "admin.faq.list.col4" | translate }} :
+                    </label>
+                    <angular-editor
+                            id="answerEn"
+                            [(ngModel)]="faqDto.answerEn"
+                            [config]="editorConfig"
+                            name="answerEn"
+                            #answerEn="ngModel"
+                            required
+                            [ngClass]="{
+              'is-invalid': (form.submitted || answerEn.touched) && answerEn.invalid
+            }"
+                    ></angular-editor>
+                    <div
+                            *ngIf="
+              (form.submitted || answerEn.touched) && answerEn.invalid
+            "
+                            class="text-danger small"
+                    >
+                        {{ "common.isRequired" | translate }}
+                    </div>
+                </div>
+            </div>
+        </app-card-content>
+
+        <app-card-footer>
+            <div class="text-end d-flex align-items-center justify-content-center gap-2">
+                <app-btn-process
+                        type="button"
+                        [btnClass]="'btn-light'"
+                        [text]="'common.btnBack' | translate"
+                        (click)="onBack()"
+                ></app-btn-process>
+
+                <app-btn-process
+                        type="submit"
+                        [start]="isSubmitting"
+                        [text]="(isEditMode ? 'common.btnUpdate' : 'common.btnCreate') | translate"
+                        [icon]="'bx bx-edit'"
+                        (click)="onSubmit(form)"
+                ></app-btn-process>
+            </div>
+        </app-card-footer>
+    </app-card>
+</form>

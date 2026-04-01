@@ -1,0 +1,176 @@
+/* e-appointment-tracker.component.scss */
+
+$primary: #2e378e;
+$muted: #6c757d;
+$line-grey: #d7d7d7;
+$text-grey: #9ca3af;
+
+.tracker-title {
+  font-weight: 700;
+}
+
+/* container for all steps */
+.timeline1 {
+  padding-top: 0.35rem;
+}
+
+/* one row per step */
+.timeline-item {
+  padding: 0.35rem 0;
+}
+
+/* left labels */
+.step-label {
+  font-weight: 700;
+  line-height: 1.2;
+  transition: color 0.2s ease;
+}
+
+.step-done,
+.step-current {
+  color: #111827;
+}
+
+.step-pending {
+  color: $text-grey;
+}
+
+/* right dates */
+.timeline-date {
+  font-size: 0.85rem;
+  transition: color 0.2s ease;
+}
+
+.date-done,
+.date-current {
+  color: $muted;
+}
+
+.date-pending {
+  color: $text-grey;
+}
+
+/* =========================================
+   Center column: CONNECTED LINE + DOT (NO GRADIENT)
+   ::before = base grey line
+   ::after  = blue overlay (progress)
+========================================= */
+.timeline-point-wrapper {
+  position: relative;
+  width: 18px;
+  min-height: 80px; /* controls vertical spacing between dots */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* base line (grey) */
+.timeline-point-wrapper::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 2px;
+  top: -18px;
+  bottom: -18px;
+  background-color: $line-grey;
+  z-index: 0;
+}
+
+/* progress line (blue overlay) */
+.timeline-point-wrapper::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 2px;
+  top: -18px;
+  height: 0; /* default none */
+  background-color: $primary;
+  z-index: 1;
+}
+
+/* trim line above first dot (apply to both lines) */
+.timeline-point-wrapper.is-first::before,
+.timeline-point-wrapper.is-first::after {
+  top: calc(50% + 10px);
+}
+
+/* trim line below last dot (grey base only) */
+.timeline-point-wrapper.is-last::before {
+  bottom: calc(50% + 10px);
+}
+
+/* DONE: overlay covers entire line */
+.timeline-point-wrapper.fill-full::after {
+  height: calc(100% + 36px); /* wrapper height + (18px top + 18px bottom) */
+}
+
+/* CURRENT: overlay covers from top to dot center */
+.timeline-point-wrapper.fill-top::after {
+  height: calc(50% + 18px); /* to dot center + top extension */
+}
+
+/* dots */
+.timeline-dot {
+  position: relative;
+  z-index: 2; /* sits above both lines */
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  transition: all 0.2s ease;
+  background-clip: padding-box;
+}
+
+/* pending dot */
+.dot-pending {
+  background-color: $line-grey;
+}
+
+/* active dot (done/current share same style) */
+.dot-active {
+  background-color: $primary;
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 0 2px $primary;
+}
+
+/* =========================================
+   Card height handling (no huge spacing)
+========================================= */
+.tracker-card {
+  height: 100%;
+
+  .tracker-body {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .timeline1 {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem; /* control spacing between steps */
+    padding-top: 1rem;
+    padding-bottom: 1rem;
+    justify-content: flex-start;
+  }
+
+  .timeline-item {
+    padding: 0.35rem 0;
+  }
+}
+
+/* small tweak for mobile */
+@media (max-width: 576px) {
+  .step-label {
+    font-size: 0.9rem;
+  }
+
+  .timeline-date {
+    font-size: 0.8rem;
+  }
+
+  .timeline-point-wrapper {
+    min-height: 64px; /* slightly tighter on mobile */
+  }
+}

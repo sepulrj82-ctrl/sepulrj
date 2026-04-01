@@ -1,0 +1,58 @@
+
+<div class="d-flex align-items-center justify-content-between p-3 border-bottom tx-16">
+    <div class="d-flex align-items-center">
+        <h4>{{ 'userProfile.account.title' | translate }}</h4>
+    </div>
+</div>
+
+@if (!isLoading){
+
+    <div class="alert alert-primary" role="alert">
+        {{ 'userProfile.account.disclaimer' | translate }}
+    </div>
+
+    <div class="p-4">
+        <div class="row">
+            <div class="col-md-4">
+                <div class="mb-4">
+                    <label class="form-label">{{ 'userProfile.account.firstContributionDate' | translate }} : </label>
+                    <div class="text-secondary">{{ (this.contributorAccount.firstContributionDate | date:'dd/MM/yyyy') || '-' }}</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="mb-4">
+                    <label class="form-label">{{ 'userProfile.account.lastContributionDate' | translate }} : </label>
+                    <div class="text-secondary"> {{ (this.contributorAccount.lastContributionDate  | date:'dd/MM/yyyy') || '-' }}</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="mb-4">
+                    <label class="form-label">{{ 'userProfile.account.contributionDuration' | translate }} : </label>
+                    <div class="text-secondary">{{ (getYearsMonths(this.contributorAccount.contributionDuration) || '-' | uppercase)}}</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="mb-4">
+                    <label class="form-label">{{ 'userProfile.account.accountCreatedDate' | translate }} : </label>
+                    <div class="text-secondary">{{ (this.contributorAccount.accountCreatedDate | date:'dd/MM/yyyy') || '-' }}</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="mb-4">
+                    <label class="form-label">{{ 'userProfile.account.accountClosedDate' | translate }} : </label>
+                    <div class="text-secondary">{{ (this.contributorAccount.accountClosedDate | date:'dd/MM/yyyy') || '-' }}</div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="mb-4">
+                    <label class="form-label">{{ 'userProfile.account.accountDormantDate' | translate }} : </label>
+                    <div class="text-secondary">{{ (this.contributorAccount.accountDormantDate | date:'dd/MM/yyyy') || '-' }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+} @else {
+    <app-spinner [start]="isLoading"></app-spinner>
+}

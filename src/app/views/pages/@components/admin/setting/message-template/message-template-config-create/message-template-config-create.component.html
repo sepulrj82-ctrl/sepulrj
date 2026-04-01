@@ -1,0 +1,83 @@
+<div class="d-flex justify-content-between align-items-center flex-wrap grid-margin">
+    <div>
+        <h4 class="mb-3 mb-md-0">{{'admin.msgTemplate.title'|translate}}</h4>
+    </div>
+
+</div>
+<form class="forms-sample" #form="ngForm" (ngSubmit)="onSubmit(form)">
+    <div class="row" *ngIf="messageTemplateConfig">
+
+        <div class="col-md-12 mb-3">
+            <label class="form-label">{{'admin.msgTemplate.code'|translate}} : </label>
+            <input [disabled]="messageTemplateConfig.isDefault" type="text" class="form-control" [(ngModel)]="messageTemplateConfig.code" name="code" #code="ngModel">
+        </div>
+
+        <div class="col-md-12 mb-3">
+            <label class="form-label" [ngClass]="{'text-danger': (form.submitted || description.touched) && !description.valid}">
+                {{'admin.msgTemplate.desc'|translate}} <span class="text-danger">*</span> : </label>
+            <input type="text" class="form-control" [(ngModel)]="messageTemplateConfig.description" name="description" required #description="ngModel" [ngClass]="{'is-invalid': (form.submitted || description.touched) && description.invalid}">
+            <div *ngIf="(form.submitted || description.touched) && description.invalid" class="text-danger small" >
+                {{'error.isRequired'|translate}}
+            </div>
+        </div>
+
+        <div class="col-md-12 mb-3">
+            <label class="form-label col-form-label">{{'admin.msgTemplate.body'|translate}} : </label>
+            <angular-editor
+                    id="msgBodyMs"
+                    [(ngModel)]="messageTemplateConfig.msgBodyMs"
+                    name="msgBodyMs"
+                    [config]="editorConfig"
+                    #msgBodyMs="ngModel"
+                    [ngClass]="{'is-invalid': (form.submitted || msgBodyMs.touched) && msgBodyMs.invalid}">
+            </angular-editor>
+
+            <div *ngIf="(form.submitted || msgBodyMs.touched) && msgBodyMs.invalid" class="text-danger small">
+                {{'error.isRequired'|translate}}
+            </div>
+        </div>
+
+        <h6 class="text-subtitle mb-3" style="font-style: italic">{{'contactUs.otherLanguage'|translate}} (English)</h6>
+
+        <div class="col-md-12 mb-3">
+            <label class="form-label col-form-label">{{'admin.msgTemplate.body'|translate}} : </label>
+            <angular-editor
+                    id="smsBodyEn"
+                    [(ngModel)]="messageTemplateConfig.msgBodyEn"
+                    [config]="editorConfig"
+                    name="smsBodyEn"
+                    #smsBodyEn="ngModel"
+                    [ngClass]="{'is-invalid': (form.submitted || smsBodyEn.touched) && smsBodyEn.invalid}">
+            </angular-editor>
+
+            <div *ngIf="(form.submitted || smsBodyEn.touched) && smsBodyEn.invalid" class="text-danger small">
+                {{'error.isRequired'|translate}}
+            </div>
+        </div>
+
+    </div>
+
+    <div class="text-end d-flex align-items-center justify-content-center gap-2">
+        <app-btn-process
+                type="button"
+                [btnClass]="'btn-light me-2'"
+                text="{{ 'admin.emailTemplate.btnBack' | translate }}"
+                (click)="onBack()">
+        </app-btn-process>
+
+        <app-btn-process
+                type="submit"
+                class="ms-2"
+                [icon]="'bx bx-edit'"
+                [start]="isSubmitting"
+                text="{{ 'admin.emailTemplate.btnUpdate' | translate }}"
+                (click)="onSubmit(form)"
+                >
+        </app-btn-process>
+    </div>
+
+</form>
+
+
+<app-test-sms #testEmailModal [smsCode]="messageTemplateConfig?.code" (smsSubmitted)="handleTestSms($event)" (cancelled)="handleTestSmsCancel()">
+</app-test-sms>

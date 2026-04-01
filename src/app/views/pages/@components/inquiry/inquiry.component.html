@@ -1,0 +1,121 @@
+<div class="row inbox-wrapper">
+  <div class="col-lg-12">
+    <div class="card">
+      <div class="card-body ">
+        <div class="row">
+          <div class="col-lg-3 border-end-lg">
+            <div class="d-flex align-items-center justify-content-between">
+              <button class="navbar-toggle btn btn-icon border d-inline-flex d-lg-none" type="button" (click)="isAsideNavCollapsed = !isAsideNavCollapsed" [attr.aria-expanded]="!isAsideNavCollapsed" aria-controls="asideNav">
+                <i class="feather icon-chevron-down"></i>
+              </button>
+              <div class="order-first">
+                <h4>
+                    <span *ngIf="this.typeEnum == TypeEnum.Inquiry">{{ 'inquiry.title' | translate }}</span>
+                    <span *ngIf="this.typeEnum == TypeEnum.Feedback">{{ 'inquiry.feedback' | translate }}</span>
+                    <span *ngIf="this.typeEnum == TypeEnum.Complaint">{{ 'inquiry.complaint' | translate }}</span>
+                    <span *ngIf="this.typeEnum == TypeEnum.Inbox">{{ 'inquiry.inbox.title' | translate }}</span>
+                </h4>
+              </div>
+            </div>
+
+              <div class="d-grid my-3">
+                  @if (userDto.roles == UserDto.RoleEnum.RoleContributor) {
+                      <a class="btn custom-btn d-flex align-items-center justify-content-center" (click)="onBack()"
+                         *ngIf="getIsBack()">
+                          <i class='bx bx-arrow-back me-2' ></i> {{ 'inquiry.back' | translate }}
+                      </a>
+                      <a class="btn custom-btn d-flex align-items-center justify-content-center" (click)="onCompose()"
+                         *ngIf="getIsRead()">
+                          <i class='bx bx-edit me-2' ></i> {{ 'inquiry.compose' | translate }}
+                      </a>
+                  }
+              </div>
+
+            <div class="email-aside-nav" id="asideNav" [ngbCollapse]="isAsideNavCollapsed">
+                <ul class="nav flex-column">
+
+                    <li class="nav-item" [ngClass]="{ 'active': isInquiryTypeActive(InquiryDto.TypeEnum.Inbox) }">
+                        <a class="nav-link d-flex align-items-center"
+                           routerLinkActive="active"
+                           (click)="onInbox($event, InquiryDto.TypeEnum.Inbox)">
+                            {{ 'inquiry.inbox.title' | translate }}
+
+                            <span
+                                    class="badge fw-bolder ms-auto"
+                                    [ngClass]="{
+                                'bg-danger': isInquiryTypeActive(InquiryDto.TypeEnum.Inbox),
+                                'bg-warning': !isInquiryTypeActive(InquiryDto.TypeEnum.Inbox),
+                                'pulse': countInbox > 0
+                              }">
+                              {{ countInbox }}
+                            </span>
+
+
+                        </a>
+                    </li>
+
+                    @if (userDto.roles == UserDto.RoleEnum.RoleAdmin || userDto.roles == UserDto.RoleEnum.RoleMsd) {
+
+                        <li class="nav-item" [ngClass]="{ 'active': isInquiryTypeActive(InquiryDto.TypeEnum.Inquiry) }">
+                            <a class="nav-link d-flex align-items-center"
+                               routerLinkActive="active"
+                               (click)="onInbox($event, InquiryDto.TypeEnum.Inquiry)">
+                                {{ 'inquiry.title' | translate }}
+
+                                <span
+                                        class="badge fw-bolder ms-auto"
+                                        [ngClass]="{
+                                'bg-danger': isInquiryTypeActive(InquiryDto.TypeEnum.Inquiry),
+                                'bg-warning': !isInquiryTypeActive(InquiryDto.TypeEnum.Inquiry),
+                                'pulse': countInquiry > 0
+                              }">
+                              {{ countInquiry }}
+                            </span>
+                            </a>
+                        </li>
+
+                        <li class="nav-item" [ngClass]="{ 'active': isInquiryTypeActive(InquiryDto.TypeEnum.Complaint) }">
+                            <a class="nav-link d-flex align-items-center"
+                               routerLinkActive="active"
+                               (click)="onInbox($event, InquiryDto.TypeEnum.Complaint)">
+                                {{ 'inquiry.complaint' | translate }}
+                                <span class="badge fw-bolder ms-auto"
+                                    [ngClass]="{
+                                    'bg-danger': isInquiryTypeActive(InquiryDto.TypeEnum.Complaint),
+                                    'bg-warning': !isInquiryTypeActive(InquiryDto.TypeEnum.Complaint),
+                                    'pulse': countComplaint > 0
+                                  }">
+                                  {{ countComplaint }}
+                                </span>
+                            </a>
+                        </li>
+
+                        <li class="nav-item" [ngClass]="{ 'active': isInquiryTypeActive(InquiryDto.TypeEnum.Feedback) }">
+                            <a class="nav-link d-flex align-items-center"
+                               routerLinkActive="active"
+                               (click)="onInbox($event, InquiryDto.TypeEnum.Feedback)">
+                                {{ 'inquiry.feedback' | translate }}
+                                <span
+                                        class="badge fw-bolder ms-auto"
+                                        [ngClass]="{
+                                    'bg-danger': isInquiryTypeActive(InquiryDto.TypeEnum.Feedback),
+                                    'bg-warning': !isInquiryTypeActive(InquiryDto.TypeEnum.Feedback),
+                                    'pulse': countFeedback > 0
+                                  }">
+                                  {{ countFeedback }}
+                                </span>
+                            </a>
+                        </li>
+                    }
+                </ul>
+
+            </div>
+          </div>
+          <div class="col-lg-9">
+            <router-outlet></router-outlet>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

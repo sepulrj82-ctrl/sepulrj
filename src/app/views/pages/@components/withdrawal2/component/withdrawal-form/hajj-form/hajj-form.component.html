@@ -1,0 +1,48 @@
+<form #form="ngForm" (ngSubmit)="onSubmit()" novalidate>
+
+    <div class="row g-3">
+        <div class="col-md-12">
+            <label class="form-label" [ngClass]="{'text-danger': (form.submitted || offerLetterDate.touched) && !offerLetterDate.valid}">
+                {{'withdrawal2.hajj.offerLetterDate'|translate}} <span class="text-danger">*</span> : </label>
+<!--            <input type="date" class="form-control" [(ngModel)]="withdrawalDto.verifiedDate"-->
+<!--                   [min]="minDate"-->
+<!--                   [max]="maxDate"-->
+<!--                   [ngModel]="withdrawalDto.verifiedDate | date:'yyyy-MM-dd'" name="offerLetterDate" required #offerLetterDate="ngModel" [ngClass]="{'is-invalid': (form.submitted || offerLetterDate.touched) && offerLetterDate.invalid}"/>-->
+
+            <input
+                    class="form-control"
+                    ngbDatepicker
+                    #d="ngbDatepicker"
+                    [(ngModel)]="verifiedDateStruct"
+                    [minDate]="minDateStruct"
+                    [maxDate]="maxDateStruct"
+                    placeholder="dd/MM/yyyy"
+                    (click)="d.toggle()"
+                    name="offerLetterDate"
+                    required
+                    #offerLetterDate="ngModel"
+            />
+
+            <div *ngIf="(form.submitted || offerLetterDate.touched) && offerLetterDate.invalid" class="text-danger small">
+                {{'common.requiredField' | translate}}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-12">
+        <div class="card border-0 shadow-md rounded-4 text-center py-4 px-3 mb-4" style="background: linear-gradient(135deg, #f8f9fa, #ffffff);">
+            <div class="card-body">
+                <div class="text-uppercase text-muted small letter-spacing mb-2">
+                    {{'withdrawal2.hajj.totalEligibleWithdrawal'|translate}}
+                </div>
+                <h2 class="fw-bold text-primary mb-3 mt-3">
+                    {{ this.entitlementAmount | currency:'RM ':'symbol':'1.2-2' }}
+                </h2>
+                <p class="text-secondary small mt-2">
+                    {{'withdrawal2.hajj.maxMsg'|translate}}
+                </p>
+            </div>
+        </div>
+    </div>
+
+</form>

@@ -1,0 +1,156 @@
+.sticky-nav {
+  position: sticky;
+  top: 0;
+  z-index: 999; /* keeps it above other elements */
+}
+
+.custom-logo {
+  height: 45px !important;              // Adjust as needed
+  width: auto;
+  margin-bottom: 0px;         // Space between logo and text
+  margin-right: 5px;
+}
+
+.mywira {
+  font-family: Arial, sans-serif;
+  font-size: 14px;
+  font-weight: bold;
+  color: #FFFFFF;
+}
+
+
+.wira {
+  font-weight: normal;
+  letter-spacing: 0.05em;
+}
+
+.custom-second-logo {
+  height: 20px;
+  margin-right: 8px;
+}
+
+.w-30px {
+  width: 30px;
+  height: 30px;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.bg-ltat {
+  //background-image: linear-gradient(to right, #27AAE1, #2E378E, #ED1F24);
+  background-image: linear-gradient(to right, #2E378E, #27AAE1);
+}
+
+.white-bars span {
+  display: block;
+  height: 2px;
+  width: 20px;
+  background-color: white;
+  margin: 4px 0;
+}
+
+// Fix for disappearing submenu issue - DESKTOP ONLY
+@media (min-width: 992px) {
+  .bottom-navbar {
+    .nav-item {
+      position: relative;
+      
+      // Ensure submenu stays visible when hovering on desktop
+      &:hover {
+        .submenu {
+          display: block !important;
+          visibility: visible;
+          opacity: 1;
+        }
+      }
+      
+      // Keep existing mobile click behavior
+      &.show-submenu {
+        .submenu {
+          display: block !important;
+          visibility: visible;
+          opacity: 1;
+        }
+      }
+    }
+
+    .submenu {
+      transition: opacity 0.2s ease-in-out, visibility 0.2s ease-in-out;
+      
+      // Create invisible bridge to prevent gap issues - desktop only
+      &::before {
+        content: '';
+        position: absolute;
+        bottom: 100%;
+        left: 0;
+        right: 0;
+        height: 10px;
+        background: transparent;
+      }
+    }
+
+    // Special handling for mega menu
+    .mega-menu {
+      .submenu {
+        &::before {
+          height: 15px; // Slightly larger for mega menus
+        }
+      }
+    }
+
+    // Ensure smooth hover state on desktop
+    .nav-item:hover .submenu {
+      display: block !important;
+      visibility: visible;
+      opacity: 1;
+      pointer-events: auto;
+    }
+  }
+}
+
+
+.navbar-toggle {
+  border: none;
+  background: transparent;
+  //font-size: 1.5rem;
+  margin-right: 1rem;
+  cursor: pointer;
+  display: none;
+}
+
+@media (max-width: 991.98px) {
+  .navbar-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
+
+:host {
+  position: sticky;
+  top: 0;
+  z-index: 1100;
+  display: block;
+}
+
+.horizontal-menu {
+  background: #0f3c97;
+}
+
+.horizontal-menu .menu-header-bg {
+  background-color: #ffffff;
+  box-shadow: 0 1px 3px rgba(0,0,0,.06); /* subtle line/shadow */
+}
+
+/* remove extra navbar padding so it looks tight like your screenshot */
+.horizontal-menu .navbar {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+/* optional: make menu sticky under the blue top bar */
+.horizontal-menu {
+  position: sticky;
+  top: 64px;         /* height of your blue header */
+  z-index: 1000;
+}

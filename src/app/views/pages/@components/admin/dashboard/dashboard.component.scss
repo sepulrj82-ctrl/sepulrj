@@ -1,0 +1,22 @@
+.chart-wrapper {
+  width: 100%;
+  min-height: 350px;
+}
+
+@media (max-width: 576px) {
+  .chart-wrapper {
+    min-height: 220px;
+  }
+}
+
+.ios-color{
+  color: #3d3d3d;
+}
+
+.android-color{
+  color: #87d238;
+}
+
+.apexcharts-legend {
+  display: block !important;
+}

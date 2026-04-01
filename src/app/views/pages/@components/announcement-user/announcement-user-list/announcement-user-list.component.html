@@ -1,0 +1,244 @@
+<div class="row">
+    <div class="col-12 grid-margin">
+        <div class="card" *ngIf="pagedAnnouncements.length > 0">
+            <div class="position-relative">
+                <!-- Carousel -->
+                <figure class="overflow-hidden mb-0 d-flex justify-content-center position-relative">
+                    <ngb-carousel class="carousel-fade facebook-cover-carousel p-0"
+                                  [showNavigationArrows]="true"
+                                  [showNavigationIndicators]="true">
+                        @for(poster of pagedAnnouncements; track poster) {
+                        <ng-template ngbSlide>
+                            <img [src]="poster.imageThumbnailUrl"
+                                 class="banner-carousel-img rounded-top p-0"
+                                 alt="Banner slide">
+                        </ng-template>
+                        }
+                    </ngb-carousel>
+                </figure>
+            </div>
+
+            <div class="d-flex justify-content-center p-0 rounded-bottom">
+                <ul
+                        class="d-flex justify-content-center align-items-center m-0 p-0 list-unstyled flex-wrap gap-3 text-secondary"
+                >
+                    <li *ngIf="contactUs?.facebook" class="d-flex align-items-center justify-content-center gap-1 px-3">
+                        <i class="bx bxl-facebook-circle icon-md"></i>
+                        <a [href]="contactUs?.facebook" target="_blank">Facebook</a>
+                    </li>
+                    <li *ngIf="contactUs?.instagram"
+                        class="d-flex align-items-center justify-content-center gap-1 px-3 border-start">
+                        <i class="bx bxl-instagram-alt icon-md"></i>
+                        <a [href]="contactUs?.instagram" target="_blank">Instagram</a>
+                    </li>
+                    <li *ngIf="contactUs?.twitter"
+                        class="d-flex align-items-center justify-content-center gap-1 px-3 border-start">
+                        <i class="bx bxl-twitter icon-md"></i>
+                        <a [href]="contactUs?.twitter" target="_blank">X</a>
+                    </li>
+                    <li *ngIf="contactUs?.youtube"
+                        class="d-flex align-items-center justify-content-center gap-1 px-3 border-start">
+                        <i class="bx bxl-youtube icon-md"></i>
+                        <a [href]="contactUs?.youtube" target="_blank">YouTube</a>
+                    </li>
+                    <li *ngIf="contactUs?.linkedIn"
+                        class="d-flex align-items-center justify-content-center gap-1 px-3 border-start">
+                        <i class="bx bxl-linkedin-square icon-md"></i>
+                        <a [href]="contactUs?.linkedIn" target="_blank">LinkedIn</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div class="row profile-body">
+    <div class="container-fluid">
+        <div class="row">
+            <ng-container *ngIf="pagedAnnouncements && pagedAnnouncements.length; else noAnnouncements">
+                <div
+                        class="col-12 col-sm-6 col-md-4 mb-4"
+                        *ngFor="let item of pagedAnnouncements"
+                        [@fadeIn]
+                >
+                    <div
+                            class="card rounded h-100 shadow-sm overflow-hidden announcement-card"
+                            (click)="openAnnouncementModal(item)"
+                    >
+                        <!-- Card Header -->
+                        <div class="card-header bg-white border-0">
+                            <div class="d-flex align-items-center justify-content-between">
+                                <div class="d-flex align-items-center">
+                                    <img class="img-xs rounded-circle" src="images/logo/MyWiraLogo2.png"
+                                         alt="User Avatar"/>
+                                    <div class="ms-2">
+                                        <p class="mb-0 fw-bold text-truncate" style="max-width: 120px;">
+                                            {{ langService.currentLocale == 'Malay' ? item?.titleMs : item.title}}
+                                        </p>
+                                        <p class="fs-11px text-secondary mb-0">{{ item?.startDate | date:'dd MMMM yyyy':'':'ms' }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Image -->
+                        <img
+                                [src]="item?.imageThumbnailUrl || 'assets/images/logo/LTATLogo.png'"
+                                alt="Announcement image"
+                                class="img-fluid image-announcement"
+                        />
+
+                        <div class="card-body pt-3 pb-2 content-limit">
+                            <p class="line-clamp-2 mb-0"
+                               appExternalLinksDirective
+                               [innerHTML]="langService.currentLocale == 'Malay' ? item?.contentMs : item?.content">
+                            </p>
+                        </div>
+
+                        <!-- Card Footer -->
+                        <div class="card-footer bg-white border-top pt-2">
+                            <div class="d-flex justify-content-between align-items-center flex-wrap w-100">
+                                <a
+                                        *ngIf="item.link"
+                                        [href]="item.link"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        class="text-secondary d-flex align-items-center me-3"
+                                        (click)="$event.stopPropagation()"
+                                >
+                                    <i class="bx bx-link-external fs-5 me-1"></i> Link
+                                </a>
+                                <a
+                                        *ngIf="item?.facebookLink"
+                                        [href]="item?.facebookLink"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        class="text-secondary d-flex align-items-center me-3"
+                                        (click)="$event.stopPropagation()"
+                                >
+                                    <i class="bx bxl-facebook fs-5 me-1"></i> Facebook
+                                </a>
+                                <a
+                                        *ngIf="item?.instagramLink"
+                                        [href]="item?.instagramLink"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        class="text-secondary d-flex align-items-center"
+                                        (click)="$event.stopPropagation()"
+                                >
+                                    <i class="bx bxl-instagram fs-5 me-1"></i> Instagram
+                                </a>
+
+                                <a
+                                        *ngIf="item?.youtubeLink"
+                                        [href]="item?.youtubeLink"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        class="text-secondary d-flex align-items-center"
+                                        (click)="$event.stopPropagation()"
+                                >
+                                    <i class="bx bxl-youtube fs-5 me-1"></i> Youtube
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </ng-container>
+
+            <ng-template #noAnnouncements>
+                <ngb-alert [dismissible]="false" [type]="'fill-light'" class="text-center">
+                    <div class="d-flex flex-column align-items-center">
+                        <div>
+                            <i class="feather icon-info mb-2"></i>
+                            {{'common.noItem'|translate}}
+                        </div>
+                    </div>
+                </ngb-alert>
+            </ng-template>
+        </div>
+
+        <!-- Pagination Controls -->
+        <nav aria-label="Page navigation example" class="d-flex justify-content-center mt-3" *ngIf="pagedAnnouncements.length > 0">
+            <ul class="pagination pagination-sm">
+                <li
+                        class="page-item"
+                        [class.disabled]="page === 1"
+                        (click)="page > 1 && onPageChange(page - 1)"
+                >
+                    <a class="page-link" href="javascript:void(0)">Previous</a>
+                </li>
+                <li
+                        class="page-item"
+                        *ngFor="let p of [].constructor(Math.ceil(announcements.length / pageSize)); let i = index"
+                        [class.active]="page === i + 1"
+                        (click)="onPageChange(i + 1)"
+                >
+                    <a class="page-link" href="javascript:void(0)">{{ i + 1 }}</a>
+                </li>
+                <li
+                        class="page-item"
+                        [class.disabled]="page === Math.ceil(announcements.length / pageSize)"
+                        (click)="page < Math.ceil(announcements.length / pageSize) && onPageChange(page + 1)"
+                >
+                    <a class="page-link" href="javascript:void(0)">Next</a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+</div>
+
+<!-- Announcement Modal -->
+<ng-template #announcementModal let-modal>
+    <div class="modal-header">
+        <div class="d-flex align-items-center justify-content-between w-100">
+            <div class="d-flex align-items-center">
+                <img class="img-xs rounded-circle" src="images/logo/MyWiraLogo2.png" alt="User Avatar"/>
+                <div class="ms-2">
+                    <p class="mb-0 fw-bold text-truncate" style="max-width: 120px;">
+                        {{ langService.currentLocale == 'Malay' ? selectedAnnouncement?.titleMs : selectedAnnouncement.title}}
+
+                    </p>
+                    <p class="fs-11px text-secondary mb-0">
+                        {{ selectedAnnouncement?.startDate | date: "dd/MM/yyyy" }}
+                    </p>
+                </div>
+            </div>
+            <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss()"></button>
+        </div>
+    </div>
+    <div class="modal-body">
+        <div class="mx-n4 mt-n4 mb-4">
+            <img
+                    [src]="isMobile ? selectedAnnouncement?.imageMobileUrl : selectedAnnouncement?.imageUrl"
+                    *ngIf="(isMobile && selectedAnnouncement?.imageMobileUrl) || (!isMobile && selectedAnnouncement?.imageUrl)"
+                    class="announcement-display"
+                    alt="Announcement image"
+            />
+        </div>
+
+        <div class="announcement-content">
+            <p appExternalLinksDirective
+               [innerHTML]="langService.currentLocale == 'Malay' ? selectedAnnouncement?.contentMs : selectedAnnouncement?.content">
+            </p>
+        </div>
+
+        <div class="d-flex justify-content-end flex-wrap gap-3 mt-5">
+            <a *ngIf="selectedAnnouncement?.link" [href]="selectedAnnouncement?.link" target="_blank"
+               class="text-secondary">
+                <i class="bx bx-link-external fs-5 me-1"></i> Link
+            </a>
+            <a *ngIf="selectedAnnouncement?.facebookLink" [href]="selectedAnnouncement?.facebookLink" target="_blank"
+               class="text-secondary">
+                <i class="bx bxl-facebook fs-5 me-1"></i> Facebook
+            </a>
+            <a *ngIf="selectedAnnouncement?.instagramLink" [href]="selectedAnnouncement?.instagramLink" target="_blank"
+               class="text-secondary">
+                <i class="bx bxl-instagram fs-5 me-1"></i> Instagram
+            </a>
+        </div>
+    </div>
+</ng-template>
+
+
+<app-spinner *ngIf="isLoading" [start]="isLoading"></app-spinner>

@@ -1,0 +1,87 @@
+<form #childForm="ngForm" *ngIf="userDto">
+    <div class="row">
+        <div class="col-md-12 mb-3">
+            <label class="form-label">
+                {{ 'userProfile.emergencyContact.contactPerson.detail.address1' | translate }}: </label>
+            <input type="text" class="form-control"
+                   [(ngModel)]="userDto.userProfile.emergencyContactAddressFirstLine2"
+                   name="emergencyContactAddressFirstLine2"
+                   #emergencyContactAddressFirstLine2="ngModel">
+        </div>
+
+        <div class="col-md-12 mb-3">
+            <label class="form-label">
+                {{ 'userProfile.emergencyContact.contactPerson.detail.address2' | translate }}
+             : </label>
+            <input type="text" class="form-control"
+                   [(ngModel)]="userDto.userProfile.emergencyContactAddressSecondLine2"
+                   name="addressSecondaryLine"
+                   #addressSecondaryLine="ngModel">
+        </div>
+
+        <!-- Postcode Autocomplete -->
+        <div class="col-md-6 mb-3">
+            <label class="form-label">
+                {{ 'userProfile.emergencyContact.contactPerson.detail.postcode' | translate }}
+             : </label>
+            <ng-select
+                    [items]="postcodeOptions"
+                    bindLabel="postcode"
+                    [searchable]="true"
+                    [typeahead]="searchQuery"
+                    [(ngModel)]="userDto.userProfile.emergencyContactPostcode2"
+                    name="postcode"
+                    required
+                    #postcode="ngModel"
+                    (search)="searchPostcodes($event)"
+                    (change)="onPostcodeSelect($event)"
+                    placeholder="Search postcode">
+
+                <ng-template ng-label-tmp let-item="item">
+                    {{ item.postcode }}
+                </ng-template>
+                <ng-template ng-option-tmp let-item="item">
+                    {{ item.postcode }}, {{ item.city }}, {{ item.stateName }}
+                </ng-template>
+            </ng-select>
+        </div>
+
+
+        <div class="col-md-6 mb-3">
+            <label class="form-label">
+                {{ 'userProfile.emergencyContact.contactPerson.detail.city' | translate }}
+                : </label>
+            <input type="text"
+                   class="form-control"
+                   [(ngModel)]="userDto.userProfile.emergencyContactCity2"
+                   name="city"
+                    #city="ngModel"/>
+        </div>
+
+        <div class="col-md-6 mb-3">
+            <label class="form-label">
+                {{ 'userProfile.emergencyContact.contactPerson.detail.state' | translate }}: </label>
+            <select class="form-select"
+                    [(ngModel)]="userDto.userProfile.emergencyContactStateId2" name="state"
+                    #state="ngModel">
+                <option value="">Sila Pilih</option>
+                @for (val of states; track val.id) {
+                <option [value]="val.id">{{ val.description }}</option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-6 mb-3">
+            <label class="form-label">
+                {{ 'userProfile.emergencyContact.contactPerson.detail.country' | translate }}: </label>
+            <select class="form-select"
+                    [(ngModel)]="userDto.userProfile.emergencyContactCountryId2" name="country"
+                    #country="ngModel">
+                <option value="">Sila Pilih</option>
+                @for (val of countries; track val.id) {
+                <option [value]="val.id">{{ val.description }}</option>
+                }
+            </select>
+        </div>
+    </div>
+</form>

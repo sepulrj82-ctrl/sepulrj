@@ -1,0 +1,21 @@
+.button-link-custom {
+  font-size: 15px;
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none; /* if you want to remove the underline */
+}
+
+.button-link-custom i {
+  margin-left: .5rem;    /* same as ms-2 */
+}
+
+.btn-primary:disabled,
+.btn-primary.disabled {
+  background-color: #e0e0e0 !important;  // Light grey
+  color: #8a8a8a !important;            // Medium grey text
+  border-color: #cfcfcf !important;     // Slightly darker border
+  cursor: not-allowed !important;
+  pointer-events: none;
+}
+
+

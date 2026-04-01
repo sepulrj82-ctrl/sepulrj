@@ -1,0 +1,83 @@
+.progress {
+  background-color: #e9ecef;
+  border-radius: 5px;
+}
+
+.progress-bar {
+  transition: width 0.3s ease-in-out;
+}
+
+.form-check .form-check-label {
+  font-size: 0.95rem;
+}
+
+.text-justify {
+  text-align: justify;
+}
+
+.custom-header-color {
+  background-color: #e8e8e8;
+}
+
+.form-check-input {
+  border: 2px solid #7e83b7;
+}
+
+/* Remove arrows in Chrome, Safari, Edge, Opera */
+input[type=number]::-webkit-inner-spin-button,
+input[type=number]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* Remove arrows in Firefox */
+input[type=number] {
+  -moz-appearance: textfield;
+}
+
+.container {
+  background-color: #e2ecff; // light blue page background
+  border-radius: 5px;
+}
+
+.mydigitalid-btn {
+  background-color: white;
+  border: 1px solid #ccc;
+  padding: 5px 22px;            /* wider padding for pill look */
+  border-radius: 999px;          /* fully rounded corners */
+  cursor: pointer;
+  display: flex;
+  align-items: center;           /* vertical centering */
+  justify-content: center;       /* horizontal centering */
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  font-size: 16px;               /* optional: adjust text size */
+  gap: 8px;                      /* optional: space between image and text */
+}
+
+.mydigitalid-btn img {
+  height: 32px;
+  display: block;
+}
+
+.zoom-hover {
+  transition: transform 0.3s ease;
+}
+
+.zoom-hover:hover {
+  transform: scale(1.05); /* Slight zoom in */
+}
+
+.mw-color-info {
+  background-color: #27AAE1;
+}
+
+.mw-color-success {
+  background-color: #37b381;
+  color: white;
+}
+
+
+
+
+
+

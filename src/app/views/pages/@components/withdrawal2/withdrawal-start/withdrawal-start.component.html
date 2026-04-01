@@ -1,0 +1,206 @@
+<div class="d-flex justify-content-between align-items-center flex-wrap grid-margin">
+    <div>
+        <h4 class="mb-3 mb-md-0">{{'withdrawal2.title'|translate}} {{ this.pageDisplay.title }}</h4>
+    </div>
+</div>
+
+<div class="m-0">
+    <div class="card shadow rounded">
+        <div class="card-body p-0 ">
+            <!-- Step Header -->
+            <div class="stepper-container px-4 py-4">
+                <div class="d-flex flex-wrap justify-content-between stepper">
+                    <div *ngFor="let step of stepHeaders; let i = index" class="step-box d-flex align-items-center m-0">
+                        <!-- Boxed Step Number -->
+                        <div
+                                class="step-box-number shadow "
+                                [class.active]="currentStep === i + 1"
+                                [class.inactive]="currentStep !== i + 1"
+                        >
+                            {{ i + 1 }}
+                        </div>
+
+                        <!-- Step Text -->
+                        <div class="step-box-text ms-3">
+                            <h6 [class.active-text]="currentStep === i + 1">{{ step.title }}</h6>
+                            <small [class.inactive-text]="currentStep !== i + 1">{{ step.subtitle }}</small>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- Full-width horizontal line -->
+            <hr class="stepper-divider m-0" />
+
+            <form class="forms-sample p-4" #form="ngForm" (ngSubmit)="onSubmit(form)">
+                <div [ngSwitch]="currentStep">
+                    <div *ngSwitchCase="1">
+                        <app-withdrawal-profile [userDto]="userDto"
+                                                (formSuccess)="onProfileSuccess($event)"
+                                                (formFailed)="onProfileError()">
+                        </app-withdrawal-profile>
+                    </div>
+
+                    <div *ngSwitchCase="2">
+<!--                        <app-withdrawal-form *ngIf="withdrawalDto" [withdrawalDto]="withdrawalDto"-->
+<!--                                             (formSuccess)="onFormSuccess($event)"-->
+<!--                                             (formFailed)="onFormError()">-->
+<!--                        </app-withdrawal-form>-->
+
+                        <ng-container [ngSwitch]="withdrawalDto?.withdrawalType">
+
+                            <app-hajj-form *ngSwitchCase="WithdrawalHistory.EwithdrawalTypeEnum.Hajj"
+                                           #withdrawalForm
+                                           [withdrawalDto]="withdrawalDto"
+                                           (formSuccess)="onFormSuccess($event)"
+                                           (formFailed)="onFormError()">
+                            </app-hajj-form>
+
+                            <app-education-form *ngSwitchCase="WithdrawalHistory.EwithdrawalTypeEnum.Education"
+                                                #withdrawalForm
+                                                [withdrawalDto]="withdrawalDto"
+                                                (formSuccess)="onFormSuccess($event)"
+                                                (formFailed)="onFormError()">
+                            </app-education-form>
+
+                            <app-housing-form *ngSwitchCase="WithdrawalHistory.EwithdrawalTypeEnum.Housing"
+                                                #withdrawalForm
+                                                [withdrawalDto]="withdrawalDto"
+                                                (formSuccess)="onFormSuccess($event)"
+                                                (formFailed)="onFormError()">
+                            </app-housing-form>
+
+                            <app-voluntary-form *ngSwitchCase="WithdrawalHistory.EwithdrawalTypeEnum.Voluntary"
+                                              #withdrawalForm
+                                              [withdrawalDto]="withdrawalDto"
+                                              (formSuccess)="onFormSuccess($event)"
+                                              (formFailed)="onFormError()">
+                            </app-voluntary-form>
+
+                            <app-fifty-year-form *ngSwitchCase="WithdrawalHistory.EwithdrawalTypeEnum.FiftyYear"
+                                                #withdrawalForm
+                                                [withdrawalDto]="withdrawalDto"
+                                                (formSuccess)="onFormSuccess($event)"
+                                                (formFailed)="onFormError()">
+                            </app-fifty-year-form>
+
+                            <app-program-form *ngSwitchCase="WithdrawalHistory.EwithdrawalTypeEnum.Program"
+                                              #withdrawalForm
+                                              [withdrawalDto]="withdrawalDto"
+                                              (formSuccess)="onFormSuccess($event)"
+                                              (formFailed)="onFormError()">
+                            </app-program-form>
+
+                            <app-disability-form *ngSwitchCase="WithdrawalHistory.EwithdrawalTypeEnum.Disability"
+                                                 #withdrawalForm
+                                                 [withdrawalDto]="withdrawalDto"
+                                                 (formSuccess)="onFormSuccess($event)"
+                                                 (formFailed)="onFormError()">
+                            </app-disability-form>
+
+                            <app-eos-form *ngSwitchCase="WithdrawalHistory.EwithdrawalTypeEnum.Eos"
+                                                 #withdrawalForm
+                                                 [withdrawalDto]="withdrawalDto"
+                                                 (formSuccess)="onFormSuccess($event)"
+                                                 (formFailed)="onFormError()">
+                            </app-eos-form>
+
+
+                            <app-dormant-form *ngSwitchCase="WithdrawalHistory.EwithdrawalTypeEnum.Dormant"
+                                          #withdrawalForm
+                                          [withdrawalDto]="withdrawalDto"
+                                          (formSuccess)="onFormSuccess($event)"
+                                          (formFailed)="onFormError()">
+                            </app-dormant-form>
+                        </ng-container>
+                    </div>
+
+                    <div *ngSwitchCase="3">
+                        <app-withdrawal-document *ngIf="withdrawalDto" [withdrawalDto]="withdrawalDto"
+                                             (formSuccess)="onFormSuccess($event)"
+                                                 (formFailed)="onFormError()">
+                        </app-withdrawal-document>
+                    </div>
+
+                    <div *ngSwitchCase="4">
+                        <app-withdrawal-summary [userDto]="userDto"
+                                                [withdrawalDto]="withdrawalDto">
+                        </app-withdrawal-summary>
+                    </div>
+
+                </div>
+
+                <!-- Navigation Buttons -->
+                <!-- Buttons Section -->
+                <div class="d-flex flex-column align-items-center mt-4">
+
+                    <!-- Shared fixed-width wrapper -->
+                    <div class="d-flex flex-column gap-2" style="width: 250px;">  <!-- Adjust width as needed -->
+
+                        <!-- Primary Button -->
+                        <app-btn-spinner
+                                *ngIf="currentStep < 4"
+                                btnClass="btn btn-primary rounded-pill w-100"
+                                type="submit"
+                                text="{{'common.btnSaveAndNext'|translate}}"
+                                [start]="isSubmitting"
+                                (click)="nextStep(form)">
+                        </app-btn-spinner>
+
+                        @if(!isProd) {
+                        <app-btn-spinner
+                                *ngIf="currentStep == 4"
+                                btnClass="btn btn-primary rounded-pill w-100"
+                                type="submit"
+                                text="Test Sah & Hantar"
+                                [start]="isSubmitting"
+                                (click)="onSubmit(form)">
+                        </app-btn-spinner>
+                        }
+
+                        <div class="text-center" *ngIf="currentStep == 4">
+                            <p class="fw-bold text-danger mb-3">
+                                * {{'withdrawal2.main.textMyDigitalId'|translate}}:
+                            </p>
+
+                            <button
+                                    type="button"
+                                    class="mydigitalid-btn w-100"
+                                    (click)="onSubmitMydid(form)">
+                                <img src="images/logo/mydid.png" alt="MyDigitalID"/>
+                            </button>
+                        </div>
+
+                        <!-- Back Button -->
+                        <button type="button" *ngIf="currentStep != 1"
+                                class="btn btn-outline-secondary rounded-pill w-100"
+                                (click)="previousStep()">
+                            {{'common.btnBack'|translate}}
+                        </button>
+
+                    </div>
+                </div>
+
+            </form>
+
+            @if (isLoading) {
+                <app-spinner [start]="isLoading"></app-spinner>
+            }
+        </div>
+    </div>
+</div>
+
+<ng-template #confirmationModal let-modal>
+    <div class="modal-header">
+        <h4 class="modal-title">{{'withdrawal2.form.modal.title'|translate}}</h4>
+        <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss('cancel')"></button>
+    </div>
+    <div class="modal-body">
+        {{'withdrawal2.form.modal.description'|translate}}
+    </div>
+    <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="modal.dismiss('cancel')">{{'common.btnCancel'|translate}}</button>
+        <button type="button" class="btn btn-primary" (click)="modal.close('confirm')">{{'common.btnConfirm'|translate}}</button>
+    </div>
+</ng-template>

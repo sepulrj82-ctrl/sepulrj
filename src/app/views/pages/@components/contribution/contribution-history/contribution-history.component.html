@@ -1,0 +1,93 @@
+<div class="row">
+    <div class="col-lg-12 col-xl-12 grid-margin stretch-card">
+        <div class="card">
+            <div class="card-body">
+                <div class="container px-0">
+                    <div class="d-flex justify-content-between align-items-baseline mb-3">
+                        <h6 class="card-title mb-0">{{ 'contribution.listing.title' | translate }}</h6>
+                    </div>
+
+                    <ul class="list-group">
+                        <!-- Header (hidden on small screens) -->
+                        <li class="list-group-item d-none d-md-flex fw-bold bg-light">
+                            <div class="row gx-2 w-100">
+                                <div class="col-md-2 text-header">{{ 'contribution.listing.refNo' | translate }}</div>
+                                <div class="col-md-2 text-header">{{ 'contribution.listing.submissionDate' | translate }}</div>
+                                <div class="col-md-2 text-header">{{ 'contribution.listing.revisionType' | translate }}</div>
+                                <div class="col-md-2 text-header">{{ 'contribution.listing.effectiveMonth' | translate }}</div>
+                                <div class="col-md-1 text-header">{{ 'contribution.listing.total' | translate }}</div>
+                                <div class="col-md-1 text-center text-header">{{ 'contribution.listing.status.title' | translate }}</div>
+                                <div class="col-md-2 text-center text-header">{{ 'contribution.listing.action' | translate }}</div>
+                            </div>
+                        </li>
+
+                        <!-- Responsive Row -->
+                        <li *ngFor="let item of contributionList" class="list-group-item">
+                            <div class="row gy-2 gx-2 align-items-center">
+                                <div class="col-12 col-md-2">
+                                    <strong class="d-md-none">{{ 'dashboard.refNo' | translate }}: </strong>
+                                    {{ getLatestHistory(item['contributionHistories'])?.contributionNo || item?.referenceNo }}
+                                </div>
+
+                                <div class="col-12 col-md-2">
+                                    <strong class="d-md-none">{{ 'contribution.listing.submissionDate' | translate }}: </strong>
+                                    <span class="text-uppercase">{{ item?.requestedDate | customDate: 'dd MMMM yyyy' }}</span>
+                                </div>
+
+                                <div class="col-12 col-md-2">
+                                    <strong class="d-md-none">{{ 'contribution.listing.revisionAction' | translate }}: </strong>
+                                    <ng-container [ngSwitch]="item?.revisionAction">
+                                      <span *ngSwitchCase="'start'">
+                                        {{ langService.currentLocale === 'Malay' ? 'MULA CARUMAN' : 'START CONTRIBUTION' }}
+                                      </span>
+                                       <span *ngSwitchCase="'stop'">
+                                        {{ langService.currentLocale === 'Malay' ? 'TAMAT CARUMAN' : 'STOP CONTRIBUTION' }}
+                                      </span>
+                                        <span *ngSwitchCase="'amend'">
+                                        {{ langService.currentLocale === 'Malay' ? 'PERUBAHAN CARUMAN' : 'REVISE CONTRIBUTION' }}
+                                      </span>
+                                        <span *ngSwitchCase="'resume'">
+                                        {{ langService.currentLocale === 'Malay' ? 'MENERUSKAN CARUMAN' : 'RESUME CONTRIBUTION' }}
+                                      </span>
+                                    </ng-container>
+                                </div>
+
+                                <div class="col-12 col-md-2">
+                                    <strong class="d-md-none">{{ 'contribution.listing.effectiveMonth' | translate }}: </strong>
+                                    <span class="text-uppercase">{{ item?.selectedDate | customDate: 'MMMM yyyy' }}</span>
+                                </div>
+
+                                <div class="col-12 col-md-1">
+                                    <strong class="d-md-none">{{ 'contribution.listing.total' | translate }}: </strong>
+                                    {{ item?.amount ? (item?.amount | number: '1.2-2') : '0.00' }}
+                                </div>
+
+                                <div class="col-12 col-md-1 text-md-center">
+                                    <strong class="d-md-none">{{ 'contribution.listing.status.title' | translate }}: </strong>
+                                    <span class="badge rounded-pill px-3 py-2 fixed-badge"
+                                          [ngClass]="getContributionBadgeClass(item)">
+                                          {{ getDisplayContributionStatus(item) | translate }}
+                                        </span>
+                                </div>
+
+                                <div class="col-12 col-md-2 text-md-center">
+                                    <strong class="d-md-none">{{ 'contribution.listing.action' | translate }}: </strong>
+                                    <button class="btn btn-sm btn-primary"
+                                            title="View"
+                                            (click)="viewDetail(item); $event.preventDefault()">
+                                        <i class="feather icon-eye"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </li>
+
+                        <!-- No Data Fallback -->
+                        <li *ngIf="contributionList?.length === 0" class="list-group-item text-center">
+                            {{ 'common.noItem' | translate }}
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

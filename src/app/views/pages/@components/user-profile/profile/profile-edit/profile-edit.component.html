@@ -1,0 +1,290 @@
+<div class="d-flex align-items-center justify-content-between p-3 border-bottom tx-16">
+    <div class="d-flex align-items-center">
+        <h4> {{ 'userProfile.title' | translate }}</h4>
+    </div>
+</div>
+@if (!isLoading) {
+    @if (action == 'edit') {
+        <div class="alert alert-primary" role="alert" [innerHTML]="'userProfile.profile.disclaimer' | translate"></div>
+
+        <form class="forms-sample" #form="ngForm" (ngSubmit)="onSubmit(form)">
+            <div class="p-4 border-bottom">
+                <div class="row">
+                    <div class="col-md-12 mb-3">
+                        <label class="form-label">{{ 'userProfile.detail.name' | translate }} : </label>
+                        <input type="text" class="form-control text-capitalize"
+                               [(ngModel)]="userDto.userProfile.fullName"
+                               name="fullName"
+                               #fullName="ngModel"
+                               disabled>
+                    </div>
+
+                    <div class="col-md-12 mb-3">
+                        <label class="form-label">{{ 'userProfile.detail.icNo' | translate }} : </label>
+                        <input type="text" class="form-control"
+                               [(ngModel)]="userDto.userProfile.icNo"
+                               name="icNo"
+                               #icNo="ngModel"
+                               disabled>
+                    </div>
+
+                    <div class="col-md-12 mb-3">
+                        <label class="form-label">{{ 'userProfile.detail.militaryNo' | translate }}  : </label>
+                        <input type="text" class="form-control"
+                               [(ngModel)]="userDto.userProfile.militaryNo"
+                               name="militaryNo"
+                               #militaryNo="ngModel"
+                               disabled>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label"
+                               [ngClass]="{'text-danger': (form.submitted || email.touched) && !email.valid}">
+                            {{ 'userProfile.detail.email' | translate }}
+                            <span class="text-danger">*</span>
+                            : </label>
+
+                        <div class="input-group mb-3">
+                            <input type="email" class="form-control"
+                                   [(ngModel)]="userDto.userProfile.email"
+                                   name="email"
+                                   (ngModelChange)="changeEmail()"
+
+                                   required email #email="ngModel"
+                                   [ngClass]="{'is-invalid': (form.submitted || email.touched) && email.invalid}">
+
+                            @if (!userDto?.userProfile?.isEmailVerified || !userDto?.userProfile?.email) {
+                                <span class="input-group-text" (click)="onVerifyEmail()" placement="bottom"
+                                      ngbTooltip="{{
+                    'userProfile.detail.verificationMsg' | translate }}">
+                        <i class="bx bxs-error-circle icon-lg text-warning btn-icon-prepend"></i>
+                    </span>
+                            } @else {
+                                <span class="input-group-text" placement="bottom" ngbTooltip="{{
+                    'userProfile.detail.verified' | translate }}">
+                        <i class="bx bxs-badge-check icon-lg badge-blue btn-icon-prepend"></i>
+                    </span>
+                            }
+                        </div>
+
+                        <div *ngIf="(form.submitted || email.touched) && email.invalid" class="text-danger small">
+                            Please enter a valid email address.
+                        </div>
+                    </div>
+
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label"
+                               [ngClass]="{'text-danger': (form.submitted || phone.touched) && !phone.valid}">
+                            {{ 'userProfile.detail.phoneNo' | translate }}
+                            <span class="text-danger">*</span> : </label>
+
+                        <div class="input-group mb-3">
+                            <input type="text" class="form-control"
+                                   [(ngModel)]="userDto.userProfile.phone"
+                                   (ngModelChange)="changePhone()"
+
+                                   name="phone"
+                                   required #phone="ngModel"
+                                   [ngClass]="{'is-invalid': (form.submitted || phone.touched) && phone.invalid}">
+
+                            @if (!userDto?.userProfile?.isPhoneVerified || !userDto?.userProfile?.phone) {
+                                <span class="input-group-text" (click)="onVerifyPhone()"
+                                      placement="bottom"
+                                      ngbTooltip="{{ 'userProfile.detail.verificationMsg' | translate }}">
+                         <i class="bx bxs-error-circle icon-lg text-warning btn-icon-prepend"></i>
+                    </span>
+                            } @else {
+                                <span class="input-group-text" placement="bottom" ngbTooltip="{{
+                    'userProfile.detail.verified' | translate }}">
+                        <i class="bx bxs-badge-check icon-lg badge-blue btn-icon-prepend"></i>
+
+                    </span>
+                            }
+                        </div>
+
+                        <div *ngIf="(form.submitted || phone.touched) && phone.invalid" class="text-danger small">
+                            {{ 'error.isRequired' | translate }}
+                        </div>
+                    </div>
+                    <app-address *ngIf="this.userDto?.uuid"
+                                 #addressComponent
+                                 [form]="form"
+                                 name="address"
+                                 [(ngModel)]="userDto"
+                                 [userDto]="userDto">
+                    </app-address>
+                </div>
+            </div>
+
+            <div class="p-3 d-flex justify-content-center gap-2">
+                <app-btn-process
+                        [text]="'userProfile.detail.backButton' | translate"
+                        [btnClass]="'btn-light'"
+                        (click)="onView()">
+                </app-btn-process>
+                <app-btn-process type="submit"
+                                 [start]="isSubmitting"
+                                 [icon]="'bx bx-edit'"
+                                 [text]="'userProfile.detail.updateButton' | translate"
+                                 (click)="onSubmit(form)">
+                </app-btn-process>
+            </div>
+        </form>
+
+    } @else {
+
+        <div class="alert alert-primary" role="alert" [innerHTML]="'userProfile.profile.disclaimer' | translate"></div>
+
+        <div class="p-2">
+
+            <div class="card-header bg-light border mw-text rounded fw-semibold text-uppercase">
+                {{ 'userProfile.detail.title' | translate }}
+            </div>
+            <div class="card-body">
+
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="mb-4">
+                            <label class="form-label">{{ 'userProfile.detail.salutation' | translate }} : </label>
+                            <div class="text-secondary"> {{ (userDto.userProfile.salutation || '-')  | uppercase }}</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="mb-4">
+                            <label class="form-label">{{ 'userProfile.detail.name' | translate }} : </label>
+                            <div class="text-secondary"> {{ userDto.userProfile.fullName || '-'  | uppercase }}</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="mb-4">
+                            <label class="form-label">{{ 'userProfile.detail.icNo' | translate }} : </label>
+                            <div class="text-secondary">{{ userDto.userProfile.icNo || '-' }}</div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="mb-4">
+                            <label class="form-label">{{ 'userProfile.detail.militaryNo' | translate }} : </label>
+                            <div class="text-secondary">{{ userDto.userProfile.militaryNo || '-' }}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-4">
+                        <label class="form-label">{{ 'userProfile.detail.email' | translate }} : </label>
+                        @if (!userDto?.userProfile?.email) {
+                            <button type="button" class="btn btn-link btn-icon-text text-black" placement="right"
+                                    ngbTooltip="{{ 'userProfile.detail.updateMsg' | translate }}">
+                                <i class="bx bxs-error-circle icon-xl text-warning btn-icon-prepend"></i>
+                            </button>
+                        }
+                        @if (userDto?.userProfile?.isEmailVerified && userDto?.userProfile?.email) {
+                            <button type="button" class="btn btn-icon" click="false" placement="right"
+                                    ngbTooltip="{{ 'userProfile.detail.verified' | translate }}">
+                                <i class="bx bxs-badge-check icon-xl badge-blue btn-icon-prepend"></i>
+                            </button>
+                        }
+                        @if (!userDto?.userProfile?.isEmailVerified && userDto?.userProfile?.email) {
+                            <button type="button" class="btn btn-link btn-icon-text text-black"
+                                    (click)="onVerifyEmail()"
+                                    placement="right"
+                                    ngbTooltip="{{ 'userProfile.detail.verificationMsg' | translate }}">
+                                <i class="bx bxs-error-circle icon-xl text-warning btn-icon-prepend"></i>
+                            </button>
+                        }
+                        <div class="text-secondary text-truncate"
+                             style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                            {{ userDto.userProfile.email }}
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">{{ 'userProfile.detail.phoneNo' | translate }}  : </label>
+                        @if (!userDto.userProfile.phone) {
+                            <button type="button" class="btn btn-link btn-icon-text text-black" (click)="false"
+                                    placement="right" ngbTooltip="{{ 'userProfile.detail.updateMsg' | translate }}">
+                                <i class="bx bxs-error-circle icon-xl text-warning btn-icon-prepend"></i>
+                            </button>
+                        }
+                        @if (userDto.userProfile.isPhoneVerified === true && userDto.userProfile.phone) {
+                            <button type="button" class="btn btn-icon" click="false" placement="right"
+                                    ngbTooltip="{{ 'userProfile.detail.verified' | translate }}">
+                                <i class="bx bxs-badge-check icon-xl badge-blue btn-icon-prepend"></i>
+                            </button>
+                        }
+                        @if (userDto.userProfile.isPhoneVerified === false && userDto.userProfile.phone) {
+                            <button type="button" class="btn btn-link btn-icon-text text-black"
+                                    (click)="onVerifyPhone()"
+                                    placement="right"
+                                    ngbTooltip="{{ 'userProfile.detail.verificationMsg' | translate }}">
+                                <i class="bx bxs-error-circle icon-xl text-warning btn-icon-prepend"></i>
+                            </button>
+                        }
+                        <div class="text-secondary">
+                            {{ userDto?.userProfile?.phone }}
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="card-header bg-light border mw-text rounded fw-semibold text-uppercase">
+                {{ 'userProfile.detail.titleAddress' | translate }}
+            </div>
+
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="mb-3">
+                            <label class="form-label">{{ 'userProfile.detail.address1' | translate }} : </label>
+                            <div class="text-secondary"> {{ userDto.userProfile.addressFirstLine || '-' | uppercase }}</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="mb-3">
+                            <label class="form-label">{{ 'userProfile.detail.postcode' | translate }} : </label>
+                            <div class="text-secondary"> {{ userDto.userProfile.postcode || '-' | uppercase }}</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="mb-3">
+                            <label class="form-label">{{ 'userProfile.detail.city' | translate }} : </label>
+                            <div class="text-secondary"> {{ userDto.userProfile.city || '-' | uppercase }}</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="mb-3">
+                            <label class="form-label">{{ 'userProfile.detail.state' | translate }} : </label>
+                            <div class="text-secondary">{{ userDto.userProfile.stateName || '-' | uppercase }}</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="mb-3">
+                            <label class="form-label">{{ 'userProfile.detail.country' | translate }} : </label>
+                            <div class="text-secondary"> {{ userDto.userProfile.countryName || '-' | uppercase }}</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="d-flex justify-content-center mt-4">
+                    <app-btn-process
+                            [text]="'userProfile.detail.updateButton' | translate"
+                            [icon]="'bx bx-edit'"
+                            (click)="onEdit()">
+                    </app-btn-process>
+                </div>
+
+            </div>
+        </div>
+
+    }
+} @else {
+    <app-spinner [start]="isLoading"></app-spinner>
+}
+
+<app-otp #otpModal
+         [currentUserDto]="userDto"
+         [methods]="methods"
+         (otpSubmitted)="handleOtp($event)"
+         (cancelled)="handleOtpCancel()">
+</app-otp>

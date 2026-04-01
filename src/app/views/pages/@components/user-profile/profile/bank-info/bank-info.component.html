@@ -1,0 +1,193 @@
+<div class="d-flex align-items-center justify-content-between p-3 border-bottom tx-16">
+    <div class="d-flex align-items-center">
+        <h4>{{ 'userProfile.bankInfo.title' | translate }}</h4>
+    </div>
+</div>
+
+@if (!isLoading){
+@if (action == 'edit'){
+<form class="forms-sample" #form="ngForm" (ngSubmit)="onSubmit(form)">
+    <div class="p-4 border-bottom">
+        <div class="row">
+            <div class="col-md-12 mb-3">
+                <label class="form-label"
+                       >
+                    {{ 'userProfile.bankInfo.detail.bankAccountName' | translate }} :
+                </label>
+                <input type="text" class="form-control" [(ngModel)]="userDto.userProfile.bankAccountName"
+                       name="bankAccountName" #bankAccountName="ngModel"
+                       disabled>
+            </div>
+            <div class="col-md-12 mb-3">
+                <label class="form-label"
+                       [ngClass]="{'text-danger': (form.submitted || bankId.touched) && !bankId.valid}">
+                    {{ 'userProfile.bankInfo.detail.bankName' | translate }}<span class="text-danger"> *</span> :
+                </label>
+                <select class="form-select" [(ngModel)]="userDto.userProfile.bankId" name="bankId" required
+                        #bankId="ngModel"
+                        [ngClass]="{'is-invalid': (form.submitted || bankId.touched) && bankId.invalid}"
+                        (change)="onBankChange()">
+                    <option value="">Sila Pilih</option>
+                    @for (data of banks; track data.id){
+                    <option [value]= "data.id">{{data?.description}}</option>
+                    }
+                </select>
+                <div *ngIf="(form.submitted || bankId.touched) && bankId.invalid" class="text-danger small">
+                    Please select a bank.
+                </div>
+            </div>
+            <div class="col-md-12 mb-3">
+                <label class="form-label"
+                       [ngClass]="{'text-danger': (form.submitted || bankAccountNo.touched) && !bankAccountNo.valid}">
+                    {{ 'userProfile.bankInfo.detail.bankAccountNo' | translate }}
+                    <span class="text-danger">*</span> : </label>
+                <input type="text" class="form-control" [(ngModel)]="userDto.userProfile.bankAccountNo"
+                       name="bankAccountNo" required pattern="^[0-9]+$" #bankAccountNo="ngModel"
+                       [ngClass]="{'is-invalid': (form.submitted || bankAccountNo.touched) && bankAccountNo.invalid}">
+                <div
+                        *ngIf="(form.submitted || bankAccountNo.touched) && bankAccountNo.invalid"
+                        class="text-danger small">
+
+                    <ng-container *ngIf="bankAccountNo.errors?.['required']">
+                        {{ 'error.isRequired' | translate }}
+                    </ng-container>
+
+                    <ng-container *ngIf="bankAccountNo.errors?.['pattern']">
+                        Hanya nombor dibenarkan tanpa jarak atau apa-apa simbol.
+                    </ng-container>
+                </div>
+            </div>
+
+            <div class="col-md-12 mb-3">
+                <label class="form-label"
+                       [ngClass]="{'text-danger': (form.submitted || bankIdType.touched) && !bankIdType.valid}">
+                    {{ 'userProfile.bankInfo.detail.idType' | translate }}
+                    <span class="text-danger">*</span> : </label>
+                <select class="form-select"
+                        [(ngModel)]="userDto.userProfile.bankIdType"
+                        name="bankIdType" required #bankIdType="ngModel"
+                        [ngClass]="{'is-invalid': (form.submitted || bankIdType.touched) && bankIdType.invalid}"
+                        (change)="onBankIdTypeChange()">
+                    <option *ngFor="let item of bankIDTypes" [value]="item.value">
+                        {{ item.label | translate }}
+                    </option>
+                </select>
+                <div *ngIf="(form.submitted || bankIdType.touched) && bankIdType.invalid" class="text-danger small">
+                    {{ 'error.isRequired' | translate }}
+                </div>
+            </div>
+
+            <div class="col-md-12 mb-3">
+                <label class="form-label"
+                       [ngClass]="{'text-danger': (form.submitted || bankIdNo.touched) && !bankIdNo.valid}">
+                    {{ 'userProfile.bankInfo.detail.bankId' | translate }}
+                    <span class="text-danger">*</span> : </label>
+                <select class="form-select"
+                        name="bankIdNo"
+                        required
+                        [(ngModel)]="userDto.userProfile.bankIdNo"
+                        #bankIdNo="ngModel"
+                        [ngClass]="{'is-invalid': (form.submitted || bankIdNo.touched) && bankIdNo.invalid}">
+
+                    <option *ngFor="let item of bankIdList" [ngValue]="item">
+                        {{ item | translate }}
+                    </option>
+                </select>
+
+                <div *ngIf="(form.submitted || bankIdNo.touched) && bankIdNo.invalid" class="text-danger small">
+                    {{ 'error.isRequired' | translate }}
+                </div>
+            </div>
+
+
+
+            <!--                    <div class="col-md-12 mb-3">-->
+            <!--                        <label class="form-label">-->
+            <!--                            {{ 'userProfile.bankInfo.detail.swiftCode' | translate }}-->
+            <!--                         : </label>-->
+            <!--                        <input type="text" class="form-control" [(ngModel)]="userDto.userProfile.bankCode" name="bankCode" #bankCode="ngModel" [disabled]="true">-->
+            <!--                    </div>-->
+        </div>
+    </div>
+
+    <div class="p-3 d-flex justify-content-center gap-2">
+        <app-btn-process
+                [text]="'userProfile.bankInfo.detail.backButton' | translate"
+                [btnClass]="'btn-light'"
+                (click)="onView()">
+        </app-btn-process>
+        <app-btn-process type="submit"
+                         [start]="isSubmitting"
+                         [icon]="'bx bx-edit'"
+                         [text]="'userProfile.bankInfo.detail.updateButton' | translate"
+                         (click)="onSubmit(form)">
+        </app-btn-process>
+    </div>
+
+</form>
+
+
+} @else {
+
+<div class="alert alert-primary" role="alert">
+    {{ 'userProfile.bankInfo.disclaimer' | translate }}
+</div>
+
+<div class="p-4">
+    <div class="row">
+        <div class="col-md-4">
+            <div class="mb-3">
+                <label class="form-label">{{ 'userProfile.bankInfo.detail.bankAccountName' | translate }}  : </label>
+                <div class="text-secondary"> {{ userDto.userProfile?.bankAccountName || '-' | uppercase }}</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="mb-3">
+                <label class="form-label">{{ 'userProfile.bankInfo.detail.bankName' | translate }}  : </label>
+                @if (banksLoading){
+                <div class="text-secondary">Loading bank…</div>
+                } @else {
+                <div class="text-secondary">{{ bankDesc }}</div>
+                }
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="mb-3">
+                <label class="form-label">{{ 'userProfile.bankInfo.detail.bankAccountNo' | translate }}  : </label>
+                <div class="text-secondary">{{ userDto.userProfile.bankAccountNo || '-' }}</div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="mb-3">
+                <label class="form-label">{{ 'userProfile.bankInfo.detail.idType' | translate }}  : </label>
+                <div class="text-secondary">{{ userDto.userProfile.bankIdType || '-' | uppercase }}</div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="mb-3">
+                <label class="form-label">{{ 'userProfile.bankInfo.detail.bankId' | translate }}  : </label>
+                <div class="text-secondary">{{ userDto.userProfile.bankIdNo || '-' | uppercase }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="d-flex justify-content-center mt-4">
+        <app-btn-process
+                [text]="'userProfile.bankInfo.detail.updateButton' | translate"
+                [icon]="'bx bx-edit'"
+                (click)="onEdit()">
+        </app-btn-process>
+    </div>
+</div>
+}
+        } @else {
+<app-spinner [start]="isLoading"></app-spinner>
+}
+
+<app-otp #otpModal
+         [currentUserDto]="userDto"
+         [methods]="methods"
+         (otpSubmitted)="handleOtp($event)"
+         (cancelled)="handleOtpCancel()">
+</app-otp>

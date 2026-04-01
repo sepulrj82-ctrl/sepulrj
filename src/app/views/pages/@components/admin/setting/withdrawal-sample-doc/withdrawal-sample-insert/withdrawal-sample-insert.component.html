@@ -1,0 +1,99 @@
+<div class="d-flex align-items-center justify-content-between p-3 border-bottom tx-16">
+    <div class="d-flex align-items-center">
+        <h4 class="mb-0">
+            {{ (isEdit ? 'admin.withdrawalSampleDoc.insert.titleEdit' : 'admin.withdrawalSampleDoc.insert.titleNew') | translate }}
+        </h4>
+    </div>
+</div>
+
+<div class="p-4">
+    <app-card>
+        <app-card-content>
+            <form [formGroup]="form" (ngSubmit)="save()">
+                <div class="row">
+
+
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label required">
+                            {{ 'admin.withdrawalSampleDoc.insert.lblType' | translate }}
+                        </label>
+                        <select class="form-select" formControlName="withdrawalType"
+                                (ngModelChange)="onWithdrawalTypeChange($event)"
+                                [class.is-invalid]="isFieldInvalid('withdrawalType')">
+                            <option [ngValue]="null" disabled>
+                                {{ 'admin.withdrawalSampleDoc.insert.selectType' | translate }}
+                            </option>
+                            <option *ngFor="let type of withdrawalTypes" [value]="type.value">
+                                {{ type.label }}
+                            </option>
+                        </select>
+                        <div class="invalid-feedback">
+                            {{ 'admin.withdrawalSampleDoc.insert.reqType' | translate }}
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label required">
+                            Pilih Dokumen
+                        </label>
+                        <select class="form-select"
+                                [(ngModel)]="selectedDocumentCode"
+                                [ngModelOptions]="{standalone: true}"
+                                (change)="onDocumentTypeChange(selectedDocumentCode)"
+                                [disabled]="!availableDocuments.length">
+                            <option value="" disabled selected>Sila pilih jenis dokumen...</option>
+                            <option *ngFor="let doc of availableDocuments" [value]="doc.code">
+                                {{ doc.label }}
+                            </option>
+                        </select>
+                        <div class="form-text text-muted" *ngIf="!availableDocuments.length">
+                            Sila pilih Jenis Pengeluaran dahulu.
+                        </div>
+                    </div>
+
+
+                    <div class="col-md-12 mb-3">
+                        <app-file-upload2
+                                [existingEntry]="existingFile"
+                                [isRequired]="false"
+                                [maxFileSizeMB]="10"
+                                (uploadedEvt)="onFileUploadSuccess($event)"
+                                (removedEvt)="onFileRemoveSuccess($event)">
+                        </app-file-upload2>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">
+                            {{ 'admin.withdrawalSampleDoc.insert.lblStatus' | translate }}
+                        </label>
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="statusSwitch" formControlName="status">
+                            <label class="form-check-label" for="statusSwitch">
+                                {{ (form.get('status')?.value ? 'active' : 'inactive') | translate }}
+                            </label>
+                        </div>
+                    </div>
+
+                </div>
+
+                <app-card-footer>
+                    <div class="text-end d-flex align-items-center justify-content-center gap-2">
+                        <app-btn-process type="button"
+                                         [btnClass]="'btn-light'"
+                                         [text]="'common.btnBack' | translate"
+                                         (click)="onBack()">
+                        </app-btn-process>
+                        <app-btn-process type="submit"
+                                         [start]="isSubmitting"
+                                         [text]="'common.btnUpdate' | translate"
+                                         icon="bx bx-edit"
+                                         (click)="onSubmit(form)">
+                        </app-btn-process>
+                    </div>
+                </app-card-footer>
+
+            </form>
+        </app-card-content>
+    </app-card>
+</div>

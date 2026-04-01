@@ -1,0 +1,94 @@
+:host {
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+// Optional: define specific breakpoint
+$mobile-small: 375px;
+$mobile-medium: 412px;
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 3px;
+}
+
+.mywira-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 6px;
+}
+
+// -----------------------------------------
+// Logos & Images
+// -----------------------------------------
+.login-logo {
+  height: 140px;
+  width: 140px;
+
+  @media (max-width: $mobile-small),
+  (max-width: $mobile-medium) {
+    height: 100px;
+    width: 100px;
+  }
+}
+
+.login-title {
+  font-family: Arial, sans-serif;
+  font-size: 28px;
+  font-weight: bold;
+  color: #2B2D86; /* Dark blue shade to match the image */
+  margin-bottom: 10px;
+
+  @media (max-width: $mobile-small) {
+    font-size: 22px;
+  }
+
+  @media (max-width: $mobile-medium) {
+    font-size: 22px;
+  }
+}
+
+.login-subtitle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  margin-bottom: 10px;
+
+  @media (max-width: $mobile-small) {
+    font-size: 12px;
+  }
+}
+
+.timer-container {
+  text-align: center;
+  margin-top: 20px;
+}
+
+.timer {
+  font-size: 1rem;
+  margin: 20px 0;
+}
+
+.app-scrollbar {
+  //height: 380px;
+}
+
+.custom-btn-blue {
+  background-color: #22aae1;
+  color: white;
+}
+
+.custom-subtitle {
+  @media (max-width: $mobile-small) {
+    font-size: 12px;
+  }
+  @media (max-width: $mobile-medium) {
+    font-size: 12px;
+  }
+}

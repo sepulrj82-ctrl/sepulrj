@@ -1,0 +1,552 @@
+<form class="needs-validation mb-5" #form="ngForm" (ngSubmit)="onSubmit()" novalidate>
+    <div class="col-md-12">
+        <div class="card border-0 shadow-md rounded-4 text-center py-4 px-3 mb-4" style="background: linear-gradient(135deg, #f8f9fa, #ffffff);">
+            <div class="card-body">
+                <div class="text-uppercase text-muted small letter-spacing mb-2">
+                  {{'withdrawal2.form.totalEligibleWithdrawal'|translate}}
+                </div>
+                <h2 class="fw-bold text-primary mb-3 mt-3">
+                    {{ maxAmount | currency:'RM ':'symbol':'1.2-2' }}
+                </h2>
+                <p class="text-secondary small mt-2">
+                    {{'withdrawal2.form.maxMsg'|translate}}
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <ng-container [ngSwitch]="withdrawalDto?.withdrawalType">
+        <app-hajj-form *ngSwitchCase="WithdrawalHistory.EwithdrawalTypeEnum.Hajj"
+                       [withdrawalDto]="withdrawalDto"
+                       (formSuccess)="onChildSubmit($event)"
+                       (formFailed)="onChildFail()">
+        </app-hajj-form>
+
+        <app-education-form *ngSwitchCase="WithdrawalHistory.EwithdrawalTypeEnum.Education"
+                            [withdrawalDto]="withdrawalDto"
+                            (formSuccess)="onChildSubmit($event)"
+                            (formFailed)="onChildFail()">
+        </app-education-form>
+    </ng-container>
+</form>
+
+
+
+<form class="needs-validation mb-5" #form="ngForm" (ngSubmit)="onSubmit()" novalidate>
+    <div class="col-md-12">
+        <div class="card border-0 shadow-md rounded-4 text-center py-4 px-3 mb-4" style="background: linear-gradient(135deg, #f8f9fa, #ffffff);">
+            <div class="card-body">
+
+                <!-- Label -->
+                <div class="text-uppercase text-muted small letter-spacing mb-2">
+                    {{'withdrawal2.form.totalEligibleWithdrawal'|translate}}
+                </div>
+
+
+                <!-- Optional Icon -->
+<!--                <div class="mb-2">-->
+<!--                    <i class="bx bx-wallet-alt fs-2 text-primary"></i>-->
+<!--                </div>-->
+
+                <!-- Main Balance -->
+                <h2 class="fw-bold text-primary mb-3 mt-3">
+                    {{ maxAmount | currency:'RM ':'symbol':'1.2-2' }}
+                </h2>
+
+                <!-- Tip or Reminder -->
+                <p class="text-secondary small mt-2 ">
+                    {{'withdrawal2.form.maxMsg'|translate}}
+                </p>
+
+            </div>
+        </div>
+    </div>
+
+    @if (withdrawalDto.withdrawalType == WithdrawalHistory.EwithdrawalTypeEnum.Hajj){
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label" [ngClass]="{'text-danger': (form.submitted || offerLetterDate.touched) && !offerLetterDate.valid}">
+                    {{'withdrawal2.hajj.offerLetterDate'|translate}}<span class="text-danger">*</span></label>
+                <input type="date" class="form-control" [(ngModel)]="withdrawalDto.verifiedDate" [ngModel]="withdrawalDto.verifiedDate | date:'yyyy-MM-dd'" name="offerLetterDate" required #offerLetterDate="ngModel" [ngClass]="{'is-invalid': (form.submitted || offerLetterDate.touched) && offerLetterDate.invalid}"/>
+                <div *ngIf="(form.submitted || offerLetterDate.touched) && offerLetterDate.invalid" class="text-danger small">
+                    {{'common.requiredField' | translate}}
+                </div>
+            </div>
+        </div>
+    } @else if (withdrawalDto.withdrawalType == WithdrawalHistory.EwithdrawalTypeEnum.Education){
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label" [ngClass]="{'text-danger': (form.submitted || university.touched) && !university.valid}">
+                    {{'withdrawal2.education.university'|translate}} <span class="text-danger"> *</span> :</label>
+                <select class="form-select" [(ngModel)]="withdrawalDto.university" name="university" required #university="ngModel" [ngClass]="{'is-invalid': (form.submitted || university.touched) && university.invalid}">
+                    <option value="">{{'common.defaultSelect'|translate}}</option>
+                    @for (data of universities; track data.id){
+                        <option [value]="data.id">{{data.description}}</option>
+                    }
+                </select>
+                <div *ngIf="(form.submitted || university.touched) && university.invalid" class="text-danger small">
+                    {{'common.requiredField' | translate}}
+                </div>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" [ngClass]="{'text-danger': (form.submitted || educationLevel.touched) && !educationLevel.valid}">
+                    {{'withdrawal2.education.level'|translate}} <span class="text-danger">*</span> :
+                </label>
+                <select class="form-select" [(ngModel)]="withdrawalDto.educationLevel" name="educationLevel" required #educationLevel="ngModel"
+                        [ngClass]="{'is-invalid': (form.submitted || educationLevel.touched) && educationLevel.invalid}">
+                    <option value="" disabled selected>{{'common.defaultSelect'|translate}}</option>
+                    <option value="DEGREE">DEGREE</option>
+                    <option value="MASTERS">MASTERS</option>
+                    <option value="DOCTORATE">DOCTORATE</option>
+                </select>
+                <div *ngIf="(form.submitted || educationLevel.touched) && educationLevel.invalid" class="text-danger small">
+                    {{'common.requiredField' | translate}}
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label" [ngClass]="{'text-danger': (form.submitted || receiptNo.touched) && !receiptNo.valid}">
+                    {{'withdrawal2.education.receiptNo'|translate}} <span class="text-danger">*</span> : </label>
+                <input type="text" class="form-control" [(ngModel)]="withdrawalDto.receiptNo" name="receiptNo" required #receiptNo="ngModel" [ngClass]="{'is-invalid': (form.submitted || receiptNo.touched) && receiptNo.invalid}"/>
+                <div *ngIf="(form.submitted || receiptNo.touched) && receiptNo.invalid" class="text-danger small">
+                    {{'common.requiredField' | translate}}
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label"
+                       [ngClass]="{'text-danger': (form.submitted || receiptDate.touched) && !receiptDate.valid}">
+                    {{'withdrawal2.education.receiptDate'|translate}} <span class="text-danger">*</span> :
+                </label>
+                <input type="date" class="form-control"
+                       name="receiptDate"
+                       [(ngModel)]="withdrawalDto.receiptDate"
+                       [ngModel]="withdrawalDto.receiptDate | date:'yyyy-MM-dd'"
+                       required #receiptDate="ngModel"
+                       [ngClass]="{'is-invalid': (form.submitted || receiptDate.touched) && receiptDate.invalid}">
+                <div *ngIf="(form.submitted || receiptDate.touched) && receiptDate.invalid" class="text-danger small">
+                    {{ 'error.isRequired' | translate }}
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <!-- Amount Input -->
+                <label class="form-label">
+                    {{'withdrawal2.education.receiptAmount'|translate}} <span class="text-danger">*</span> :
+                </label>
+                <div class="input-group has-validation">
+                    <span class="input-group-text">RM</span>
+                    <input
+                            type="number"
+                            class="form-control"
+                            [(ngModel)]="withdrawalDto.amount"
+                            name="amount"
+                            required
+                            [min]="minAmount"
+                            [max]="maxAmount"
+                            [ngClass]="{'is-invalid': withdrawalDto.amount > maxAmount}"
+                    />
+                </div>
+
+                <!-- Validation Message -->
+                <div *ngIf="withdrawalDto.amount > maxAmount" class="invalid-feedback d-block">
+                    {{'withdrawal2.education.exceedLimit'|translate}}: RM {{ maxAmount | number:'1.2-2' }}
+                </div>
+                <div *ngIf="withdrawalDto.amount < minAmount" class="invalid-feedback d-block">
+                    {{'withdrawal2.education.receiptAmountMin'|translate}}: {{ minAmount | number: '1.2-2' }}
+                </div>
+
+                <!-- Remaining Balance -->
+                <div class="form-text mt-1">
+                    {{'withdrawal2.education.balanceAmount'|translate}}:
+                    <span [ngClass]="{
+      'text-success': (maxAmount - (withdrawalDto.amount || 0)) >= 0,
+      'text-danger': (maxAmount - (withdrawalDto.amount || 0)) < 0
+    }">
+      {{ (maxAmount - (withdrawalDto.amount || 0)) | currency:'RM':'symbol':'1.2-2' }}
+    </span>
+                </div>
+            </div>
+
+
+
+        </div>
+    }
+    @else if (withdrawalDto.withdrawalType == WithdrawalHistory.EwithdrawalTypeEnum.Housing){
+        <div class="row g-3">
+
+            <div class="col-md-6">
+                <label class="form-label" [ngClass]="{'text-danger': (form.submitted || reason.touched) && !reason.valid}">
+                    {{'withdrawal2.housing.reason'|translate}} <span class="text-danger">*</span></label>
+                <select class="form-select" [(ngModel)]="withdrawalDto.reason" name="reason"
+                        required #reason="ngModel"
+                        [ngClass]="{'is-invalid': (form.submitted || reason.touched) && reason.invalid}">
+                    <option value="">{{'common.defaultSelect'|translate}}</option>
+                    @for (val of reasonList; track val.code) {
+                        <option [value]="val.code">{{ val.description }}</option>
+                    }
+                </select>
+                <div *ngIf="(form.submitted || reason.touched) && reason.invalid" class="text-danger small">
+                    {{ 'error.isRequired' | translate }}
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label" [ngClass]="{'text-danger': (form.submitted || recipient.touched) && !recipient.valid}">
+                    {{'withdrawal2.housing.recipient'|translate}} <span class="text-danger">*</span></label>
+                <select class="form-select" [(ngModel)]="withdrawalDto.recipient" name="recipient"
+                        required #recipient="ngModel"
+                        [ngClass]="{'is-invalid': (form.submitted || recipient.touched) && recipient.invalid}">
+                    <option value="">{{'common.defaultSelect'|translate}}</option>
+                    @for (val of recipientList; track val.code) {
+                        <option [value]="val.code">{{ val.description }}</option>
+                    }
+                </select>
+                <div *ngIf="(form.submitted || recipient.touched) && recipient.invalid" class="text-danger small">
+                    {{ 'error.isRequired' | translate }}
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label" [ngClass]="{'text-danger': (form.submitted || snpDate.touched) && !snpDate.valid}">
+                    {{'withdrawal2.housing.agreementDate'|translate}}  <span class="text-danger">*</span></label>
+                <input type="date" class="form-control" [(ngModel)]="withdrawalDto.agreementDate" [ngModel]="withdrawalDto.agreementDate | date:'yyyy-MM-dd'" name="snpDate" required #snpDate="ngModel" [ngClass]="{'is-invalid': (form.submitted || snpDate.touched) && snpDate.invalid}"/>
+                <div *ngIf="(form.submitted || snpDate.touched) && snpDate.invalid" class="text-danger small">
+                    {{ 'error.isRequired' | translate }}
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label" [ngClass]="{'text-danger': (form.submitted || loanAmount.touched) && !loanAmount.valid}">
+                    {{'withdrawal2.housing.loanAmount'|translate}}
+                    <span class="text-danger">*</span></label>
+                <input type="number" class="form-control" [(ngModel)]="withdrawalDto.loanAmount" name="assetPrice" required #loanAmount="ngModel" [ngClass]="{'is-invalid': (form.submitted || loanAmount.touched) && loanAmount.invalid}"/>
+                <div *ngIf="(form.submitted || loanAmount.touched) && loanAmount.invalid" class="text-danger small">
+                    {{ 'error.isRequired' | translate }}
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label" [ngClass]="{'text-danger': (form.submitted || assetPrice.touched) && !assetPrice.valid}">
+                    {{'withdrawal2.housing.assetPrice'|translate}}<span class="text-danger">*</span></label>
+                <input type="number" class="form-control" [(ngModel)]="withdrawalDto.assetPrice" name="assetPrice" required #assetPrice="ngModel" [ngClass]="{'is-invalid': (form.submitted || assetPrice.touched) && assetPrice.invalid}" (ngModelChange)="changeAssetPrice()"/>
+                <div *ngIf="(form.submitted || assetPrice.touched) && assetPrice.invalid" class="text-danger small">
+                    {{ 'error.isRequired' | translate }}
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label">
+                    {{'withdrawal2.housing.currentBalance'|translate}}
+                </label>
+                <input type="number" class="form-control" [(ngModel)]="withdrawalDto.currentBalance" name="currentBalance" required #currentBalance="ngModel" disabled/>
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label">
+                    {{'withdrawal2.housing.priceFromPercentage'|translate}}
+                </label>
+                <input type="number" class="form-control" [(ngModel)]="withdrawalDto.priceFromPercentage" name="priceFromPercentage" required #priceFromPercentage="ngModel" disabled/>
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label">
+                    {{'withdrawal2.housing.eligibility'|translate}}
+                </label>
+                <input type="number" class="form-control" [(ngModel)]="withdrawalDto.amount" name="entitlement" required #entitlement="ngModel" disabled/>
+            </div>
+        </div>
+    }
+    @else if (withdrawalDto.withdrawalType == WithdrawalHistory.EwithdrawalTypeEnum.Program){
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label" [ngClass]="{'text-danger': (form.submitted || program.touched) && !program.valid}">
+                    {{'withdrawal2.program.title'|translate}} <span class="text-danger"> *</span> : </label>
+                <select class="form-select"
+                        [(ngModel)]="selectedProgram"
+                        name="program"
+                        required
+                        #program="ngModel"
+                        [ngClass]="{'is-invalid': (form.submitted || program.touched) && program.invalid}">
+                    <option [ngValue]="null">{{'common.defaultSelect'|translate}}</option>
+                    @for (data of programList; track data.id) {
+                        <option [ngValue]="data">{{data.description}}</option>
+                    }
+                </select>
+                <div *ngIf="(form.submitted || program.touched) && program.invalid" class="text-danger small">
+                    {{'error.isRequired'|translate}}
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-3" *ngIf="errors?.length">
+            <div class="alert alert-danger" role="alert" *ngFor="let error of errors; let i = index" >
+                <span>{{ error }}</span>
+            </div>
+        </div>
+    }
+    @else if (withdrawalDto.withdrawalType == WithdrawalHistory.EwithdrawalTypeEnum.Voluntary){
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label">
+                    {{'withdrawal2.voluntary.totalWithdrawal'|translate}} <span class="text-danger">*</span>
+                </label>
+                <div class="input-group">
+                    <span class="input-group-text">RM</span>
+                    <input
+                            type="number"
+                            class="form-control"
+                            [(ngModel)]="withdrawalDto.amount"
+                            name="amount"
+                            required
+                            [max]="this.currentBalance.openingBalance"
+                    />
+                    <span class="input-group-text">/ RM {{ currentBalance.openingBalance | number }}</span>
+                </div>
+
+                <div class="mt-1">
+                    <small class="text-muted">
+                        {{'withdrawal2.voluntary.totalBalance'|translate}} {{ (currentBalance.openingBalance - (withdrawalDto.amount || 0)) | currency:'RM':'symbol':'1.2-2' }}
+                    </small>
+                </div>
+                <div *ngIf="withdrawalDto.amount > currentBalance.openingBalance" class="text-danger small">
+                    {{'withdrawal2.voluntary.exceedCurrentBalance'|translate}} {{currentBalance.openingBalance}}!
+                </div>
+
+            </div>
+        </div>
+
+        <div class="row g-3 mt-4">
+            <!-- label column -->
+            <div class="col-md-6">
+                <label
+                        class="form-label mb-0"
+                        [ngClass]="{'text-danger': (form.submitted || voluntaryCtrl.touched) && !voluntaryCtrl.valid}"
+                >
+                    {{'withdrawal2.voluntary.voluntaryContribution.title'|translate}} <span class="text-danger">*</span>
+                </label>
+            </div>
+
+            <!-- radio buttons column -->
+            <div class="col-md-8 d-flex">
+                <div class="form-check form-check-inline">
+                    <input
+                            class="form-check-input"
+                            type="radio"
+                            name="voluntaryContribution"
+                            id="voluntaryStop"
+                            [(ngModel)]="withdrawalDto.stoppage"
+                            #voluntaryCtrl="ngModel"
+                            [value]="true"
+                            required
+                    />
+                    <label class="form-check-label" for="voluntaryStop">
+                        {{'withdrawal2.voluntary.voluntaryContribution.stop'|translate}}
+                    </label>
+                </div>
+
+                <div class="form-check form-check-inline">
+                    <input
+                            class="form-check-input"
+                            type="radio"
+                            name="voluntaryContribution"
+                            id="voluntaryContinue"
+                            [(ngModel)]="withdrawalDto.stoppage"
+                            [value]="false"
+                    />
+                    <label class="form-check-label" for="voluntaryContinue">
+                        {{'withdrawal2.voluntary.voluntaryContribution.resume'|translate}}
+                    </label>
+                </div>
+            </div>
+
+            <!-- validation message -->
+            <div class="col-md-8 offset-md-4">
+                <small
+                        class="text-danger"
+                        *ngIf="(form.submitted || voluntaryCtrl.touched) && voluntaryCtrl.invalid">
+                    {{ 'error.isRequired' | translate }}
+                </small>
+            </div>
+        </div>
+
+        @if (withdrawalDto.amount == maxAmount){
+            <div class="row g-3 mt-4">
+
+                <!-- label column -->
+                <div class="col-md-6">
+                    <label
+                            class="form-label mb-0"
+                            [ngClass]="{'text-danger': (form.submitted || voluntaryCtrl.touched) && !voluntaryCtrl.valid}"
+                    >
+                        {{'withdrawal2.voluntary.voluntaryAccount.title'|translate}}
+                        <span class="text-danger">*</span>
+                    </label>
+                </div>
+
+                <div class="col-md-8 d-flex">
+                    <div class="form-check form-check-inline">
+                        <input
+                                class="form-check-input"
+                                type="radio"
+                                name="closure"
+                                [(ngModel)]="withdrawalDto.closure"
+                                #voluntaryCtrl="ngModel"
+                                [value]="true"
+                                required
+                        />
+                        <label class="form-check-label" for="voluntaryStop">
+                            {{'withdrawal2.voluntary.voluntaryAccount.close'|translate}}
+                        </label>
+                    </div>
+
+                    <div class="form-check form-check-inline">
+                        <input
+                                class="form-check-input"
+                                type="radio"
+                                name="closure"
+                                id="closure"
+                                [(ngModel)]="withdrawalDto.closure"
+                                [value]="'O'"
+                        />
+                        <label class="form-check-label" for="voluntaryContinue">
+                            {{'withdrawal2.voluntary.voluntaryAccount.open'|translate}}
+                        </label>
+                    </div>
+                </div>
+
+                <!-- validation message -->
+                <div class="col-md-8 offset-md-4">
+                    <small
+                            class="text-danger"
+                            *ngIf="(form.submitted || voluntaryCtrl.touched) && voluntaryCtrl.invalid">
+                        {{ 'error.isRequired' | translate }}
+                    </small>
+                </div>
+            </div>
+        }
+    }
+    @else if (withdrawalDto.withdrawalType == WithdrawalHistory.EwithdrawalTypeEnum.FiftyYear){
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label">
+                    {{'withdrawal2.fiftyYear.totalWithdrawal'|translate}} <span class="text-danger">*</span>
+                </label>
+                <div class="input-group">
+                    <span class="input-group-text">RM</span>
+                    <input
+                            type="number"
+                            class="form-control"
+                            [(ngModel)]="withdrawalDto.amount"
+                            name="amount"
+                            required
+                            [max]="this.currentBalance.openingBalance"
+                    />
+                    <span class="input-group-text">/ RM {{ currentBalance.openingBalance | number }}</span>
+                </div>
+
+                <div class="mt-1">
+                    <small class="text-muted">
+                        {{'withdrawal2.fiftyYear.totalBalance'|translate}} {{ (currentBalance.openingBalance - (withdrawalDto.amount || 0)) | currency:'RM':'symbol':'1.2-2' }}
+                    </small>
+                </div>
+                <div *ngIf="withdrawalDto.amount > currentBalance.openingBalance" class="text-danger small">
+                    {{'withdrawal2.fiftyYear.exceedCurrentBalance'|translate}} {{currentBalance.openingBalance}}!
+                </div>
+
+            </div>
+        </div>
+    } @else if (withdrawalDto.withdrawalType == WithdrawalHistory.EwithdrawalTypeEnum.Eos){
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label">
+                    {{'withdrawal2.eos.totalWithdrawal'|translate}} <span class="text-danger">*</span>
+                </label>
+                <div class="input-group">
+                    <span class="input-group-text">RM</span>
+                    <input
+                            type="number"
+                            class="form-control"
+                            [(ngModel)]="withdrawalDto.amount"
+                            name="amount"
+                            required
+                            [max]="this.currentBalance.openingBalance"
+                    />
+                    <span class="input-group-text">/ RM {{ currentBalance.openingBalance | number }}</span>
+                </div>
+
+                <div class="mt-1">
+                    <small class="text-muted">
+                        {{'withdrawal2.eos.totalBalance'|translate}} {{ (currentBalance.openingBalance - (withdrawalDto.amount || 0)) | currency:'RM':'symbol':'1.2-2' }}
+                    </small>
+                </div>
+                <div *ngIf="withdrawalDto.amount > currentBalance.openingBalance" class="text-danger small">
+                    {{'withdrawal2.eos.exceedCurrentBalance'|translate}} {{currentBalance.openingBalance}}!
+                </div>
+
+            </div>
+        </div>
+    } @else if (withdrawalDto.withdrawalType == WithdrawalHistory.EwithdrawalTypeEnum.Disability){
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label">
+                    {{'withdrawal2.disability.totalWithdrawal'|translate}} <span class="text-danger">*</span>
+                </label>
+                <div class="input-group">
+                    <span class="input-group-text">RM</span>
+                    <input
+                            type="number"
+                            class="form-control"
+                            [(ngModel)]="withdrawalDto.amount"
+                            name="amount"
+                            required
+                            [max]="this.currentBalance.openingBalance"
+                    />
+                    <span class="input-group-text">/ RM {{ currentBalance.openingBalance | number }}</span>
+                </div>
+
+                <div class="mt-1">
+                    <small class="text-muted">
+                        {{'withdrawal2.disability.totalBalance'|translate}} {{ (currentBalance.openingBalance - (withdrawalDto.amount || 0)) | currency:'RM':'symbol':'1.2-2' }}
+                    </small>
+                </div>
+                <div *ngIf="withdrawalDto.amount > currentBalance.openingBalance" class="text-danger small">
+                    {{'withdrawal2.disability.exceedCurrentBalance'|translate}} {{currentBalance.openingBalance}}!
+                </div>
+
+            </div>
+        </div>
+    } @else if (withdrawalDto.withdrawalType == WithdrawalHistory.EwithdrawalTypeEnum.Dormant){
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label">
+                    {{'withdrawal2.dormant.totalWithdrawal'|translate}}<span class="text-danger">*</span>
+                </label>
+                <div class="input-group">
+                    <span class="input-group-text">RM</span>
+                    <input
+                            type="number"
+                            class="form-control"
+                            [(ngModel)]="withdrawalDto.amount"
+                            name="amount"
+                            required
+                            [max]="this.currentBalance.openingBalance"
+                    />
+                    <span class="input-group-text">/ RM {{ currentBalance.openingBalance | number }}</span>
+                </div>
+
+                <div class="mt-1">
+                    <small class="text-muted">
+                        {{'withdrawal2.dormant.totalBalance'|translate}} {{ (currentBalance.openingBalance - (withdrawalDto.amount || 0)) | currency:'RM':'symbol':'1.2-2' }}
+                    </small>
+                </div>
+                <div *ngIf="withdrawalDto.amount > currentBalance.openingBalance" class="text-danger small">
+                    {{'withdrawal2.dormant.exceedCurrentBalance'|translate}} {{currentBalance.openingBalance}}!
+                </div>
+
+            </div>
+        </div>
+    }
+</form>
+
+<app-spinner [start]="isloading"></app-spinner>

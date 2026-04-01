@@ -1,0 +1,77 @@
+.modal-header {
+  border-bottom: 2px solid #dee2e6;
+}
+
+.card-header {
+  font-weight: 600;
+}
+
+.badge-success {
+  background-color: #28a745;
+  color: white;
+}
+
+.badge-warning {
+  background-color: #ffc107;
+  color: #212529;
+}
+
+.badge-info {
+  background-color: #17a2b8;
+  color: white;
+}
+
+.badge-secondary {
+  background-color: #6c757d;
+  color: white;
+}
+
+.text-success {
+  color: #28a745 !important;
+}
+
+.text-danger {
+  color: #dc3545 !important;
+}
+
+.verification-section {
+  .section-title {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #495057;
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid #e9ecef;
+  }
+
+  .verification-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+
+    .verification-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.5rem 0.75rem;
+      background-color: #fafafa;
+      border-radius: 0.25rem;
+
+      .field-name {
+        color: #495057;
+        font-size: 0.875rem;
+      }
+
+      .field-status {
+
+        &.verified {
+          color: #28a745;
+        }
+
+        &.not-verified {
+          color: #ff0000;
+        }
+      }
+    }
+  }
+}

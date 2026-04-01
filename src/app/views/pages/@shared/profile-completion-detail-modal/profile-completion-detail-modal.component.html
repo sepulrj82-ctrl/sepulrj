@@ -1,0 +1,221 @@
+<div class="modal-header">
+    <div class="d-flex justify-content-between align-items-center gap-3 w-100">
+        <h5 class="modal-title">{{ "profileCompletion.detailTitle" | translate }}</h5>
+        <div class="d-flex gap-2">
+            <span class="badge" [ngClass]="{
+                'badge-info': task?.processStatus === ProcessStatusEnum.New,
+                'badge-warning': task?.processStatus === ProcessStatusEnum.InProgress,
+                'badge-success': task?.processStatus === ProcessStatusEnum.Completed
+            }">
+                {{ task?.processStatus || '-' }}
+            </span>
+        </div>
+    </div>
+</div>
+
+<div class="modal-body">
+    <div *ngIf="task">
+
+        <!--       Profile Information -->
+        <div class="card mb-3">
+            <div class="card-header bg-primary text-white">
+                <h6 class="mb-0">{{ "profileCompletion.profileInfo" | translate }}</h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4 mb-2">
+                        <strong>{{ "profileCompletion.militaryNo" | translate }}:</strong>
+                        <span class="ms-2">{{ userDto?.userProfile?.militaryNo || '-' }}</span>
+                    </div>
+                    <div class="col-md-4 mb-2">
+                        <strong>{{ "profileCompletion.nricNo" | translate }}:</strong>
+                        <span class="ms-2">{{ userDto?.userProfile?.icNo || '-' }}</span>
+                    </div>
+                    <div class="col-md-4 mb-2">
+                        <strong>{{ "profileCompletion.name" | translate }}:</strong>
+                        <span class="ms-2">{{ userDto?.userProfile?.fullName || '-' }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Notification Information -->
+        <div class="card mb-3">
+            <div class="card-header bg-primary text-white">
+                <h6 class="mb-0">{{ "profileCompletion.notificationInfo" | translate }}</h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6 mb-2">
+                        <strong>{{ "admin.profileCompletionTask.list.lblColNotificationCount" | translate }}:</strong>
+                        <span class="ms-2">{{ task.notificationCount || 0 }}</span>
+                        <div class="text-muted small">{{ "profileCompletion.notificationCountHint" | translate }}</div>
+                    </div>
+                    <div class="col-md-6 mb-2">
+                        <strong>{{ "admin.profileCompletionTask.list.lblColNotificationType" | translate }}:</strong>
+                        <span class="ms-2">{{ task.notificationType || '-' }}</span>
+                        <div class="text-muted small">{{ "profileCompletion.notificationTypeHint" | translate }}</div>
+                    </div>
+                    <div class="col-md-12 mb-2">
+                        <strong>{{ "admin.profileCompletionTask.list.lblColLastNotificationDate" | translate }}
+                            :</strong>
+                        <span class="ms-2">{{ task.lastNotificationDate ? (task.lastNotificationDate | date: 'dd/MM/yyyy HH:mm') : '-' }}</span>
+                        <div class="text-muted small">{{ "profileCompletion.lastNotificationDateHint" | translate }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Verification Status -->
+        <div class="card mb-3">
+            <div class="card-header bg-primary text-white">
+                <h6 class="mb-0">{{ "profileCompletion.verificationStatus" | translate }}</h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6 mb-2">
+                        <strong>{{ "admin.profileCompletionTask.list.lblColCreatedDate" | translate }}:</strong>
+                        <span class="ms-2">{{ task.creationTime ? (task.creationTime | date: 'dd/MM/yyyy HH:mm') : '-' }}</span>
+                    </div>
+                    <div class="col-md-6 mb-2">
+                        <strong>{{ "admin.profileCompletionTask.list.lblColVerifiedDate" | translate }}:</strong>
+                        <span class="ms-2">{{ task.verifiedDate ? (task.verifiedDate | date: 'dd/MM/yyyy HH:mm') : '-' }}</span>
+                    </div>
+                    <div class="col-md-6 mb-2">
+                        <strong>{{ "admin.profileCompletionTask.list.lblColProfileVerified" | translate }}:</strong>
+                        <span class="ms-2" [ngClass]="task.profileVerified ? 'text-success' : 'text-danger'">
+                            {{ (task.profileVerified ? 'profileCompletion.verified' : 'profileCompletion.notVerified') | translate }}
+                        </span>
+                        <div class="text-muted small">{{ "profileCompletion.profileVerifiedHint" | translate }}</div>
+                    </div>
+                    <div class="col-md-6 mb-2">
+                        <strong>{{ "admin.profileCompletionTask.list.lblColServiceVerified" | translate }}:</strong>
+                        <span class="ms-2" [ngClass]="task.serviceVerified ? 'text-success' : 'text-danger'">
+                            {{ (task.serviceVerified ? 'profileCompletion.verified' : 'profileCompletion.notVerified') | translate }}
+                        </span>
+                        <div class="text-muted small">{{ "profileCompletion.serviceVerifiedHint" | translate }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Field Verification Data -->
+        <div class="card mb-3" *ngIf="fieldVerification && !parseError">
+            <div class="card-header bg-primary text-white">
+                <h6 class="mb-0">{{ "profileCompletion.fieldVerificationData" | translate }}</h6>
+            </div>
+            <div class="card-body">
+                <!-- Profile Section -->
+                <div class="verification-section mb-3">
+                    <h6 class="section-title">{{ "profileCompletion.profileInfo" | translate }}</h6>
+                    <div class="verification-list">
+                        <div class="verification-item">
+                            <span class="field-name">{{ "profileCompletion.name" | translate }}</span>
+                            <span class="field-status"
+                                  [ngClass]="fieldVerification.profile.name.verified ? 'verified' : 'not-verified'">
+                                {{ (fieldVerification.profile.name.verified ? 'profileCompletion.verified' : 'profileCompletion.notVerified') | translate }}
+                            </span>
+                        </div>
+                        <div class="verification-item">
+                            <span class="field-name">{{ "profileCompletion.nricNo" | translate }}</span>
+                            <span class="field-status"
+                                  [ngClass]="fieldVerification.profile.nricNo.verified ? 'verified' : 'not-verified'">
+                                {{ (fieldVerification.profile.nricNo.verified ? 'profileCompletion.verified' : 'profileCompletion.notVerified') | translate }}
+                            </span>
+                        </div>
+                        <div class="verification-item">
+                            <span class="field-name">{{ "profileCompletion.militaryNo" | translate }}</span>
+                            <span class="field-status"
+                                  [ngClass]="fieldVerification.profile.militaryNo.verified ? 'verified' : 'not-verified'">
+                                {{ (fieldVerification.profile.militaryNo.verified ? 'profileCompletion.verified' : 'profileCompletion.notVerified') | translate }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Service Section -->
+                <div class="verification-section">
+                    <h6 class="section-title">{{ "profileCompletion.serviceInfo" | translate }}</h6>
+                    <div class="verification-list">
+                        <div class="verification-item">
+                            <span class="field-name">{{ "profileCompletion.pensionStatus" | translate }}</span>
+                            <span class="field-status"
+                                  [ngClass]="fieldVerification.service.pensionStatus.verified ? 'verified' : 'not-verified'">
+                                {{ (fieldVerification.service.pensionStatus.verified ? 'profileCompletion.verified' : 'profileCompletion.notVerified') | translate }}
+                            </span>
+                        </div>
+                        <div class="verification-item">
+                            <span class="field-name">{{ "profileCompletion.serviceStartDate" | translate }}</span>
+                            <span class="field-status"
+                                  [ngClass]="fieldVerification.service.serviceStartDate.verified ? 'verified' : 'not-verified'">
+                                {{ (fieldVerification.service.serviceStartDate.verified ? 'profileCompletion.verified' : 'profileCompletion.notVerified') | translate }}
+                            </span>
+                        </div>
+                        <div class="verification-item">
+                            <span class="field-name">{{ "profileCompletion.serviceEndDate" | translate }}</span>
+                            <span class="field-status"
+                                  [ngClass]="fieldVerification.service.serviceEndDate.verified ? 'verified' : 'not-verified'">
+                                {{ (fieldVerification.service.serviceEndDate.verified ? 'profileCompletion.verified' : 'profileCompletion.notVerified') | translate }}
+                            </span>
+                        </div>
+                        <div class="verification-item">
+                            <span class="field-name">{{ "profileCompletion.serviceReckonableDate" | translate }}</span>
+                            <span class="field-status"
+                                  [ngClass]="fieldVerification.service.serviceReckonableDate.verified ? 'verified' : 'not-verified'">
+                                {{ (fieldVerification.service.serviceReckonableDate.verified ? 'profileCompletion.verified' : 'profileCompletion.notVerified') | translate }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Parse Error Alert -->
+        <div *ngIf="parseError" class="alert alert-warning" role="alert">
+            <i class="feather icon-alert-triangle me-2"></i>
+            {{ "profileCompletion.fieldVerificationParseError" | translate }}
+        </div>
+
+        <!-- Review Information -->
+        <div class="card mb-3" *ngIf="task.firstReviewHttpStatus || task.finalReviewHttpStatus">
+            <div class="card-header bg-primary text-white">
+                <h6 class="mb-0">{{ "profileCompletion.reviewInfo" | translate }}</h6>
+            </div>
+            <div class="card-body">
+                <div class="row" *ngIf="task.firstReviewHttpStatus">
+                    <div class="col-md-12 mb-2">
+                        <strong>{{ "profileCompletion.firstReview" | translate }}:</strong>
+                        <div class="ms-2 mt-1">
+                            <span class="badge bg-info me-2">{{ task.firstReviewHttpStatus }}</span>
+                            <span>{{ task.firstReviewResponse || '-' }}</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="row" *ngIf="task.finalReviewHttpStatus">
+                    <div class="col-md-12 mb-2">
+                        <strong>{{ "profileCompletion.finalReview" | translate }}:</strong>
+                        <div class="ms-2 mt-1">
+                            <span class="badge bg-info me-2">{{ task.finalReviewHttpStatus }}</span>
+                            <span>{{ task.finalReviewResponse || '-' }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div *ngIf="!task" class="text-center py-4">
+        <p class="text-muted">
+            {{ "profileCompletion.noDataAvailable" | translate }}
+        </p>
+    </div>
+</div>
+
+<div class="modal-footer">
+    <app-btn-spinner
+            [text]="'common.close' | translate"
+            [start]="isClosing"
+            [btnClass]="'btn-secondary'"
+            (click)="close()">
+    </app-btn-spinner>
+</div>

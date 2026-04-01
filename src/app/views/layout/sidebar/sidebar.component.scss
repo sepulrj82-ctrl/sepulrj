@@ -1,0 +1,343 @@
+/* METHOD B – collapsed → hover shows overlay on top of content
+   (desktop only; mobile behaviour unchanged) */
+
+/* ===== base (expanded – desktop default) ===== */
+
+:host {
+  display: flex;
+  flex-direction: column;
+  width: 260px;
+  background: #ffffff;
+  border-right: 1px solid #edf0f4;
+  font-size: 0.875rem;
+
+  position: sticky;
+  top: 64px; /* navbar height */
+  align-self: flex-start;
+  height: calc(100vh - 64px);
+  overflow: hidden;
+}
+
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.sidebar-header {
+  flex-shrink: 0;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 1.25rem;
+  border-bottom: 1px solid #edf0f4;
+}
+
+.brand-logo {
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+.sidebar-burger {
+  border: none;
+  background: transparent;
+  font-size: 1.6rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sidebar-body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 0.75rem 0;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* sections */
+
+.sidebar-section {
+  margin-bottom: 0.35rem;
+}
+
+.sidebar-section-title {
+  display: none;               /* section headers hidden */
+}
+
+/* nav list */
+
+.sidebar-nav {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* items */
+
+.sidebar-item {
+  position: relative;
+}
+
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  padding: 0.4rem 1.5rem;
+  margin-top: 0.7rem;
+  margin-bottom: 0.7rem;
+  text-decoration: none;
+  color: #4b5563;
+  cursor: pointer;
+  transition:
+          background 0.15s ease,
+          color 0.15s ease,
+          transform 0.1s ease;
+}
+
+.sidebar-link:hover {
+  background: #eef2ff;
+  color: #4f46e5;
+  transform: translateX(2px);
+}
+
+.sidebar-link.active {
+  background: #e0e7ff;
+  color: #4338ca;
+  font-weight: 500;
+}
+
+.sidebar-icon {
+  margin-right: 0.75rem;
+  font-size: 1.1rem;
+}
+
+.sidebar-text {
+  flex: 1 1 auto;
+}
+
+.sidebar-badge {
+  font-size: 0.65rem;
+  padding: 0.15rem 0.35rem;
+  border-radius: 999px;
+  background: #e0edff;
+  color: #2563eb;
+  text-transform: uppercase;
+}
+
+.sidebar-caret {
+  margin-left: 0.25rem;
+  font-size: 0.7rem;
+}
+
+/* subnav – hidden by default, visible when .open */
+
+.sidebar-subnav {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0.25rem 2.2rem;
+  border-left: 1px solid #e5e7eb;
+  //margin-left: 1.4rem;
+  display: none;
+}
+
+.sidebar-item.open .sidebar-subnav {
+  display: block;
+}
+
+.sidebar-subitem {
+  margin: 0.05rem 0;
+}
+
+.sidebar-sublink {
+  display: flex;
+  align-items: center;
+  padding: 0.25rem 0.75rem 0.25rem 0;
+  color: #6b7280;
+  text-decoration: none;
+  font-size: 0.8rem;
+}
+
+.sidebar-sublink:hover,
+.sidebar-sublink.active {
+  color: #4f46e5;
+}
+
+.sidebar-sub-bullet {
+  width: 4px;
+  height: 4px;
+  border-radius: 999px;
+  background: #9ca3af;
+  margin-right: 0.5rem;
+}
+
+/* ========================================================= */
+/* ===== collapsed (desktop rail) – OVERLAY VARIANT ======== */
+/* ========================================================= */
+
+:host.collapsed {
+  width: 72px;          /* rail stays 72px */
+  overflow: visible;    /* allow overlay to extend over content */
+  transition: none;
+}
+
+/* base collapsed look – icon only, tight spacing */
+
+:host.collapsed .brand-logo {
+  display: none;
+}
+
+:host.collapsed .sidebar-section-title {
+  display: none;
+}
+
+:host.collapsed .sidebar-text,
+:host.collapsed .sidebar-badge,
+:host.collapsed .sidebar-caret {
+  display: none;
+}
+
+:host.collapsed .sidebar-link {
+  justify-content: center;
+  padding-top: 0.35rem;
+  padding-bottom: 0.35rem;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+:host.collapsed .sidebar-icon {
+  margin-right: 0;
+}
+
+:host.collapsed .sidebar-section {
+  margin-bottom: 0.35rem;
+}
+
+:host.collapsed .sidebar-section::before {
+  content: none;
+}
+
+/* important: sidebar itself is rail width by default */
+:host.collapsed .sidebar {
+  width: 72px;
+  border-right: 1px solid #edf0f4;
+  position: relative;
+  box-shadow: none;
+}
+
+/* hide subnav by default in collapsed mode */
+:host.collapsed .sidebar-subnav {
+  display: none;
+}
+
+/* ---- hover: show overlay panel over content ---- */
+
+@media (min-width: 992px) {
+  :host.collapsed:hover {
+    z-index: 1200; /* overlay above content */
+  }
+
+  :host.collapsed:hover .sidebar {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 260px;                         /* full sidebar width */
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.25);
+    background: #ffffff;
+  }
+
+  /* restore text + badges in overlay panel */
+  :host.collapsed:hover .brand-logo {
+    display: inline;
+  }
+
+  :host.collapsed:hover .sidebar-text,
+  :host.collapsed:hover .sidebar-badge,
+  :host.collapsed:hover .sidebar-caret {
+    display: inline;
+  }
+
+  /* restore normal link padding / alignment */
+  :host.collapsed:hover .sidebar-link {
+    justify-content: flex-start;
+    padding: 0.4rem 1.5rem;
+  }
+
+  :host.collapsed:hover .sidebar-icon {
+    margin-right: 0.75rem;
+  }
+
+  /* show subnav only for open items */
+  :host.collapsed:hover .sidebar-item.open .sidebar-subnav {
+    display: block;
+  }
+}
+
+/* ========================================================= */
+/* ===== mobile drawer – always full, ignore overlay ======= */
+/* ========================================================= */
+
+@media (max-width: 991.98px) {
+  :host,
+  :host.collapsed {
+    position: fixed;
+    top: 64px;
+    left: 0;
+    width: 260px;                       /* full width on mobile */
+    height: calc(100vh - 64px);
+    z-index: 1040;
+    transform: translateX(-100%);
+    transition: transform 0.25s ease;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.3);
+    overflow: hidden;
+  }
+
+  :host.open {
+    transform: translateX(0);
+  }
+
+  .sidebar-burger {
+    display: none;                      /* navbar burger controls drawer */
+  }
+
+  /* neutralize overlay style on mobile */
+  :host.collapsed .sidebar {
+    position: static;
+    width: 100%;
+    box-shadow: none;
+  }
+
+  :host.collapsed .brand-logo,
+  :host.collapsed .sidebar-text,
+  :host.collapsed .sidebar-badge,
+  :host.collapsed .sidebar-caret {
+    display: initial;
+  }
+
+  :host.collapsed .sidebar-link {
+    justify-content: flex-start;
+    padding: 0.4rem 1.5rem;
+  }
+
+  :host.collapsed .sidebar-icon {
+    margin-right: 0.75rem;
+  }
+
+  :host.collapsed .sidebar-section {
+    margin-bottom: 0.35rem;
+  }
+
+  :host.collapsed .sidebar-section::before {
+    content: none;
+  }
+
+  /* submenu still controlled by .open */
+  :host.collapsed .sidebar-subnav {
+    display: none;
+  }
+
+  :host.collapsed .sidebar-item.open .sidebar-subnav {
+    display: block;
+  }
+}

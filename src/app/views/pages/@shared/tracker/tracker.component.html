@@ -1,0 +1,56 @@
+<div class="card border-0 h-100 tracker-card">
+    <div class="card-body tracker-body">
+        <h5 class="tracker-title mb-4">Status Proses e-Janji Temu</h5>
+
+        <div class="timeline1">
+            <div
+                    class="timeline-item"
+                    *ngFor="let step of steps; let i = index"
+            >
+                <div class="row align-items-center">
+                    <div class="col-5">
+                        <div
+                                class="step-label"
+                                [ngClass]="{
+                'step-done': step.status === 'done',
+                'step-current': step.status === 'current',
+                'step-pending': step.status === 'pending'
+              }"
+                        >
+                            {{ step.label }}
+                        </div>
+                    </div>
+
+                    <div class="col-2 d-flex justify-content-center">
+                        <div
+                                class="timeline-point-wrapper"
+                                [class.is-first]="i === 0"
+                                [class.is-last]="i === steps.length - 1"
+                                [class.fill-top]="step.status === 'current'"
+                                [class.fill-full]="step.status === 'done'"
+                        >
+              <span
+                      class="timeline-dot"
+                      [ngClass]="{
+                  'dot-active': step.status === 'current' || step.status === 'done',
+                  'dot-pending': step.status === 'pending'
+                }"
+              ></span>
+                        </div>
+                    </div>
+
+                    <div
+                            class="col-5 timeline-date"
+                            [ngClass]="{
+              'date-done': step.status === 'done',
+              'date-current': step.status === 'current',
+              'date-pending': step.status === 'pending'
+            }"
+                    >
+                        {{ (step.dateTime | date:'dd/MM/yyyy, HH:mm') || 'N/A' }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

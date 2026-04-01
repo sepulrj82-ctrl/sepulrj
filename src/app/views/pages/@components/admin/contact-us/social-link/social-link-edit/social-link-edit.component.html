@@ -1,0 +1,90 @@
+<div class="d-flex justify-content-between align-items-center border-bottom flex-wrap grid-margin">
+    <div>
+        <h4 class="mb-3 mb-md-0">Tetapan Media Sosial</h4>
+    </div>
+</div>
+
+<app-card>
+    <app-card-content>
+        <form class="forms-sample" #form="ngForm" (ngSubmit)="onSubmit(form)">
+            <div class="row" *ngIf="socialLink">
+
+                <div class="col-md-6 mb-3">
+                    <label class="form-label" [ngClass]="{'text-danger': (form.submitted || title.touched) && !title.valid}">
+                        Title <span class="text-danger"> * </span> : </label>
+                    <input type="text" class="form-control" [(ngModel)]="socialLink.title" name="title" required #title="ngModel"
+                           [ngClass]="{'is-invalid': (form.submitted || title.touched) && title.invalid}">
+                    <div *ngIf="(form.submitted || title.touched) && title.invalid" class="text-danger small">
+                        {{'error.isRequired'|translate}}
+                    </div>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label class="form-label"
+                           [ngClass]="{'text-danger': (form.submitted) && !urlLink.valid}">Link URL
+                        <span class="text-danger">*</span> : </label>
+                    <input type="text" class="form-control" [(ngModel)]="socialLink.urlLink" name="urlLink" required
+                           #urlLink="ngModel"
+                           [ngClass]="{'is-invalid': (form.submitted) && urlLink.invalid}">
+                    <div *ngIf="(form.submitted || urlLink.touched) && urlLink.invalid" class="text-danger small">
+                        {{'error.isRequired'|translate}}
+                    </div>
+                </div>
+
+                <div class="col-md-12 mb-3">
+                    <app-file-upload2
+                            [existingEntry]="existingFilesThumbnail"
+                            (uploadedEvt)="getUploadResultThumbnail($event)"
+                            (removedEvt)="removeUploader()">
+                    </app-file-upload2>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <div class="alert alert-secondary p-3">
+                        <h5 class="mb-3 fw-semibold">{{ 'common.fileUpload.requirements' | translate }}</h5>
+                        <ul class="mb-0 ps-3">
+                            <li>{{ "common.fileUpload.fileType" | translate }}</li>
+                            <li>{{ "common.fileUpload.fileSize" | translate }}</li>
+                            <li>{{ 'common.fileUpload.recommendedSize' | translate }}:
+                                <ul class="mt-1">
+                                    <li>{{ 'common.fileUpload.thumbnailResolution' | translate }}</li>
+                                </ul>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label class="form-label fw-bold" [ngClass]="{'text-danger': (form.submitted) && !urlLink.valid}">
+                        Preview :
+                    </label>
+                    <div class="thumbnail-container">
+                        <img [src]="socialLink?.thumbnailImageUrl || fallbackImage"
+                             (error)="handleImgError($event)"
+                             class="thumbnail"
+                             alt="thumbnail"/>
+                    </div>
+                </div>
+
+            </div>
+
+            <app-card-footer>
+                <div class="text-end d-flex align-items-center justify-content-center gap-2">
+                    <app-btn-process
+                            type="button"
+                            [btnClass]="'btn-light me-2'"
+                            text="{{ 'admin.emailTemplate.btnBack' | translate }}"
+                            (click)="onBack()">
+                    </app-btn-process>
+                    <app-btn-process type="submit"
+                                     class="ms-2"
+                                     [start]="isSubmitting"
+                                     text="{{'admin.publicHoliday.btnUpdate'|translate}}"
+                                     [icon]="'bx bx-edit'"
+                                     (click)="onSubmit(form)">
+                    </app-btn-process>
+                </div>
+            </app-card-footer>
+        </form>
+    </app-card-content>
+</app-card>

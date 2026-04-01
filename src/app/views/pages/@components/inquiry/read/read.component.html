@@ -1,0 +1,282 @@
+@if (!isLoading) {
+    <!-- Ticket Header -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3 py-3 ">
+        <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center gap-3">
+            <div class="d-flex align-items-center">
+                <i class="bx bx-envelope text-primary icon-xl me-2"></i>
+                <h4 class="mb-0 text-break">
+                    #{{ inquiryDto?.ticketNo }} - {{ inquiryDto?.subject | titlecase }}
+                </h4>
+            </div>
+            <div>
+                @if (inquiryDto.status == InquiryDto.StatusEnum.New) {
+                    @if(userDto.roles == UserDto.RoleEnum.RoleAdmin){
+                        <span class="badge rounded-pill px-3 bg-primary">{{ 'inquiry.status.new' | translate }}</span>
+                    } @else {
+                        <span class="badge rounded-pill px-3 bg-warning">{{ 'inquiry.status.inProgress' | translate }}</span>
+                    }
+                } @else if (inquiryDto.status == InquiryDto.StatusEnum.InProgress) {
+                    <span class="badge rounded-pill bg-warning px-3">{{ "inquiry.status.inProgress" | translate}}</span>
+                } @else {
+                    <span class="badge rounded-pill bg-success px-3">{{ "inquiry.status.resolved" | translate}}</span>
+                }
+            </div>
+        </div>
+
+        <!-- Reply Button -->
+        @if (inquiryDto.status != InquiryDto.StatusEnum.Resolved) {
+            <div class="d-flex flex-column flex-sm-row gap-2 w-100 w-md-auto p-2">
+                @if (displayBtnResolved()) {
+                    <app-btn-spinner
+                            type="submit"
+                            btnClass="btn-success w-100 w-sm-auto"
+                            text="{{'inquiry.status.resolved' | translate}}"
+                            icon="bx bx-check"
+                            (click)="onResolve()"
+                    ></app-btn-spinner>
+                }
+
+                @if (userDto.roles == UserDto.RoleEnum.RoleContributor || inquiryDto.type != InquiryDto.TypeEnum.Inbox){
+                    <app-btn-spinner
+                            type="submit"
+                            btnClass="btn-primary w-100 w-sm-auto"
+                            text="{{'inquiry.reply' | translate}}"
+                            icon="bx bx-envelope"
+                            (click)="onReply()"
+                    ></app-btn-spinner>
+                }
+            </div>
+        }
+    </div>
+
+    <!-- Status Update Form -->
+    @if (getAllowUpdateStatus()) {
+        <form class="forms-sample" #form="ngForm" (ngSubmit)="onUpdateStatus(form)">
+            <div class="p-3">
+                <div class="row g-3 mb-3">
+                    <label class="col-12 col-md-2 col-form-label">Status:</label>
+                    <div class="col-12 col-md-10">
+                        <select
+                                class="form-select"
+                                [(ngModel)]="tempStatus"
+                                name="status"
+                                required
+                                #status="ngModel"
+                                [disabled]="getDisabled(inquiryDto.type)"
+                                [ngClass]="{ 'is-invalid': (form.submitted || status.touched) && status.invalid }"
+                        >
+                            <option value="">{{'common.dropdownDefault'|translate}}</option>
+
+                            @if (inquiryDto.type == InquiryDto.TypeEnum.Inbox){
+                                <option [value]="InquiryDto.StatusEnum.New">{{ "inquiry.status.new" | translate}}</option>
+                            }
+                            <option [value]="InquiryDto.StatusEnum.InProgress">{{ "inquiry.status.inProgress" | translate}}</option>
+                            <option [value]="InquiryDto.StatusEnum.Resolved">{{ "inquiry.status.resolved" | translate}}</option>
+                        </select>
+                        <div *ngIf="status.invalid && (form.submitted || status.touched)" class="text-danger small">
+                            {{'error.isSelected'|translate}}
+                        </div>
+                    </div>
+                </div>
+
+<!--                <div class="row g-3 mb-3">-->
+<!--                    <label class="col-12 col-md-2 col-form-label">{{'inquiry.inbox.assignee'|translate}}:</label>-->
+<!--                    <div class="col-12 col-md-10">-->
+<!--                        <select class="form-select" [(ngModel)]="tempAssignee" name="tempAssignee">-->
+<!--                            <option value="">{{'common.dropdownDefault'|translate}}</option>-->
+<!--                            @for (data of userList; track data.id) {-->
+<!--                                <option [value]="data.id">{{ data.userProfile.fullName }}</option>-->
+<!--                            }-->
+<!--                        </select>-->
+<!--                    </div>-->
+<!--                </div>-->
+
+                <div class="row g-3 mb-3">
+                    <label class="col-12 col-md-2 col-form-label">{{'inquiry.inbox.type'|translate}}:</label>
+                    <div class="col-12 col-md-10">
+                        <select
+                                class="form-select"
+                                [(ngModel)]="tempType"
+                                name="type"
+                                required
+                                #type="ngModel"
+                                [ngClass]="{ 'is-invalid': (form.submitted || type.touched) && type.invalid }"
+                        >
+                            <option value="">{{'common.dropdownDefault'|translate}}</option>
+<!--                            <option [value]="InquiryDto.TypeEnum.Inbox">{{ "inquiry.inbox.title" | translate}}</option>-->
+
+
+                            @if (inquiryDto.type === InquiryDto.TypeEnum.Inbox){
+                                <option [value]="InquiryDto.TypeEnum.Inquiry">{{ "inquiry.title" | translate}}</option>
+                                <option [value]="InquiryDto.TypeEnum.Complaint">{{ "inquiry.complaint" | translate}}</option>
+                            }
+                            @else if (inquiryDto.type === InquiryDto.TypeEnum.Inquiry){
+<!--                                <option [value]="InquiryDto.TypeEnum.Inbox">{{ "inquiry.inbox.title" | translate}}</option>-->
+                                <option [value]="InquiryDto.TypeEnum.Complaint">{{ "inquiry.complaint" | translate}}</option>
+                            }
+                            @else if (inquiryDto.type === InquiryDto.TypeEnum.Complaint){
+<!--                                <option [value]="InquiryDto.TypeEnum.Inbox">{{ "inquiry.inbox.title" | translate}}</option>-->
+                                <option [value]="InquiryDto.TypeEnum.Inquiry">{{ "inquiry.title" | translate}}</option>
+                            }
+                            @else {
+                                <option [value]="InquiryDto.TypeEnum.Inbox">{{ "inquiry.inbox.title" | translate}}</option>
+                            }
+                        </select>
+                        <div *ngIf="type.invalid && (form.submitted || type.touched)" class="text-danger small">
+                            {{'common.dropdownDefault'|translate}}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-end">
+                    <app-btn-spinner
+                            [start]="isSubmitting"
+                            type="submit"
+                            text="{{ 'common.btnSubmit' | translate}}"
+                            icon="bx bx-check"
+                            (click)="onUpdateStatus(form)"
+                    ></app-btn-spinner>
+                </div>
+            </div>
+        </form>
+
+    }
+
+    <ul class="nav nav-tabs mb-4 border-bottom border-2 custom-tabs" role="tablist">
+        <!-- Messages Tab -->
+        <li class="nav-item" role="presentation">
+            <a
+                    class="nav-link d-flex align-items-center gap-1"
+                    [class.active]="activeTab === 'messages'"
+                    (click)="switchTab('messages')"
+                    role="tab"
+            >
+                <i class="bx bx-message-square-detail me-1"></i>
+                Mesej
+                <span class="badge rounded-pill bg-warning text-dark ms-2">
+        {{ inquiryDto?.inquiryMessages?.length || 0 }}
+      </span>
+            </a>
+        </li>
+
+        <!-- Actions Tab -->
+        <li
+                class="nav-item"
+                role="presentation"
+                *ngIf="userDto.roles == UserDto.RoleEnum.RoleAdmin || userDto.roles == UserDto.RoleEnum.RoleMsd"
+        >
+            <a
+                    class="nav-link d-flex align-items-center gap-1"
+                    [class.active]="activeTab === 'actions'"
+                    (click)="switchTab('actions')"
+                    role="tab"
+            >
+                <i class="bx bx-check-circle me-1"></i>
+                Tindakan
+                <span class="badge rounded-pill bg-warning text-dark ms-2">
+        {{ inquiryDto?.inquiryActions?.length || 0 }}
+      </span>
+            </a>
+        </li>
+    </ul>
+
+
+    <div class="tab-content">
+        <div
+                class="tab-pane fade"
+                [class.show]="activeTab === 'messages'"
+                [class.active]="activeTab === 'messages'"
+        >
+            <!-- Messages tab content here -->
+
+            @for (data of sortedMessages; track data.id) {
+                <div class="py-3 border-bottom">
+                    <div class="d-flex align-items-center gap-2 flex-wrap">
+        <span
+                [ngClass]="getUserColor(data.user.id?.toString())"
+                class="rounded-circle text-white d-flex justify-content-center align-items-center fs-6"
+                style="width: 36px; height: 36px;"
+        >
+          {{ getInitials(data.user.userProfile.fullName) }}
+        </span>
+                        <div>
+                            <p class="mb-0 fw-semibold">{{ data.user.userProfile.fullName }}</p>
+                            <small class="text-muted">{{ data.creationTime | date:'dd MMMM yyyy':'':'ms' }}</small>
+                        </div>
+                    </div>
+
+                    <div class="mt-3 p-3 rounded bg-light">
+                        @if (inquiryDto.type == InquiryDto.TypeEnum.Feedback) {
+                            <div class="mb-2">
+                                <span *ngFor="let star of stars; let i = index" class="star" [ngClass]="{ 'selected': i < inquiryDto.rate }">★</span>
+                            </div>
+                        }
+                        <div [innerHTML]="data?.message" class="text-wrap"></div>
+                    </div>
+
+                    <div *ngIf="data?.fileUrl" class="file-list-container mt-3 d-flex align-items-center justify-content-between mt-2 border rounded p-2">
+                        <div class="d-flex align-items-center justify-content-start">
+                            <i class='bx bx-file fs-4 text-success' *ngIf="data?.fileUrl"></i>
+                            <div class="uploaded-link-container">
+
+                                <a href="#"
+                                   type="button"
+                                   (click)="openLink(data?.fileUrl); $event.preventDefault()"
+                                   class="file-link text-truncate btn w-100">
+                                    {{ data?.fileName }}
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+
+                </div>
+            }
+
+        </div>
+
+        <div
+                class="tab-pane fade"
+                [class.show]="activeTab === 'actions'"
+                [class.active]="activeTab === 'actions'"
+        >
+            <!-- Rekod Tindakan tab content here -->
+            @if (userDto.roles == UserDto.RoleEnum.RoleAdmin || userDto.roles == UserDto.RoleEnum.RoleMsd) {
+                <div class="mt-4 py-3 bg-white">
+                    <div class="d-flex flex-column flex-sm-row gap-3 mb-3 w-100">
+                        <h5 class="mb-0 flex-grow-1">Tindakan</h5>
+                        <div class="w-100 w-sm-auto">
+                            <app-btn-spinner
+                                    type="button"
+                                    btnClass="btn-success w-100"
+                                    text="Rekod Tindakan"
+                                    icon="bx bx-check"
+                                    (click)="onActionLog()"
+                            ></app-btn-spinner>
+                        </div>
+                    </div>
+
+
+                    <div *ngIf="inquiryDto?.inquiryActions?.length; else noData">
+                        @for (data of inquiryDto.inquiryActions; track data.id) {
+                            <div class="p-3 mb-3 border rounded bg-light">
+                                <div class="fw-semibold text-dark">{{ data.user?.userProfile?.fullName || 'Tidak diketahui' }}</div>
+                                <div class="text-muted small mb-2">{{ data.creationTime | date: 'dd MMM yyyy, hh:mm a' }}</div>
+                                <div>{{ data.message }}</div>
+                            </div>
+                        }
+                    </div>
+
+                    <ng-template #noData>
+                        <div class="text-center text-muted py-4">Tiada rekod tindakan tersedia.</div>
+                    </ng-template>
+                </div>
+            }
+        </div>
+    </div>
+
+} @else {
+    <div class="d-flex justify-content-center p-5">
+        <app-spinner [start]="isLoading"></app-spinner>
+    </div>
+}

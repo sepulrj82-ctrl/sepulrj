@@ -1,0 +1,186 @@
+<div class="login-container">
+    <div class="login-box">
+        <!-- Right Form (first) -->
+        <div class="login-form">
+            <div class="d-flex justify-content-between align-items-center px-2 py-2">
+                <!-- ☰ Hamburger di kiri -->
+                <app-user-guide></app-user-guide>
+                <div class="nav-item" ngbDropdown>
+                    <a class="nav-link" ngbDropdownToggle id="languageDropdown" role="button">
+                        <img [src]="langService.currentLocale === 'Malay' ? 'images/flags/my.svg' : 'images/flags/uk.svg'"
+                             class="w-20px"
+                             [title]="'langService.currentLocale'"
+                             [alt]="'langService.currentLocale'">
+                    </a>
+                    <div ngbDropdownMenu aria-labelledby="languageDropdown">
+                        @for (lang of langService.languageList; track lang.code) {
+                        <a ngbDropdownItem class="py-2 d-flex"
+                           (click)="langService.setLanguage(lang.value)">
+                            <img src="images/flags/{{lang.flag}}.svg"
+                                 class="w-20px me-1" title="us" alt="us">
+                            <span class="ms-2">{{ lang.label }}</span></a>
+                        }
+                    </div>
+                </div>
+            </div>
+            <div class="header mb-2 d-flex flex-column align-items-center text-center py-2">
+<!--                todo: samakan guna logo dekat register page. Justify kenapa pakai lain -->
+                <a routerLink="/" class="nobleui-logo d-block">
+                    <img class="login-logo" src="images/logo/MyWIRA.png" alt="logo">
+                </a>
+<!--                <div class="text-primary mb-1 fw-bold font-size">My<span class="fw-boldest">WIRA</span></div>-->
+            </div>
+
+            <h5 class="text-primary mb-1 fw-bold">{{ 'auth.login.title' | translate }}</h5>
+            @if (showPasswordStage) {
+            <h6 class="custom-subtitle text-secondary fw-normal mb-3">{{ 'auth.login.subTitle2' | translate }}</h6>
+            } @else {
+            <h6 class="custom-subtitle text-secondary fw-normal mb-3">{{ 'auth.login.subTitle1' | translate}}</h6>
+            }
+            <form class="forms-sample">
+                @if (showPasswordStage) {
+                <div class="secure-word-box">
+                    <h2 style="color: black">{{ user.secureWord }}</h2>
+                    </div>
+                     <h6 class="mt-1 mb-4 sub-title-cfm">{{
+                'auth.login.detail.msgSecureWord' | translate}}</h6>
+                    <div class="form-check mb-3">
+                        <input type="checkbox" class="form-check-input"
+                               id="isSecureWord"
+                               name="isSecureWord"
+                               [(ngModel)]="isSecureWord">
+                        <label class="form-check-label" for="isSecureWord">
+                {{ 'auth.login.detail.labelSecureWord' | translate }}
+                </label>
+            </div>
+            <div class="mb-3">
+                <label for="password" class="form-label"> {{
+                'auth.login.detail.labelPassword' | translate
+                }}</label>
+                        <div class="input-group">
+                            <input [type]="passwordVisible1 ? 'text' : 'password'" class="form-control"
+                                   id="password"
+                                   name="password"
+                                   placeholder="{{'auth.login.detail.placeholderPassword' | translate}}"
+                                   [(ngModel)]="loginRequest.password"
+                                   [disabled]="!isSecureWord"
+                                   (keyup.enter)="login($event)">
+                                    <span class="input-group-text"
+                                          (click)="passwordVisible1 = !passwordVisible1"
+                                          style="cursor: pointer;">
+                                        <i class="feather"
+                                          [ngClass]="passwordVisible1 ? 'icon-eye-off' : 'icon-eye'">
+                                        </i>
+                                    </span>
+                        </div>
+                        <div class="text-danger small" *ngIf="showErrorMessage">{{errorLoginMessage }}
+                </div>
+            </div>
+
+            <div class="d-grid w-100">
+                <app-btn-spinner
+                        [disabled]="loading.login || loginRequest.password === '' || loginRequest.password.length < 3"
+                        type="submit"
+                        [start]="loading.login"
+                        [text]="loading.login ? 'Loading...' : 'auth.login.detail.btnLogin' | translate"
+                        (click)="login($event)"
+                        icon="bx bx-log-in">
+                </app-btn-spinner>
+            </div>
+                } @else {
+
+                <div class="mb-3">
+                    <label for="username" class="form-label">{{ 'auth.login.detail.labelIcNo' | translate }}</label>
+                        <div class="input-group">
+                            <input type="text"
+                            class="form-control"
+                                   id="username"
+                                   name="username"
+                                   placeholder="{{'auth.login.detail.placeholderIcNo' | translate }}"
+                                   [(ngModel)]="loginRequest.username"
+                                   (keyup.enter)="getSecureWord()">
+                                   <span class="input-group-text" style="cursor: pointer;">
+                                       <i class="feather" [ngClass]="'icon-user'"></i>
+                                    </span>
+                        </div>
+                <div class="text-danger small" *ngIf="user.uuid === null">{{
+                'auth.login.detail.errorIcNo' | translate}}
+                </div>
+            </div>
+
+            <div class="d-grid w-100">
+                <app-btn-spinner
+                        [disabled]="loading.secureWord || loginRequest.username === ''"
+                        type="submit"
+                        [start]="loading.login"
+                        [text]="loading.secureWord ? 'Loading...' : 'auth.login.detail.btnNext' | translate"
+                        (click)="getSecureWord()"
+                        icon="bx bx-log-in">
+                </app-btn-spinner>
+            </div>
+                }
+
+                @if (!showPasswordStage) {
+
+                <div style="display: flex; justify-content: center" class="mb-5 mt-2">
+                    <a routerLink="/auth/forgot-password" class="d-block text-secondary">
+                {{ 'auth.login.detail.btnForgotPassword' | translate}}
+                </a>
+            </div>
+
+                }
+
+                <div class="desktop-hide" *ngIf="!showPasswordStage">
+                    <p class="is-mobile">
+                        <span class="text-secondary mb-3 fw-bold">
+                            {{ 'auth.login.detail.or' | translate }}
+                            {{ 'auth.login.detail.loginWith' | translate }}
+                        </span>
+                    </p>
+                    <div class="custom-login">
+                        <button type="button" class="mydigitalid-btn text-center" (click)="redirectToMydid()">
+                            <img src="images/logo/mydid.png" alt="MyDigitalID"/>
+                        </button>
+                    </div>
+                </div>
+
+                <div style="display: flex; justify-content: center" class="mb-1 mt-3" *ngIf="!showPasswordStage">
+                    <a routerLink="/auth/register" class="d-block text-secondary">
+                        {{ 'auth.login.detail.haveAccount' | translate }}
+                        <span class="text-primary">{{ 'auth.login.detail.btnRegister' | translate }}</span></a>
+                </div>
+
+                <div style="display: flex; justify-content: center" class="mb-2 mt-3">
+                    <button type="button" class="d-block btn btn-outline-secondary rounded-pill" routerLink="/withdrawal-submission-beneficiary-menu">
+                       {{'auth.login.btnHeirApp'|translate}}
+                    </button>
+                </div>
+
+                <div *ngIf="showPasswordStage">
+                    <a class="d-block mt-3 text-secondary" (click)="back()">
+                        <i class="feather icon-chevron-left btn-icon-prepend"></i> {{ 'auth.login.detail.btnBack' | translate }}
+                    </a>
+                </div>
+            </form>
+            <div class="d-flex justify-content-center" *ngIf="!showPasswordStage">
+                <span class="text-center text-muted small mt-2">v{{ buildVersion }}</span>
+            </div>
+        </div>
+
+        <!-- Right-side image (moved here) -->
+        <div class="login-image">
+            <div class="overlay">
+                <h2>{{ 'auth.login.detail.loginWithText1' | translate }}</h2>
+                <h2>{{ 'auth.login.detail.loginWithText2' | translate }}</h2>
+                <h4 class="fw-normal mt-3 text-center">
+                    {{ 'auth.login.detail.loginWith' | translate | uppercase}}
+                </h4>
+                <div class="custom-login">
+                    <button type="button" class="mydigitalid-btn" (click)="redirectToMydid()">
+                        <img src="images/logo/mydid.png" alt="MyDigitalID"/>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

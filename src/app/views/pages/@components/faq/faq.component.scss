@@ -1,0 +1,36 @@
+.page-title {
+  font-weight: 600;
+  font-size: 2rem;
+  color: #333;
+}
+
+ngb-accordion .card-header button {
+  font-size: 1rem;
+  font-weight: 500;
+  color: #2e378e;
+}
+
+ngb-accordion .card-body {
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+::ng-deep [ngbaccordionbutton][aria-expanded="true"] {
+  background-color: #2e378e;    // Bootstrap primary
+  color: #fff;
+  font-weight: 600;
+}
+
+::ng-deep [ngbaccordionbutton] {
+  background-color: #f8f9fa;    // Light background
+  color: #212529;
+  border: 1px solid #dee2e6;
+  transition: background-color 0.3s ease;
+}
+
+::ng-deep [ngbaccordionbutton][aria-expanded="true"] {
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+}
+
+
+

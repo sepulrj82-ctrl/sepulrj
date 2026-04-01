@@ -1,0 +1,320 @@
+<div class="d-flex align-items-center justify-content-between p-3 border-bottom tx-16">
+    <div class="d-flex align-items-center">
+        <h4>{{ 'userProfile.emergencyContact.title' | translate }}</h4>
+    </div>
+</div>
+@if (!isLoading) {
+    @if (action == 'edit') {
+        <form class="forms-sample" #form="ngForm" (ngSubmit)="onSubmit(form)" novalidate>
+            <div class="p-2">
+                <div class="row">
+
+                    <div class="card-header bg-light border mw-text rounded fw-semibold text-uppercase">
+                        {{ 'userProfile.emergencyContact.contactPerson.title' | translate }} 1
+                    </div>
+
+                    <div class="card-body">
+
+                        <div class="col-md-12 mb-3">
+                            <label class="form-label"
+                                   [ngClass]="{'text-danger': (form.submitted || emergencyContactName1.touched) && !emergencyContactName1.valid}">
+                                {{ 'userProfile.emergencyContact.contactPerson.detail.name' | translate }}
+                                <span class="text-danger">*</span> : </label>
+                            <input type="text" class="form-control" [(ngModel)]="userDto.userProfile.emergencyContactName1"
+                                   name="emergencyContactName1" required #emergencyContactName1="ngModel"
+                                   [ngClass]="{'is-invalid': (form.submitted || emergencyContactName1.touched) && emergencyContactName1.invalid}">
+                            <div *ngIf="(form.submitted || emergencyContactName1.touched) && emergencyContactName1.invalid"
+                                 class="text-danger small">
+                                {{'common.requiredField' | translate}}
+                            </div>
+                        </div>
+
+                        <div class="col-md-12 mb-3">
+                            <label class="form-label"
+                                   [ngClass]="{'text-danger': (form.submitted || emergencyContactRelationship1.touched) && !emergencyContactRelationship1.valid}">
+                                {{ 'userProfile.emergencyContact.contactPerson.detail.relationship' | translate }}
+                                <span class="text-danger">*</span> : </label>
+                            <select class="form-select" [(ngModel)]="userDto.userProfile.emergencyContactRelationship1" name="emergencyContactRelationship1" required #emergencyContactRelationship1="ngModel"
+                                    [ngClass]="{'is-invalid': (form.submitted || emergencyContactRelationship1.touched) && emergencyContactRelationship1.invalid}">
+                                <option value="">Sila Pilih</option>
+                                <option *ngFor="let rel of relationships" [value]="rel">{{ rel }}</option>
+                            </select>
+                            <div *ngIf="(form.submitted || emergencyContactRelationship1.touched) && emergencyContactRelationship1.invalid" class="text-danger small">
+                                {{'common.requiredField' | translate}}
+                            </div>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label"
+                                   [ngClass]="{'text-danger': (form.submitted || emergencyContactEmail1.touched) && !emergencyContactEmail1.valid}">
+                                {{ 'userProfile.emergencyContact.contactPerson.detail.email' | translate }}
+                                <span class="text-danger">*</span> : </label>
+                            <input type="text" class="form-control" [(ngModel)]="userDto.userProfile.emergencyContactEmail1"
+                                   name="emergencyContactEmail1" required #emergencyContactEmail1="ngModel"
+                                   [ngClass]="{'is-invalid': (form.submitted || emergencyContactEmail1.touched) && emergencyContactEmail1.invalid}">
+                            <div *ngIf="(form.submitted || emergencyContactEmail1.touched) && emergencyContactEmail1.invalid"
+                                 class="text-danger small">
+                                {{'common.requiredField' | translate}}
+                            </div>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label"
+                                   [ngClass]="{'text-danger': (form.submitted || emergencyContactPhone1.touched) && !emergencyContactPhone1.valid}">
+                                {{ 'userProfile.emergencyContact.contactPerson.detail.phoneNo' | translate }}
+                                 <span class="text-danger">*</span> : </label>
+                            <input type="text" class="form-control" [(ngModel)]="userDto.userProfile.emergencyContactPhone1"
+                                   name="emergencyContactPhone1" required #emergencyContactPhone1="ngModel"
+                                   [ngClass]="{'is-invalid': (form.submitted || emergencyContactPhone1.touched) && emergencyContactPhone1.invalid}">
+                            <div *ngIf="(form.submitted || emergencyContactPhone1.touched) && emergencyContactPhone1.invalid"
+                                 class="text-danger small">
+                                {{'common.requiredField' | translate}}
+                            </div>
+                        </div>
+
+                        <app-address-emergency-contact-1 #address1Component [form]="form" [(ngModel)]="userDto" [userDto]="userDto" ></app-address-emergency-contact-1>
+
+                    </div>
+                </div>
+
+                <div class="row mt-3">
+
+                    <div class="card-header bg-light border mw-text rounded fw-semibold text-uppercase">
+                        {{ 'userProfile.emergencyContact.contactPerson.title' | translate }} 2
+                    </div>
+
+                    <div class="card-body">
+
+                        <div class="col-md-12 mb-3">
+                            <label class="form-label fw-bold">
+                                {{ 'userProfile.emergencyContact.contactPerson.detail.name' | translate }} </label>
+                            <input type="text" class="form-control" [(ngModel)]="userDto.userProfile.emergencyContactName2"
+                                   name="emergencyContactName2" #emergencyContactName2="ngModel">
+                        </div>
+
+                        <div class="col-md-12 mb-3">
+                            <label class="form-label">
+                                {{ 'userProfile.emergencyContact.contactPerson.detail.relationship' | translate }}: </label>
+                            <select class="form-select"
+                                    [(ngModel)]="userDto.userProfile.emergencyContactRelationship2"
+                                    name="emergencyContactRelationship2"
+                                    #emergencyContactRelationship2="ngModel">
+                                <option value="">Sila Pilih</option>
+                                <option *ngFor="let rel of relationships" [value]="rel">{{ rel }}</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">
+                                {{ 'userProfile.emergencyContact.contactPerson.detail.email' | translate }}: </label>
+                            <input type="text" class="form-control"
+                                   [(ngModel)]="userDto.userProfile.emergencyContactEmail2"
+                                   name="emergencyContactEmail2"
+                                   #emergencyContactEmail2="ngModel">
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">
+                                {{ 'userProfile.emergencyContact.contactPerson.detail.phoneNo' | translate }} : </label>
+                            <input type="text" class="form-control"
+                                   [(ngModel)]="userDto.userProfile.emergencyContactPhone2"
+                                   name="emergencyContactPhone2"
+                                   #emergencyContactPhone2="ngModel">
+                        </div>
+
+                        <app-address-emergency-contact-2 #address2Component [form]="form" [(ngModel)]="userDto" [userDto]="userDto" >
+                        </app-address-emergency-contact-2>
+
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="p-3 d-flex justify-content-center gap-2">
+                <app-btn-process
+                        [text]="'userProfile.emergencyContact.contactPerson.detail.backButton' | translate"
+                        [btnClass]="'btn-light'"
+                        (click)="onView()">
+                </app-btn-process>
+                <app-btn-process type="submit"
+                                 [start]="isSubmitting"
+                                 [icon]="'bx bx-edit'"
+                                 [text]="'userProfile.emergencyContact.contactPerson.detail.updateButton' | translate"
+                                 (click)="onSubmit(form)">
+                </app-btn-process>
+            </div>
+        </form>
+
+
+    } @else {
+
+<div class="p-2">
+        <div class="card-header bg-light border mw-text rounded fw-semibold text-uppercase">
+            {{ 'userProfile.emergencyContact.contactPerson.title' | translate }} 1
+        </div>
+        <div class="card-body">
+
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="mb-4">
+                        <label class="form-label">{{ 'userProfile.emergencyContact.contactPerson.detail.name' | translate }} : </label>
+                        <div class="text-secondary">{{ userDto.userProfile.emergencyContactName1 || '-' | uppercase }}</div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label class="form-label">{{ 'userProfile.emergencyContact.contactPerson.detail.relationship' | translate }} : </label>
+                        <div class="text-secondary">{{ userDto.userProfile.emergencyContactRelationship1 || '-' | uppercase }}</div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="mb-4">
+                        <label class="form-label">{{ 'userProfile.emergencyContact.contactPerson.detail.email' | translate }} : </label>
+                        <div class="text-secondary">{{ userDto.userProfile.emergencyContactEmail1 || '-' }}</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="mb-4">
+                        <label class="form-label">{{ 'userProfile.emergencyContact.contactPerson.detail.phoneNo' | translate }} : </label>
+                        <div class="text-secondary">{{ userDto.userProfile.emergencyContactPhone1 || '-' }}</div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label class="form-label">{{ 'userProfile.emergencyContact.contactPerson.detail.address1' | translate }} : </label>
+                        <div class="text-secondary">{{ userDto.userProfile.emergencyContactAddressFirstLine1 || '-' | uppercase }}</div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label class="form-label">{{ 'userProfile.emergencyContact.contactPerson.detail.address2' | translate }} : </label>
+                        <div class="text-secondary">{{ userDto.userProfile.emergencyContactAddressSecondLine1 || '-' | uppercase }}</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label class="form-label">{{ 'userProfile.emergencyContact.contactPerson.detail.postcode' | translate }} : </label>
+                        <div class="text-secondary">{{ userDto.userProfile.emergencyContactPostcode1 || '-' }}</div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label class="form-label">{{ 'userProfile.emergencyContact.contactPerson.detail.city' | translate }} : </label>
+                        <div class="text-secondary">{{ userDto.userProfile.emergencyContactCity1 || '-' | uppercase }}</div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label class="form-label">{{ 'userProfile.emergencyContact.contactPerson.detail.state' | translate }} : </label>
+                        <div class="text-secondary">{{ userDto.userProfile.emergencyContactStateName1 || '-' | uppercase }}</div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label class="form-label">{{ 'userProfile.emergencyContact.contactPerson.detail.country' | translate }} : </label>
+                        <div class="text-secondary">{{ userDto.userProfile.emergencyContactCountryName1 || '-' | uppercase }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-header bg-light border mw-text rounded fw-semibold text-uppercase">
+            {{ 'userProfile.emergencyContact.contactPerson.title' | translate }} 2
+        </div>
+
+        <div class="card-body">
+
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="mb-4">
+                        <label class="form-label">{{ 'userProfile.emergencyContact.contactPerson.detail.name' | translate }} : </label>
+                        <div class="text-secondary">{{ userDto.userProfile.emergencyContactName2 || '-' | uppercase }}</div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label class="form-label">{{ 'userProfile.emergencyContact.contactPerson.detail.relationship' | translate }} : </label>
+                        <div class="text-secondary">{{ userDto.userProfile.emergencyContactRelationship2 || '-' }}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="mb-4">
+                        <label class="form-label">{{ 'userProfile.emergencyContact.contactPerson.detail.email' | translate }} : </label>
+                        <div class="text-secondary">{{ userDto.userProfile.emergencyContactEmail2 || '-' }}</div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="mb-4">
+                        <label class="form-label">{{ 'userProfile.emergencyContact.contactPerson.detail.phoneNo' | translate }} : </label>
+                        <div class="text-secondary">{{ userDto.userProfile.emergencyContactPhone2 || '-' }}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label class="form-label">{{ 'userProfile.emergencyContact.contactPerson.detail.address1' | translate }} : </label>
+                        <div class="text-secondary">{{ userDto.userProfile.emergencyContactAddressFirstLine2 || '-' | uppercase }}</div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label class="form-label">{{ 'userProfile.emergencyContact.contactPerson.detail.address2' | translate }} : </label>
+                        <div class="text-secondary">{{ userDto.userProfile.emergencyContactAddressSecondLine2 || '-' | uppercase }}</div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label class="form-label">{{ 'userProfile.emergencyContact.contactPerson.detail.postcode' | translate }} : </label>
+                        <div class="text-secondary">{{ userDto.userProfile.emergencyContactPostcode2 || '-' }}</div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label class="form-label">{{ 'userProfile.emergencyContact.contactPerson.detail.city' | translate }} : </label>
+                        <div class="text-secondary">{{ userDto.userProfile.emergencyContactCity2 || '-' | uppercase }}</div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label class="form-label">{{ 'userProfile.emergencyContact.contactPerson.detail.state' | translate }} : </label>
+                        <div class="text-secondary">{{ userDto.userProfile.emergencyContactStateName2 || '-' | uppercase }}</div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label class="form-label">{{ 'userProfile.emergencyContact.contactPerson.detail.country' | translate }} : </label>
+                        <div class="text-secondary">{{ userDto.userProfile.emergencyContactCountryName2 || '-' | uppercase }}</div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="d-flex justify-content-center mt-4">
+            <app-btn-process
+                    [text]="'userProfile.emergencyContact.contactPerson.detail.updateButton' | translate"
+                    [icon]="'bx bx-edit'"
+                    (click)="onEdit()">
+            </app-btn-process>
+        </div>
+</div>
+    }
+} @else {
+    <app-spinner [start]="isLoading"></app-spinner>
+}
+
+<app-otp #otpModal
+         [currentUserDto]="userDto"
+         [methods]="methods"
+         (otpSubmitted)="handleOtp($event)"
+         (cancelled)="handleOtpCancel()">
+</app-otp>

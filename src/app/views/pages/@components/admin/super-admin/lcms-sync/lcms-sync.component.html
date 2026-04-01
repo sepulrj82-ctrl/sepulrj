@@ -1,0 +1,194 @@
+<div class="lcms-sync-container">
+  <div class="row">
+    <div class="col-12">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+          <h5 class="mb-1">
+            <i class="bx bx-sync text-primary me-2"></i>
+            LCMS Contributor Sync
+          </h5>
+          <small class="text-muted">Synchronize contributor data by military number</small>
+        </div>
+        <button
+          type="button"
+          class="btn btn-outline-secondary btn-sm"
+          (click)="resetForm()"
+          [disabled]="isLoading">
+          <i class="bx bx-reset me-1"></i>
+          Reset
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-lg-6">
+      <div class="card">
+        <div class="card-header">
+          <h6 class="card-title mb-0">Sync Configuration</h6>
+        </div>
+        <div class="card-body">
+          <form [formGroup]="syncForm" (ngSubmit)="syncContributors()">
+            <div class="mb-3">
+              <label for="militaryNumbers" class="form-label">
+                Military Numbers
+                <span class="text-danger">*</span>
+              </label>
+              <textarea
+                id="militaryNumbers"
+                formControlName="militaryNumbers"
+                class="form-control"
+                rows="8"
+                placeholder="Enter military numbers (one per line)&#10;Example:&#10;12345678&#10;87654321&#10;11223344"
+                [disabled]="isLoading">
+              </textarea>
+              <div class="form-text">
+                Enter one military number per line. You can enter multiple numbers for batch processing.
+              </div>
+              <div *ngIf="militaryNumbersArray.length > 0" class="mt-2">
+                <small class="text-info">
+                  <i class="bx bx-info-circle me-1"></i>
+                  {{ militaryNumbersArray.length }} military number(s) detected
+                </small>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <div class="alert alert-info">
+                <i class="bx bx-info-circle me-2"></i>
+                <strong>Individual Sync:</strong> Each military number will be processed one by one to identify which ones have errors.
+              </div>
+            </div>
+
+            <div class="d-grid gap-2">
+              <button
+                type="submit"
+                class="btn btn-primary"
+                [disabled]="syncForm.invalid || isLoading">
+                <span *ngIf="isLoading" class="spinner-border spinner-border-sm me-2"></span>
+                <i *ngIf="!isLoading" class="bx bx-sync me-2"></i>
+                {{ isLoading ? 'Syncing...' : 'Start Individual Sync' }}
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="card">
+        <div class="card-header">
+          <h6 class="card-title mb-0">Sync Status</h6>
+        </div>
+        <div class="card-body">
+          <div *ngIf="isLoading" class="mb-3">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <small class="text-muted">Processing {{ currentProgress }} of {{ totalItems }}</small>
+              <small class="text-muted">{{ getProgressPercentage() }}%</small>
+            </div>
+            <ngb-progressbar
+              [value]="getProgressPercentage()"
+              [striped]="true"
+              [animated]="true"
+              type="primary">
+            </ngb-progressbar>
+          </div>
+
+          <div *ngIf="showResults && !isLoading" class="mb-3">
+            <ngb-alert type="info" [dismissible]="false">
+              <strong>Individual Sync Completed</strong><br>
+              <small>
+                <i class="bx bx-check-circle text-success me-1"></i>
+                {{ getSuccessCount() }} successful
+                <span class="mx-2">|</span>
+                <i class="bx bx-x-circle text-danger me-1"></i>
+                {{ getErrorCount() }} failed
+              </small>
+            </ngb-alert>
+
+            <div *ngIf="getSuccessCount() > 0" class="mb-2">
+              <h6 class="text-success mb-1">
+                <i class="bx bx-check-circle me-1"></i>
+                Military numbers without errors:
+              </h6>
+              <div class="d-flex flex-wrap gap-1">
+                <span *ngFor="let militaryNo of getSuccessfulMilitaryNumbers()"
+                      class="badge bg-success">{{ militaryNo }}</span>
+              </div>
+            </div>
+
+            <div *ngIf="getErrorCount() > 0" class="mb-2">
+              <h6 class="text-danger mb-1">
+                <i class="bx bx-x-circle me-1"></i>
+                Military numbers with errors:
+              </h6>
+              <div class="d-flex flex-wrap gap-1">
+                <span *ngFor="let militaryNo of getFailedMilitaryNumbers()"
+                      class="badge bg-danger">{{ militaryNo }}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="sync-status">
+            <div *ngIf="!isLoading && !showResults" class="text-center text-muted py-4">
+              <i class="bx bx-time-five bx-lg mb-2"></i>
+              <p class="mb-0">Ready to sync</p>
+              <small>Configure settings and click "Start Sync"</small>
+            </div>
+
+            <div *ngIf="isLoading" class="text-center text-primary py-4">
+              <div class="spinner-border mb-2"></div>
+              <p class="mb-0">Processing Individual Sync...</p>
+              <small>Processing military number {{ currentProgress }} of {{ totalItems }}</small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="showResults" class="row mt-4">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h6 class="card-title mb-0">Sync Results</h6>
+          <button
+            type="button"
+            class="btn btn-outline-secondary btn-sm"
+            (click)="clearResults()">
+            <i class="bx bx-x me-1"></i>
+            Clear Results
+          </button>
+        </div>
+        <div class="card-body">
+          <div class="table-responsive">
+            <table class="table table-sm table-hover">
+              <thead class="table-light">
+                <tr>
+                  <th width="60">Status</th>
+                  <th>Military Number</th>
+                  <th>Message</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let result of syncResults; let i = index">
+                  <td>
+                    <i [class]="getResultIcon(result.status)"></i>
+                  </td>
+                  <td>
+                    <code>{{ result.militaryNo }}</code>
+                  </td>
+                  <td>
+                    <span [class]="result.status === 'success' ? 'text-success' : 'text-danger'">
+                      {{ result.message }}
+                    </span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

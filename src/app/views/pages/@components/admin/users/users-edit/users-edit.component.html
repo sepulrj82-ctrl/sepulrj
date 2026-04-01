@@ -1,0 +1,261 @@
+<div class="d-flex justify-content-between align-items-center flex-wrap grid-margin">
+    <div>
+        <h4 class="mb-3 mb-md-0">{{'admin.user.detail.title' | translate}}</h4>
+    </div>
+</div>
+
+<form class="forms-sample" #form="ngForm" (ngSubmit)="onSubmit(form)">
+    <app-card [isLoading]="isLoading">
+        <app-card-header>
+            <div class="row">
+                <div class="col-12">
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        <!-- Registration Status -->
+                        <div class="d-flex align-items-center gap-1 flex-nowrap me-3">
+                            <span class="form-label-header mb-0">{{ 'admin.user.detail.regStatus.label' | translate }}:</span>
+                            <ng-container [ngSwitch]="userDto?.registrationStatus">
+                          <span *ngSwitchCase="UserDto?.RegistrationStatusEnum?.Rejected"
+                                class="badge rounded-pill mw-color-danger px-2 text-uppercase">{{ 'admin.user.detail.regStatus.rejected' | translate }}</span>
+                                <span *ngSwitchCase="UserDto?.RegistrationStatusEnum?.Approved"
+                                      class="badge rounded-pill mw-color-success px-2 text-uppercase">{{ 'admin.user.detail.regStatus.approved' | translate }}</span>
+                                <span *ngSwitchCase="UserDto?.RegistrationStatusEnum?.PendingApproval"
+                                      class="badge rounded-pill bg-warning px-2 text-uppercase">{{ 'admin.user.detail.regStatus.pendingApproval' | translate }}</span>
+                                <span *ngSwitchCase="UserDto?.RegistrationStatusEnum?.New"
+                                      class="badge rounded-pill mw-color-info px-2 text-uppercase">{{ 'admin.user.detail.regStatus.new' | translate }}</span>
+                            </ng-container>
+                        </div>
+
+                        <!-- Account Status -->
+                        <div class="d-flex align-items-center gap-1 flex-nowrap">
+                            <span class="form-label-header mb-0">{{ 'admin.user.detail.accountStatus.label' | translate }}
+                                :</span>
+                            <span *ngIf="userDto?.active"
+                                  class="badge rounded-pill mw-color-success px-2 text-uppercase">{{ 'admin.user.detail.accountStatus.active' | translate }}</span>
+                            <span *ngIf="!userDto?.active"
+                                  class="badge rounded-pill mw-color-danger px-2 text-uppercase">{{ 'admin.user.detail.accountStatus.inactive' | translate }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </app-card-header>
+        <app-card-content>
+            <div class="row" *ngIf="userDto">
+                <h5 class="mb-1 text-primary">{{'admin.user.detail.title' | translate}}</h5>
+                <h6 class="mb-3 text-secondary">{{'admin.user.detail.subTitle' | translate}}
+                    (<span class="text-danger">*</span>)</h6>
+
+                <div class="col-md-4 mb-3">
+                    <label class="form-label"
+                           [ngClass]="{'text-danger': (form.submitted || username.touched) && !username.valid}">
+                        {{'admin.user.detail.accountInfo.lblText1' | translate}}
+                        <span class="text-danger">*</span> : </label>
+                    <input type="text" class="form-control" [(ngModel)]="userDto.username" name="username" required
+                           #username="ngModel"
+                           [ngClass]="{'is-invalid': (form.submitted || username.touched) && username.invalid}">
+                    <div *ngIf="(form.submitted || username.touched) && username.invalid" class="text-danger small">
+                        {{ 'error.isRequired'|translate}}
+                    </div>
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <label class="form-label"
+                           [ngClass]="{'text-danger': (form.submitted || role.touched) && !role.valid}">
+                        {{'admin.user.detail.accountInfo.lblText2' | translate}}
+                        <span class="text-danger">*</span> : </label>
+                    <input type="text" class="form-control" [(ngModel)]="userDto.secureWord" name="secureWord" required
+                           #secureWord="ngModel"
+                           [ngClass]="{'is-invalid': (form.submitted || secureWord.touched) && secureWord.invalid}">
+                    <div *ngIf="(form.submitted || secureWord.touched) && secureWord.invalid" class="text-danger small">
+                        {{ 'error.isRequired'|translate}}
+                    </div>
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <label class="form-label"
+                           [ngClass]="{'text-danger': (form.submitted || role.touched) && !role.valid}">
+                        {{'admin.user.detail.accountInfo.lblText3' | translate}}
+                        <span class="text-danger">*</span> : </label>
+                    <select class="form-select" [(ngModel)]="userDto.role" name="role" required #role="ngModel"
+                            [ngClass]="{'is-invalid': (form.submitted || role.touched) && role.invalid}"
+                            [disabled]="this.id > 0">
+                        <option value=""> {{'admin.user.detail.lblDefault' | translate}}</option>
+                        <option [value]="UserDto.RoleEnum.RoleAdmin">Admin</option>
+                        <option [value]="UserDto.RoleEnum.RoleMsd">MSD</option>
+                    </select>
+
+                    <div *ngIf="(form.submitted || role.touched) && role.invalid" class="text-danger small">
+                        {{ 'error.isRequired'|translate}}
+                    </div>
+                </div>
+
+                <div class="col-md-12 mb-3">
+                    <label class="form-label"
+                           [ngClass]="{'text-danger': (form.submitted || fullName.touched) && !fullName.valid}">
+                        {{'admin.user.detail.basicInfo.lblText1' | translate}}
+                        <span class="text-danger">*</span> : </label>
+                    <input type="text" class="form-control" [(ngModel)]="userDto.userProfile.fullName" name="fullName"
+                           required #fullName="ngModel"
+                           [ngClass]="{'is-invalid': (form.submitted || fullName.touched) && fullName.invalid}">
+                    <div *ngIf="(form.submitted || fullName.touched) && fullName.invalid" class="text-danger small">
+                        {{ 'error.isRequired'|translate}}
+                    </div>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label class="form-label"
+                           [ngClass]="{'text-danger': (form.submitted || staffId.touched) && !staffId.valid}">
+                        {{'admin.user.detail.basicInfo.lblText3' | translate}}
+                     : </label>
+                    <input type="text" class="form-control" [(ngModel)]="userDto.userProfile.staffId" name="staffId"
+                           #staffId="ngModel"
+                           [ngClass]="{'is-invalid': (form.submitted || staffId.touched) && staffId.invalid}">
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label class="form-label"
+                           [ngClass]="{'text-danger': (form.submitted || icNo.touched) && !icNo.valid}">
+                        {{'admin.user.detail.basicInfo.lblText2' | translate}}
+                        <span class="text-danger" *ngIf="userDto.role !== UserDto.RoleEnum.RoleAdmin">*</span>
+                     : </label>
+                    <input type="text" class="form-control" [(ngModel)]="userDto.userProfile.icNo" name="icNo"
+                           [required]="userDto.role !== UserDto.RoleEnum.RoleAdmin" #icNo="ngModel"
+                           [ngClass]="{'is-invalid': (form.submitted || icNo.touched) && icNo.invalid}">
+                    <div *ngIf="(form.submitted || icNo.touched) && icNo.invalid && userDto.role !== UserDto.RoleEnum.RoleAdmin"
+                         class="text-danger small">
+                        {{ 'error.isRequired'|translate}}
+                    </div>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label class="form-label"
+                           [ngClass]="{'text-danger': (form.submitted || email.touched) && !email.valid}">
+                        {{'admin.user.detail.basicInfo.lblText4' | translate}}
+                        <span class="text-danger">*</span> : </label>
+                    <input type="email" class="form-control" [(ngModel)]="userDto.userProfile.email" name="email"
+                           required email #email="ngModel"
+                           [ngClass]="{'is-invalid': (form.submitted || email.touched) && email.invalid}">
+                    <div *ngIf="(form.submitted || email.touched) && email.invalid" class="text-danger small">
+                        {{'admin.user.detail.validEmailErr' | translate}}
+                    </div>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label class="form-label"
+                           [ngClass]="{'text-danger': (form.submitted || phone.touched) && !phone.valid}">
+                        {{'admin.user.detail.basicInfo.lblText5' | translate}}
+                        <span class="text-danger">*</span> : </label>
+                    <input type="text" class="form-control" [(ngModel)]="userDto.userProfile.phone" name="phone"
+                           required #phone="ngModel"
+                           [ngClass]="{'is-invalid': (form.submitted || phone.touched) && phone.invalid}">
+                    <div *ngIf="(form.submitted || phone.touched) && phone.invalid" class="text-danger small">
+                        {{ 'error.isRequired'|translate}}
+                    </div>
+                </div>
+                <div class="col-md-12 mb-3">
+                    <label class="form-label"
+                           [ngClass]="{'text-danger': (form.submitted || addressFirstLine.touched) && !addressFirstLine.valid}">
+                        {{'admin.user.detail.addressInfo.lblText1' | translate}}
+                        <span class="text-danger">*</span> : </label>
+                    <input type="text" class="form-control" [(ngModel)]="userDto.userProfile.addressFirstLine"
+                           name="addressFirstLine" required #addressFirstLine="ngModel"
+                           [ngClass]="{'is-invalid': (form.submitted || addressFirstLine.touched) && addressFirstLine.invalid}">
+                    <div *ngIf="(form.submitted || addressFirstLine.touched) && addressFirstLine.invalid"
+                         class="text-danger small">
+                        {{ 'error.isRequired'|translate}}
+                    </div>
+                </div>
+
+                <div class="col-md-12 mb-3">
+                    <label class="form-label"
+                           [ngClass]="{'text-danger': (form.submitted || addressSecondaryLine.touched) && !addressSecondaryLine.valid}">
+                        {{'admin.user.detail.addressInfo.lblText2' | translate}}
+                         : </label>
+                    <input type="text" class="form-control" [(ngModel)]="userDto.userProfile.addressSecondaryLine"
+                           name="addressSecondaryLine" #addressSecondaryLine="ngModel"
+                           [ngClass]="{'is-invalid': (form.submitted || addressSecondaryLine.touched) && addressSecondaryLine.invalid}">
+                    <div *ngIf="(form.submitted || addressSecondaryLine.touched) && addressSecondaryLine.invalid"
+                         class="text-danger small">
+                        {{ 'error.isRequired'|translate}}
+                    </div>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label class="form-label"
+                           [ngClass]="{'text-danger': (form.submitted || postcode.touched) && !postcode.valid}">
+                        {{'admin.user.detail.addressInfo.lblText3' | translate}}
+                        <span class="text-danger">*</span> : </label>
+                    <input type="text" class="form-control" [(ngModel)]="userDto.userProfile.postcode" name="postcode"
+                           required #postcode="ngModel"
+                           [ngClass]="{'is-invalid': (form.submitted || postcode.touched) && postcode.invalid}">
+                    <div *ngIf="(form.submitted || postcode.touched) && postcode.invalid" class="text-danger small">
+                        {{ 'error.isRequired'|translate}}
+                    </div>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label class="form-label"
+                           [ngClass]="{'text-danger': (form.submitted || city.touched) && !city.valid}">
+                        {{'admin.user.detail.addressInfo.lblText4' | translate}}<span
+                            class="text-danger">*</span> : </label>
+                    <input type="text" class="form-control" [(ngModel)]="userDto.userProfile.city" name="city" required
+                           #city="ngModel" [ngClass]="{'is-invalid': (form.submitted || city.touched) && city.invalid}">
+                    <div *ngIf="(form.submitted || city.touched) && city.invalid" class="text-danger small">
+                        {{ 'error.isRequired'|translate}}
+                    </div>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label class="form-label"
+                           [ngClass]="{'text-danger': (form.submitted || state.touched) && !state.valid}">
+                        {{'admin.user.detail.addressInfo.lblText5' | translate}}
+                        <span class="text-danger">*</span> : </label>
+                    <select class="form-select" [(ngModel)]="userDto.userProfile.stateId" name="state" required
+                            #state="ngModel"
+                            [ngClass]="{'is-invalid': (form.submitted || state.touched) && state.invalid}">
+                        <option value=""> {{'admin.user.detail.lblDefault' | translate}}</option>
+                        @for (val of states; track val.id) {
+                        <option [value]="val.id">{{ val.description }}</option>
+                        }
+                    </select>
+                    <div *ngIf="(form.submitted || state.touched) && state.invalid" class="text-danger small">
+                        {{ 'error.isRequired'|translate}}
+                    </div>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label class="form-label"
+                           [ngClass]="{'text-danger': (form.submitted || country.touched) && !country.valid}">
+                        {{'admin.user.detail.addressInfo.lblText6' | translate}}
+                        <span class="text-danger">*</span> : </label>
+                    <select class="form-select" [(ngModel)]="userDto.userProfile.countryId" name="country" required
+                            #country="ngModel"
+                            [ngClass]="{'is-invalid': (form.submitted || country.touched) && country.invalid}">
+                        <option value=""> {{'admin.user.detail.lblDefault' | translate}}</option>
+                        @for (val of countries; track val.id) {
+                        <option [value]="val.id">{{ val.description }}</option>
+                        }
+                    </select>
+                    <div *ngIf="(form.submitted || country.touched) && country.invalid" class="text-danger small">
+                        {{ 'error.isRequired'|translate}}
+                    </div>
+                </div>
+
+            </div>
+        </app-card-content>
+        <app-card-footer>
+            <div class="text-end d-flex align-items-center justify-content-center">
+                <app-btn-process
+                        type="button"
+                        [btnClass]="'btn-light'"
+                        (click)="onBack()"
+                        text="{{ 'admin.user.detail.actionBtn.btnBack' | translate }}">
+                </app-btn-process>
+                <app-btn-process type="submit"
+                                 icon="feather icon-save"
+                                 (click)="onSubmit(form)"
+                                 text="{{ 'admin.user.detail.actionBtn.btnUpdate' | translate }}">
+                </app-btn-process>
+            </div>
+        </app-card-footer>
+    </app-card>
+</form>

@@ -1,0 +1,236 @@
+
+<div class="row">
+    <div class="col-12 col-md-8">
+        <app-card [isLoading]="isLoading">
+            <app-card-content>
+                <h3 class="mb-4">{{'withdrawal2.main.title'|translate}} {{this.pageDisplay.title}}</h3>
+
+                <div class="text-muted">
+                    <div [innerHTML]="pageDisplay.term"></div>
+                </div>
+
+                <ng-container *ngIf="preEligibilityDto?.length">
+                    <div class="bg-danger bg-opacity-10 text-dark rounded-2 p-3">
+                        <div class="d-flex align-items-start gap-2">
+
+                            <!-- Soft Icon -->
+                            <i class='bx bx-error-circle bx-sm text-danger mt-1'></i>
+
+                            <!-- Message Body -->
+                            <div>
+                                <div class="fw-semibold text-danger mb-1">{{'withdrawal2.main.subtitle'|translate}}:</div>
+                                <ul class="mb-0 ps-3 small">
+                                    @if (preEligibilityDto){
+                                        <li *ngFor="let data of preEligibilityDto[0].reasons" class="text-muted">
+                                            {{ getCodeDesc(data) }}
+                                        </li>
+                                    }
+                                </ul>
+                            </div>
+
+                        </div>
+                    </div>
+                </ng-container>
+
+
+
+                <div *ngIf="pageDisplay?.title" class="d-flex flex-column align-items-center gap-3 mt-5 w-100" >
+                    <app-btn-spinner
+                            style="width: 250px"
+                            btnClass="btn btn-primary rounded-pill w-100 px-5"
+                            type="button"
+                            text="{{'withdrawal2.main.btnApply'|translate}}"
+                            [disabled]="isWithdrawalDisabled()"
+                            (click)="startWithdrawal()">
+                    </app-btn-spinner>
+
+                    <app-btn-spinner *ngIf="withdrawalDraft && !isWithdrawalDisabled()"
+                            style="width: 250px"
+                            btnClass="btn btn-warning rounded-pill w-100 px-5"
+                            type="button"
+                            text="{{'withdrawal2.main.btnContinue'|translate}}"
+                            [disabled]="isWithdrawalDisabled()"
+                            (click)="continueWithdrawal()">
+                    </app-btn-spinner>
+
+                </div>
+
+
+            </app-card-content>
+        </app-card>
+    </div>
+    <div class="col-12 col-md-4">
+        <div class="row">
+            <div class="col-12" *ngIf="preEligibilityDto?.length === 0 && pageDisplay.type != EwithdrawalTypeEnum.Program">
+                <app-card [isLoading]="isLoadingOpeningBalance">
+                    <app-card-content>
+                        <h4 class="">{{'withdrawal2.main.entitlement'|translate}}
+                            <span class="text-nowrap">
+                                  RM {{ pageDisplay.withdrawalEntitlement | number:'1.2-2' }}
+                            </span></h4>
+
+                        <br><br>
+
+                        @if (pageDisplay.type == EwithdrawalTypeEnum.Disability || pageDisplay.type == EwithdrawalTypeEnum.Dormant || pageDisplay.type == EwithdrawalTypeEnum.Eos){
+                            <span class="mt-5 text-primary">*{{'withdrawal2.main.disclaimer'|translate}}</span>
+                        }
+
+                        <div class="mt-5">
+                            <a href="#"
+                               (click)="$event.preventDefault(); openEntitledAmountModal()"
+                               class="button-link-custom d-inline-flex align-items-center">
+
+                                <i class="bx bxs-chevron-right ms-2 text-primary"></i>
+                            </a>
+                        </div>
+                    </app-card-content>
+                </app-card>
+            </div>
+            <div class="col-12">
+                <app-card [isLoading]="isLoadingDocument">
+                    <app-card-content>
+                        <h4 class="">{{'withdrawal2.main.document'|translate}}</h4>
+
+                        <div class="mt-5">
+                            <a href="#" (click)="$event.preventDefault(); openDocumentListModal()"
+                               class="button-link-custom d-inline-flex align-items-center">
+                                {{'withdrawal2.main.btnView'|translate}}
+                                <i class="bx bxs-chevron-right ms-2 text-primary"></i>
+                            </a>
+                        </div>
+                    </app-card-content>
+                </app-card>
+            </div>
+            <div class="col-12">
+                <app-card>
+                    <app-card-content>
+                        <h4 class="">{{'withdrawal2.main.faq'|translate}}</h4>
+
+                        <div class="mt-5">
+                            <a href="#"
+                               (click)="$event.preventDefault(); openFAQ()"
+                               class="button-link-custom d-inline-flex align-items-center">
+                                {{'withdrawal2.main.btnView'|translate}}
+                                <i class="bx bxs-chevron-right ms-2 text-primary"></i>
+                            </a>
+                        </div>
+                    </app-card-content>
+                </app-card>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <app-withdrawal-history [pageDisplay]="pageDisplay"></app-withdrawal-history>
+    </div>
+</div>
+<!-- Entitleamount Modal -->
+<ng-template #entitledAmountModal let-modal>
+    <div class="modal-body">
+        <div [innerHTML]="pageDisplay.withdrawalEntitlementHtml"></div>
+
+        @if (pageDisplay.type == EwithdrawalTypeEnum.Eos){
+            <span class="mt-5 text-primary">*{{'withdrawal2.main.disclaimer'|translate}}</span>
+        } @else if (pageDisplay.type == EwithdrawalTypeEnum.Dormant){
+            <span class="mt-5 text-primary">*{{'withdrawal2.main.disclaimer'|translate}}</span>
+        } @else if (pageDisplay.type == EwithdrawalTypeEnum.Disability){
+            <span class="mt-5 text-primary">*{{'withdrawal2.main.disclaimer'|translate}}</span>
+        }
+    </div>
+
+</ng-template>
+
+<!-- Document List Modal -->
+<ng-template #documentListModal let-modal>
+    <div class="modal-header">
+        <div class="d-flex align-items-center justify-content-between w-100">
+            <div class="d-flex align-items-center">
+                <div class="ms-2">
+                    <h4 class="mb-0 fw-bold">
+                        {{'withdrawal2.main.document'|translate}}
+                    </h4>
+
+                </div>
+            </div>
+            <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss()"></button>
+        </div>
+    </div>
+    <div class="modal-body">
+        <ng-container *ngIf="withdrawalDocuments?.length; else noDocs">
+            <ul class="list-group list-group-flush">
+                <li
+                        *ngFor="let doc of withdrawalDocuments"
+                        class="list-group-item d-flex align-items-start py-3"
+                >
+                    <!-- Icon -->
+                    <i class="bi bi-file-earmark-text fs-4 me-3 text-primary"></i>
+
+                    <!-- Content -->
+                    <div class="flex-grow-1">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <!-- Title -->
+                            <h6 class="mb-1 text-muted">{{ doc.code }} - {{ doc.title }}</h6>
+                            <!-- Required badge -->
+                            <span
+                                    *ngIf="doc.checklistRequirement === 'REQUIRED'"
+                                    class="badge bg-danger"
+                            >
+              {{'withdrawal2.main.required'|translate}}
+            </span>
+                        </div>
+                    </div>
+                </li>
+            </ul>
+        </ng-container>
+
+        <ng-template #noDocs>
+            <p class="text-center text-muted my-3">
+                {{'withdrawal2.main.noDocument'|translate}}
+            </p>
+        </ng-template>
+    </div>
+
+</ng-template>
+
+<!-- Pre eligibility Modal -->
+<ng-template #preeligibilityModal let-modal>
+    <div class="modal-header">
+        <div class="d-flex align-items-center justify-content-between w-100">
+            <div class="d-flex align-items-center">
+                <div class="ms-2">
+                    <h4 class="mb-0 fw-bold">
+                        {{'withdrawal2.main.notEntitled'|translate}}
+                    </h4>
+
+                </div>
+            </div>
+            <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss()"></button>
+        </div>
+    </div>
+    <div class="modal-body">
+        <ng-container *ngIf="preEligibilityDto?.length">
+            <div class="bg-danger bg-opacity-10 text-dark rounded-2 p-3">
+                <div class="d-flex align-items-start gap-2">
+
+                    <!-- Soft Icon -->
+                    <i class='bx bx-error-circle bx-sm text-danger mt-1'></i>
+
+                    <!-- Message Body -->
+                    <div>
+                        <div class="fw-semibold text-danger mb-1">{{'withdrawal2.main.subtitle'|translate}}:</div>
+                        <ul class="mb-0 ps-3 small">
+                            @if (preEligibilityDto){
+                                <li *ngFor="let data of preEligibilityDto[0].reasons" class="text-muted">
+                                    {{ getCodeDesc(data) }}
+                                </li>
+                            }
+                        </ul>
+                    </div>
+
+                </div>
+            </div>
+        </ng-container>
+    </div>
+</ng-template>

@@ -1,0 +1,265 @@
+<div class="d-flex justify-content-between align-items-center grid-margin flex-nowrap">
+    <h4 class="mb-0">{{ 'admin.chatbotFaq.title' | translate }}</h4>
+
+    <div class="text-end d-flex align-items-center justify-content-end">
+        <app-btn-process
+                type="button"
+                text="{{'admin.faq.list.btnNew'|translate}}"
+                icon="feather icon-plus-circle"
+                routerLink="/admin/chatbot-faq/edit"
+                routerLinkActive="active"
+        >
+        </app-btn-process>
+    </div>
+</div>
+
+<app-card>
+    <app-card-content>
+        <div class="row mt-3 justify-content-between">
+            <div class="col-12 d-flex flex-column mb-2">
+                <div class="mb-3">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <label class="form-label">{{'admin.faq.list.btnSearchText'|translate}}</label>
+                            <input
+                                    type="text"
+                                    class="form-control"
+                                    placeholder="{{'admin.faq.list.searchVal'|translate}}"
+                                    [(ngModel)]="filterSearch"
+                                    (keyup.enter)="onSearch()"
+                            />
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 d-flex justify-content-end">
+                <button type="button" class="btn btn-link d-flex align-items-center me-2" (click)="onReset()">
+                    <i class="bx bx-reset me-2 fs-5"></i> {{'admin.contributor.list.btnResetText'|translate}}
+                </button>
+                <app-btn-spinner type="submit" [start]="isLoading"
+                                 text="{{'admin.contributor.list.btnSearchText'|translate}}" icon="bx bx-search-alt-2"
+                                 (click)="onSearch()" class="me-2">
+                </app-btn-spinner>
+
+                <!-- Export Dropdown Button -->
+                <div class="btn-group" role="group" ngbDropdown>
+                    <button type="button" class="btn custom-btn dropdown-toggle rounded-pill py-2" ngbDropdownToggle>
+                        <i class="bx bx-download me-1"></i> {{'common.btnExport'|translate}}
+                    </button>
+                    <div ngbDropdownMenu>
+                        <a class="dropdown-item" (click)="openExportModal('csv')">
+                            <i class="bx bx-file me-2"></i> {{'common.btnExportExcel'|translate}}
+                        </a>
+                        <a class="dropdown-item" (click)="openExportModal('pdf')">
+                            <i class="bx bx-file me-2"></i> {{'common.btnExportPdf'|translate}}
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </app-card-content>
+</app-card>
+
+<app-card>
+    <app-card-content>
+        <div class="p-4">
+            <div class="row mb-3 justify-content-between">
+                <div class="col-md-12 d-flex align-items-center justify-content-end">
+                    <label class="me-2">{{'admin.faq.list.lblItemPerPage'|translate}}:</label>
+                    <select class="form-select w-auto" [(ngModel)]="pageSize" (change)="onPageSizeChange()">
+                        <option *ngFor="let size of pageSizes" [value]="size">{{ size }}</option>
+                    </select>
+                </div>
+
+                <div class="col-12 d-flex flex-column">
+                    <div class="table-responsive pt-3">
+                        <table class="table table-striped">
+                            <thead>
+                            <tr>
+                                <th>#</th>
+                                <th style="width:12%">{{'admin.faq.list.category'|translate}}</th>
+                                <th style="width:18%">{{'admin.faq.list.subcategory'|translate}}</th>
+                                <th style="width:15%">{{'admin.faq.list.col1'|translate}}</th>
+                                <th style="width:15%">{{'admin.faq.list.col2'|translate}}</th>
+                                <th style="width:15%">{{'admin.faq.list.col3'|translate}}</th>
+                                <th style="width:15%">{{'admin.faq.list.col4'|translate}}</th>
+                                <th style="width:10%">Status</th>
+                                <th style="width:10%">{{'admin.faq.list.col5'|translate}}</th>
+                            </tr>
+                            </thead>
+
+                            <tbody>
+                            <tr *ngFor="let data of page?.content; let i = index">
+                                <td>{{ (currentPage - 1) * pageSize + i + 1 }}</td>
+
+                                <td>
+                                    @if (langService.currentLocale === 'Malay') {
+                                        {{ data?.pointOfInterestDto?.descriptionMs }}
+                                    } @else {
+                                        {{ data?.pointOfInterestDto?.descriptionEn }}
+                                    }
+                                </td>
+
+                                <td>
+                                    @if (langService.currentLocale === 'Malay') {
+                                        {{ data?.subcategory?.descriptionMs }}
+                                    } @else {
+                                        {{ data?.subcategory?.descriptionEn }}
+                                    }
+                                </td>
+
+                                <td><div [innerHtml]="data?.questionMy"></div></td>
+                                <td><div [innerHtml]="data?.answerMy"></div></td>
+                                <td><div [innerHtml]="data?.questionEn"></div></td>
+                                <td><div [innerHtml]="data?.answerEn"></div></td>
+
+                                <td>
+                                    <div [innerHtml]="data?.questionEn"></div>
+                                </td>
+                                <td>
+                                    <div [innerHtml]="data?.answerEn"></div>
+                                </td>
+
+                                <td>
+              <span class="badge"
+                    [ngClass]="{
+                            'bg-success': data?.active === true,
+                            'bg-danger': data?.active === false,
+                            'bg-secondary': data?.active === null || data?.active === undefined
+                          }">
+                      {{
+                      data?.active === true ? 'Aktif' :
+                          data?.active === false ? 'Tidak Aktif' :
+                              'Tidak Ditetapkan'
+                  }}
+                    </span>
+
+                                </td>
+
+                                <td class="text-center sticky-action">
+                                    <div ngbDropdown class="dropdown dropdown-z-fix" container="body">
+                                        <button
+                                                type="button"
+                                                ngbDropdownToggle
+                                                class="dropdown-toggle btn btn-outline-secondary btn-sm no-dropdown-toggle-icon"
+                                                id="actionDropdown-{{data?.id}}"
+                                                aria-expanded="false"
+                                        >
+                                            <i class="bx bx-dots-vertical-rounded"></i>
+                                        </button>
+
+                                        <ul ngbDropdownMenu class="dropdown-menu" aria-labelledby="actionDropdown-{{data?.id}}">
+                                            <li>
+                                                <a
+                                                        href="javascript:void(0)"
+                                                        class="dropdown-item"
+                                                        (click)="view(data); $event.preventDefault()"
+                                                >
+                                                    <i class="feather icon-eye me-2"></i> {{ 'common.action.view' | translate }}
+                                                </a>
+
+                                                <a
+                                                        href="javascript:void(0)"
+                                                        class="dropdown-item"
+                                                        (click)="onDelete(data); $event.preventDefault()"
+                                                >
+                                                    <i class="bx bx-trash me-2"></i> {{ 'common.action.delete' | translate }}
+                                                </a>
+
+                                                <a
+                                                        href="javascript:void(0)"
+                                                        class="dropdown-item"
+                                                        (click)="onActive(data); $event.preventDefault()"
+                                                >
+                                                    <i class="bx bx-check me-2"></i>
+                                                    {{ data?.active ? ('common.action.deactivate' | translate) : ('common.action.activate' | translate) }}
+                                                </a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="mt-3">
+                        <ngb-pagination
+                                class="d-flex justify-content-end pagination-rounded"
+                                [collectionSize]="page?.totalElements"
+                                [(page)]="currentPage"
+                                [boundaryLinks]="true"
+                                [pageSize]="page?.size"
+                                [maxSize]="3"
+                                [rotate]="true"
+                                (pageChange)="getPage()"
+                        >
+                        </ngb-pagination>
+                    </div>
+
+                    @if (isLoading) {
+                        <app-spinner [start]="isLoading"></app-spinner>
+                    }
+                </div>
+            </div>
+        </div>
+    </app-card-content>
+</app-card>
+
+<!-- Export Modal -->
+<div class="modal fade shadow-sm"
+     [class.show]="showExportModal"
+     [style.display]="showExportModal ? 'block' : 'none'"
+     style="background: rgba(0,0,0,0.5); z-index: 1050;"
+     tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 500px;">
+        <div class="modal-content border-0 rounded-3">
+            <div class="modal-header border-bottom p-3">
+                <h5 class="modal-title fw-bold">{{'inquiry.selectColumnTitle'|translate}}</h5>
+                <button type="button" class="btn-close shadow-none" (click)="closeExportModal()"></button>
+            </div>
+
+            <div class="modal-body p-4" style="max-height: 450px; overflow-y: auto;">
+                <div class="form-check mb-3">
+                    <input class="form-check-input custom-checkbox shadow-none"
+                           type="checkbox"
+                           id="selectAll"
+                           [checked]="isAllSelected"
+                           (change)="onSelectAll()">
+                    <label class="form-check-label fw-bold ms-2" for="selectAll" style="cursor: pointer">
+                        {{'inquiry.selectAll'|translate}}
+                    </label>
+                </div>
+
+                <div class="d-flex flex-column gap-2">
+                    <div class="form-check" *ngFor="let column of availableColumns; let idx = index">
+                        <input class="form-check-input custom-checkbox shadow-none"
+                               type="checkbox"
+                               [id]="'col-' + idx"
+                               [checked]="column.selected"
+                               (change)="toggleColumnSelection(column)">
+                        <label class="form-check-label ms-2" [for]="'col-' + idx" style="cursor: pointer">
+                            {{ column.label | translate }}
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer border-top p-3 d-flex gap-1">
+                <button type="button"
+                        class="btn btn-outline-secondary px-4 py-2"
+                        (click)="closeExportModal()">
+                    {{'common.cancel'|translate}}
+                </button>
+                <button type="button"
+                        class="btn btn-primary px-4 py-2"
+                        [disabled]="isExporting || !hasSelectedColumns()"
+                        (click)="onExport()">
+                    <span *ngIf="isExporting" class="spinner-border spinner-border-sm me-2"></span>
+                    {{'common.btnExport'|translate}}
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

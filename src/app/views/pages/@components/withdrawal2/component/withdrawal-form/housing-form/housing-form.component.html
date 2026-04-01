@@ -1,0 +1,882 @@
+<form #form="ngForm" (ngSubmit)="onSubmit()" novalidate>
+
+    <div class="row g-3">
+        <!-- Sebab Pengeluaran -->
+        <div class="col-md-12">
+            <label class="form-label" [ngClass]="{'text-danger': (form.submitted || reason.touched) && !reason.valid}">
+                {{'withdrawal2.housing.reason'|translate}}<span class="text-danger"> * </span> :
+            </label>
+            <select
+                    class="form-select"
+                    [(ngModel)]="withdrawalDto.reason"
+                    name="reason"
+                    required
+                    #reason="ngModel"
+                    [ngClass]="{'is-invalid': (form.submitted || reason.touched) && reason.invalid}">
+                <option value="">{{'common.defaultSelect'|translate}}</option>
+                <option *ngFor="let r of reasonList" [value]="r.code">{{ r.description }}</option>
+            </select>
+            <div *ngIf="(form.submitted || reason.touched) && reason.invalid" class="text-danger small">
+                {{'common.requiredField' | translate}}
+            </div>
+        </div>
+
+
+
+        <!-- Tarikh Perjanjian Jual Beli -->
+        <div class="col-md-12">
+            <label class="form-label" [ngClass]="{'text-danger': (form.submitted || snpDate.touched) && !snpDate.valid}">
+                {{'withdrawal2.housing.agreementDate'|translate}} <span class="text-danger"> *</span> :
+            </label>
+            <input
+                    class="form-control"
+                    ngbDatepicker
+                    #d="ngbDatepicker"
+                    [(ngModel)]="verifiedDateStruct"
+                    [minDate]="minDateStruct"
+                    [maxDate]="maxDateStruct"
+                    placeholder="dd/MM/yyyy"
+                    (click)="d.toggle()"
+                    name="snpDate"
+                    required
+                    #snpDate="ngModel"
+            />
+
+<!--            <input-->
+<!--                    type="date"-->
+<!--                    class="form-control"-->
+<!--                    [(ngModel)]="withdrawalDto.agreementDate"-->
+<!--                    name="snpDate"-->
+<!--                    [min]="minDate"-->
+<!--                    [max]="maxDate"-->
+<!--                    required-->
+<!--                    #snpDate="ngModel"-->
+<!--                    [ngClass]="{'is-invalid': (form.submitted || snpDate.touched) && snpDate.invalid}"/>-->
+
+            <div *ngIf="(form.submitted || snpDate.touched) && snpDate.invalid" class="text-danger small">
+                {{'common.requiredField' | translate}}
+            </div>
+        </div>
+
+
+        <!-- Harga Aset (RM) -->
+        <div class="col-md-12">
+            <label class="form-label" [ngClass]="{'text-danger': (form.submitted || assetPrice.touched) && !assetPrice.valid}">
+                {{'withdrawal2.housing.assetPrice'|translate}} <span class="text-danger"> *</span> :
+            </label>
+            <div class="input-group">
+                <span class="input-group-text">RM</span>
+                <input
+                        type="text"
+                        class="form-control"
+                        [(ngModel)]="withdrawalDto.assetPrice"
+                        name="assetPrice"
+                        required
+                        #assetPrice="ngModel"
+                        mask="separator.2"
+                        thousandSeparator=","
+                        decimalMarker="."
+                        (ngModelChange)="changeAssetPrice()"
+                        [ngClass]="{'is-invalid': (form.submitted || assetPrice.touched) && assetPrice.invalid}"
+                        placeholder="0.00"
+                />
+            </div>
+            <div *ngIf="(form.submitted || assetPrice.touched) && assetPrice.invalid" class="text-danger small">
+                {{'common.requiredField' | translate}}
+            </div>
+        </div>
+
+        <!-- 10% Harga Aset -->
+        <div class="col-md-12">
+            <label class="form-label">{{'withdrawal2.housing.priceFromPercentage'|translate}} : </label>
+            <div class="input-group">
+                <span class="input-group-text">RM</span>
+                <input
+                        type="text"
+                        class="form-control"
+                        [(ngModel)]="withdrawalDto.priceFromPercentage"
+                        name="priceFromPercentage"
+                        mask="separator.2"
+                        thousandSeparator=","
+                        decimalMarker="."
+                        disabled
+                />
+            </div>
+        </div>
+
+        <!-- Kelayakan (RM) -->
+        <div class="col-md-12">
+            <label class="form-label">{{'withdrawal2.housing.eligibility'|translate}} (RM) :</label>
+            <div class="input-group">
+                <span class="input-group-text">RM</span>
+                <input
+                        type="text"
+                        class="form-control"
+                        [(ngModel)]="withdrawalDto.amount"
+                        name="entitlement"
+                        mask="separator.2"
+                        thousandSeparator=","
+                        decimalMarker="."
+                        disabled
+                />
+            </div>
+        </div>
+
+
+        <!-- Penerima -->
+        <div class="col-md-12">
+            <label class="form-label"
+                   [ngClass]="{'text-danger': (form.submitted || recipient.touched) && !recipient.valid}">
+                {{'withdrawal2.housing.recipient'|translate}} <span class="text-danger"> *</span> :
+            </label>
+            <select
+                    class="form-select"
+                    [(ngModel)]="withdrawalDto.recipient"
+                    (ngModelChange)="onRecipientChange($event)"
+                    name="recipient"
+                    required
+                    #recipient="ngModel"
+                    [ngClass]="{'is-invalid': (form.submitted || recipient.touched) && recipient.invalid}">
+                <option value="">{{'common.defaultSelect'|translate}}</option>
+                <option *ngFor="let r of recipientList" [value]="r.code">{{ r.description }}</option>
+            </select>
+            <div *ngIf="(form.submitted || recipient.touched) && recipient.invalid" class="text-danger small">
+                {{ 'common.requiredField' | translate }}
+            </div>
+        </div>
+
+
+
+        @if (withdrawalDto.recipient === 'DEVELOPER') {
+
+            <span class="fw-bold">{{'withdrawal2.housing.developer.title'|translate}}</span>
+
+            <div class="col-md-12">
+                <label class="form-label" [ngClass]="{'text-danger': (form.submitted || developerName.touched) && !developerName.valid}">
+                    {{'withdrawal2.housing.developer.name'|translate}}
+                <span class="text-danger"> *</span> :
+                </label>
+                <input
+                        type="text"
+                        class="form-control"
+                        [(ngModel)]="withdrawalDto.developerName"
+                        name="developerName"
+                        #developerName="ngModel"
+                        required
+                        [ngClass]="{'is-invalid': (form.submitted || developerName.touched) && developerName.invalid}"/>
+                <div *ngIf="(form.submitted || developerName.touched) && developerName.invalid" class="text-danger small">
+                    {{'common.requiredField' | translate}}
+                </div>
+            </div>
+
+            <div class="col-md-12">
+                <label class="form-label" [ngClass]="{'text-danger': (form.submitted || developerEmail.touched) && !developerEmail.valid}">
+                    {{'withdrawal2.housing.developer.email'|translate}} <span class="text-danger"> *</span> :
+                </label>
+                <input
+                        type="email"
+                        class="form-control"
+                        [(ngModel)]="withdrawalDto.developerEmail"
+                        name="developerEmail"
+                        #developerEmail="ngModel"
+                        required
+                        [ngClass]="{'is-invalid': (form.submitted || developerEmail.touched) && developerEmail.invalid}"/>
+                <div *ngIf="(form.submitted || developerEmail.touched) && developerEmail.invalid" class="text-danger small">
+                    {{'common.requiredField' | translate}}
+                </div>
+            </div>
+
+            <div class="col-md-12">
+                <label class="form-label" [ngClass]="{'text-danger': (form.submitted || developerPhone.touched) && !developerPhone.valid}">
+                    {{'withdrawal2.housing.developer.phone'|translate}}  <span class="text-danger"> *</span> :
+                </label>
+                <input
+                        type="text"
+                        class="form-control"
+                        [(ngModel)]="withdrawalDto.developerPhone"
+                        name="developerPhone"
+                        #developerPhone="ngModel"
+                        required
+                        [ngClass]="{'is-invalid': (form.submitted || developerPhone.touched) && developerPhone.invalid}"/>
+                <div *ngIf="(form.submitted || developerPhone.touched) && developerPhone.invalid" class="text-danger small">
+                    {{'common.requiredField' | translate}}
+                </div>
+            </div>
+
+            <div class="col-md-12">
+                <label class="form-label" [ngClass]="{'text-danger': (form.submitted || developerMobile.touched) && !developerMobile.valid}">
+                    {{'withdrawal2.housing.developer.mobile'|translate}}  <span class="text-danger"> *</span> :
+                </label>
+                <input
+                        type="text"
+                        class="form-control"
+                        [(ngModel)]="withdrawalDto.developerMobile"
+                        name="developerMobile"
+                        #developerMobile="ngModel"
+                        required
+                        [ngClass]="{'is-invalid': (form.submitted || developerMobile.touched) && developerMobile.invalid}"/>
+                <div *ngIf="(form.submitted || developerMobile.touched) && developerMobile.invalid" class="text-danger small">
+                    {{'common.requiredField' | translate}}
+                </div>
+            </div>
+
+            <div class="col-md-12">
+                <label class="form-label" [ngClass]="{'text-danger': (form.submitted || developerAddress1.touched) && !developerAddress1.valid}">
+                     {{'withdrawal2.housing.developer.address1'|translate}} <span class="text-danger"> *</span> :
+                </label>
+                <input
+                        type="text"
+                        class="form-control"
+                        [(ngModel)]="withdrawalDto.developerAddress1"
+                        name="developerAddress1"
+                        #developerAddress1="ngModel"
+                        required
+                        [ngClass]="{'is-invalid': (form.submitted || developerAddress1.touched) && developerAddress1.invalid}"/>
+                <div *ngIf="(form.submitted || developerAddress1.touched) && developerAddress1.invalid" class="text-danger small">
+                    {{'common.requiredField' | translate}}
+                </div>
+            </div>
+
+            <div class="col-md-12">
+                <label class="form-label" [ngClass]="{'text-danger': (form.submitted || developerAddress2.touched) && !developerAddress2.valid}">
+                    {{'withdrawal2.housing.developer.address2'|translate}} <span class="text-danger"> *</span> :
+                </label>
+                <input
+                        type="text"
+                        class="form-control"
+                        [(ngModel)]="withdrawalDto.developerAddress2"
+                        name="developerAddress2"
+                        #developerAddress2="ngModel"
+                        required
+                        [ngClass]="{'is-invalid': (form.submitted || developerAddress2.touched) && developerAddress2.invalid}"/>
+                <div *ngIf="(form.submitted || developerAddress2.touched) && developerAddress2.invalid" class="text-danger small">
+                    {{'common.requiredField' | translate}}
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label" [ngClass]="{'text-danger': (form.submitted || developerPostcode.touched) && !developerPostcode.valid}">
+                    {{'withdrawal2.housing.developer.postcode'|translate}}  <span class="text-danger"> *</span> :
+                </label>
+                <input
+                        type="text"
+                        class="form-control"
+                        [(ngModel)]="withdrawalDto.developerPostcode"
+                        name="developerPostcode"
+                        #developerPostcode="ngModel"
+                        required
+                        [ngClass]="{'is-invalid': (form.submitted || developerPostcode.touched) && developerPostcode.invalid}"/>
+                <div *ngIf="(form.submitted || developerPostcode.touched) && developerPostcode.invalid" class="text-danger small">
+                    {{'common.requiredField' | translate}}
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label" [ngClass]="{'text-danger': (form.submitted || developerCity.touched) && !developerCity.valid}">
+                    {{'withdrawal2.housing.developer.city'|translate}}  <span class="text-danger"> *</span> :
+                </label>
+                <input
+                        type="text"
+                        class="form-control"
+                        [(ngModel)]="withdrawalDto.developerCity"
+                        name="developerCity"
+                        #developerCity="ngModel"
+                        required
+                        [ngClass]="{'is-invalid': (form.submitted || developerCity.touched) && developerCity.invalid}"/>
+                <div *ngIf="(form.submitted || developerCity.touched) && developerCity.invalid" class="text-danger small">
+                    {{'common.requiredField' | translate}}
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label" [ngClass]="{'text-danger': (form.submitted || developerStateCode.touched) && !developerStateCode.valid}">
+                    {{'withdrawal2.housing.developer.stateCode'|translate}}  <span class="text-danger"> *</span> :
+                </label>
+                <select
+                        class="form-control"
+                        [(ngModel)]="withdrawalDto.developerStateCode"
+                        name="developerStateCode"
+                        #developerStateCode="ngModel"
+                        required
+                        [ngClass]="{'is-invalid': (form.submitted || developerStateCode.touched) && developerStateCode.invalid}">
+                    <option value="" disabled selected>- {{'common.defaultSelect'|translate}} -</option>
+                    <option *ngFor="let r of states" [value]="r.code">{{ r.description }}</option>
+                </select>
+                <div *ngIf="(form.submitted || developerStateCode.touched) && developerStateCode.invalid" class="text-danger small">
+                    {{'common.requiredField' | translate}}
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label" [ngClass]="{'text-danger': (form.submitted || developerBankCode.touched) && !developerBankCode.valid}">
+                    {{'withdrawal2.housing.developer.bankCode'|translate}} <span class="text-danger"> *</span> :
+                </label>
+                <select
+                        class="form-control"
+                        [(ngModel)]="withdrawalDto.developerBankCode"
+                        name="developerBankCode"
+                        #developerBankCode="ngModel"
+                        required
+                        [ngClass]="{'is-invalid': (form.submitted || developerBankCode.touched) && developerBankCode.invalid}">
+                    <option value="" disabled selected>- {{'common.defaultSelect'|translate}} -</option>
+                    <option *ngFor="let r of banks" [value]="r.code">{{ r.description }}</option>
+                </select>
+                <div *ngIf="(form.submitted || developerBankCode.touched) && developerBankCode.invalid" class="text-danger small">
+                    {{'common.requiredField' | translate}}
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label" [ngClass]="{'text-danger': (form.submitted || developerBankAccountNo.touched) && !developerBankAccountNo.valid}">
+                    {{'withdrawal2.housing.developer.bankAccountNo'|translate}}  <span class="text-danger"> *</span> :
+                </label>
+                <input
+                        type="text"
+                        class="form-control"
+                        [(ngModel)]="withdrawalDto.developerBankAccountNo"
+                        name="developerBankAccountNo"
+                        #developerBankAccountNo="ngModel"
+                        required
+                        [ngClass]="{'is-invalid': (form.submitted || developerBankAccountNo.touched) && developerBankAccountNo.invalid}"/>
+                <div *ngIf="(form.submitted || developerBankAccountNo.touched) && developerBankAccountNo.invalid" class="text-danger small">
+                    {{'common.requiredField' | translate}}
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label" [ngClass]="{'text-danger': (form.submitted || developerBankIdType.touched) && !developerBankIdType.valid}">
+                    {{'withdrawal2.housing.developer.bankIdType'|translate}}  <span class="text-danger"> *</span> :
+                </label>
+
+                <select
+                        class="form-select"
+                        [(ngModel)]="withdrawalDto.developerBankIdType"
+                        name="developerBankIdType"
+                        #developerBankIdType="ngModel"
+                        required
+                        [ngClass]="{'is-invalid': (form.submitted || developerBankIdType.touched) && developerBankIdType.invalid}">
+                    <option value="" disabled selected>- {{'common.defaultSelect'|translate}} -</option>
+                    <option *ngFor="let item of bankIDTypes" [value]="item.value">
+                        {{ item.label | translate }}
+                    </option>
+                </select>
+
+                <div *ngIf="(form.submitted || developerBankIdType.touched) && developerBankIdType.invalid" class="text-danger small">
+                    {{'common.requiredField' | translate}}
+                </div>
+            </div>
+
+            <div class="col-md-12 mb-3">
+                <label class="form-label" [ngClass]="{'text-danger': (form.submitted || developerBankId.touched) && !developerBankId.valid}">
+                    {{'withdrawal2.housing.developer.bankId'|translate}}   <span class="text-danger"> *</span> :
+                </label>
+                <input
+                        type="text"
+                        class="form-control"
+                        [(ngModel)]="withdrawalDto.developerBankId"
+                        name="developerBankId"
+                        #developerBankId="ngModel"
+                        required
+                        [ngClass]="{'is-invalid': (form.submitted || developerBankId.touched) && developerBankId.invalid}"/>
+                <div *ngIf="(form.submitted || developerBankId.touched) && developerBankId.invalid" class="text-danger small">
+                    {{'common.requiredField' | translate}}
+                </div>
+            </div>
+        }
+
+
+        @if (withdrawalDto.recipient === 'LAWYER') {
+
+            <span class="fw-bold"> {{'withdrawal2.housing.lawyer.title'|translate}}</span>
+
+            <div class="col-md-12">
+                <label class="form-label"
+                       [ngClass]="{'text-danger': (form.submitted || lawyerName.touched) && !lawyerName.valid}">
+                    {{'withdrawal2.housing.lawyer.name'|translate}} <span class="text-danger"> *</span> :
+                </label>
+                <input
+                        type="text"
+                        class="form-control"
+                        [(ngModel)]="withdrawalDto.lawyerName"
+                        name="lawyerName"
+                        #lawyerName="ngModel"
+                        required
+                        [ngClass]="{'is-invalid': (form.submitted || lawyerName.touched) && lawyerName.invalid}"/>
+                <div *ngIf="(form.submitted || lawyerName.touched) && lawyerName.invalid"
+                     class="text-danger small">
+                    {{ 'common.requiredField' | translate }}
+                </div>
+            </div>
+
+            <div class="col-md-12">
+                <label class="form-label"
+                       [ngClass]="{'text-danger': (form.submitted || lawyerEmail.touched) && !lawyerEmail.valid}">
+                    {{'withdrawal2.housing.lawyer.email'|translate}} <span class="text-danger"> *</span> :
+                </label>
+                <input
+                        type="email"
+                        class="form-control"
+                        [(ngModel)]="withdrawalDto.lawyerEmail"
+                        name="lawyerEmail"
+                        #lawyerEmail="ngModel"
+                        required
+                        [ngClass]="{'is-invalid': (form.submitted || lawyerEmail.touched) && lawyerEmail.invalid}"/>
+                <div *ngIf="(form.submitted || lawyerEmail.touched) && lawyerEmail.invalid"
+                     class="text-danger small">
+                    {{ 'common.requiredField' | translate }}
+                </div>
+            </div>
+
+            <div class="col-md-12">
+                <label class="form-label"
+                       [ngClass]="{'text-danger': (form.submitted || lawyerPhone.touched) && !lawyerPhone.valid}">
+                    {{'withdrawal2.housing.lawyer.phone'|translate}} <span class="text-danger"> *</span> :
+                </label>
+                <input
+                        type="text"
+                        class="form-control"
+                        [(ngModel)]="withdrawalDto.lawyerPhone"
+                        name="lawyerPhone"
+                        #lawyerPhone="ngModel"
+                        required
+                        [ngClass]="{'is-invalid': (form.submitted || lawyerPhone.touched) && lawyerPhone.invalid}"/>
+                <div *ngIf="(form.submitted || lawyerPhone.touched) && lawyerPhone.invalid"
+                     class="text-danger small">
+                    {{ 'common.requiredField' | translate }}
+                </div>
+            </div>
+
+            <div class="col-md-12">
+                <label class="form-label"
+                       [ngClass]="{'text-danger': (form.submitted || lawyerMobile.touched) && !lawyerMobile.valid}">
+                     {{'withdrawal2.housing.lawyer.mobile'|translate}} <span class="text-danger"> *</span> :
+                </label>
+                <input
+                        type="text"
+                        class="form-control"
+                        [(ngModel)]="withdrawalDto.lawyerMobile"
+                        name="lawyerMobile"
+                        #lawyerMobile="ngModel"
+                        required
+                        [ngClass]="{'is-invalid': (form.submitted || lawyerMobile.touched) && lawyerMobile.invalid}"/>
+                <div *ngIf="(form.submitted || lawyerMobile.touched) && lawyerMobile.invalid"
+                     class="text-danger small">
+                    {{ 'common.requiredField' | translate }}
+                </div>
+            </div>
+
+            <div class="col-md-12">
+                <label class="form-label"
+                       [ngClass]="{'text-danger': (form.submitted || lawyerAddress1.touched) && !lawyerAddress1.valid}">
+                        {{'withdrawal2.housing.lawyer.address1'|translate}} <span class="text-danger"> *</span> :
+                </label>
+                <input
+                        type="text"
+                        class="form-control"
+                        [(ngModel)]="withdrawalDto.lawyerAddress1"
+                        name="lawyerAddress1"
+                        #lawyerAddress1="ngModel"
+                        required
+                        [ngClass]="{'is-invalid': (form.submitted || lawyerAddress1.touched) && lawyerAddress1.invalid}"/>
+                <div *ngIf="(form.submitted || lawyerAddress1.touched) && lawyerAddress1.invalid"
+                     class="text-danger small">
+                    {{ 'common.requiredField' | translate }}
+                </div>
+            </div>
+
+            <div class="col-md-12">
+                <label class="form-label"
+                       [ngClass]="{'text-danger': (form.submitted || lawyerAddress2.touched) && !lawyerAddress2.valid}">
+                        {{'withdrawal2.housing.lawyer.address2'|translate}} <span class="text-danger"> *</span> :
+                </label>
+                <input
+                        type="text"
+                        class="form-control"
+                        [(ngModel)]="withdrawalDto.lawyerAddress2"
+                        name="lawyerAddress2"
+                        #lawyerAddress2="ngModel"
+                        required
+                        [ngClass]="{'is-invalid': (form.submitted || lawyerAddress2.touched) && lawyerAddress2.invalid}"/>
+                <div *ngIf="(form.submitted || lawyerAddress2.touched) && lawyerAddress2.invalid"
+                     class="text-danger small">
+                    {{ 'common.requiredField' | translate }}
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label"
+                       [ngClass]="{'text-danger': (form.submitted || lawyerPostcode.touched) && !lawyerPostcode.valid}">
+                    {{'withdrawal2.housing.lawyer.postcode'|translate}} <span class="text-danger"> *</span> :
+                </label>
+                <input
+                        type="text"
+                        class="form-control"
+                        [(ngModel)]="withdrawalDto.lawyerPostcode"
+                        name="lawyerPostcode"
+                        #lawyerPostcode="ngModel"
+                        required
+                        [ngClass]="{'is-invalid': (form.submitted || lawyerPostcode.touched) && lawyerPostcode.invalid}"/>
+                <div *ngIf="(form.submitted || lawyerPostcode.touched) && lawyerPostcode.invalid"
+                     class="text-danger small">
+                    {{ 'common.requiredField' | translate }}
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label"
+                       [ngClass]="{'text-danger': (form.submitted || lawyerCity.touched) && !lawyerCity.valid}">
+                        {{'withdrawal2.housing.lawyer.city'|translate}} <span class="text-danger"> *</span> :
+                </label>
+                <input
+                        type="text"
+                        class="form-control"
+                        [(ngModel)]="withdrawalDto.lawyerCity"
+                        name="lawyerCity"
+                        #lawyerCity="ngModel"
+                        required
+                        [ngClass]="{'is-invalid': (form.submitted || lawyerCity.touched) && lawyerCity.invalid}"/>
+                <div *ngIf="(form.submitted || lawyerCity.touched) && lawyerCity.invalid"
+                     class="text-danger small">
+                    {{ 'common.requiredField' | translate }}
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label"
+                       [ngClass]="{'text-danger': (form.submitted || lawyerStateCode.touched) && !lawyerStateCode.valid}">
+                        {{'withdrawal2.housing.lawyer.stateCode'|translate}} <span class="text-danger"> *</span> :
+                </label>
+                <select
+                        class="form-control"
+                        [(ngModel)]="withdrawalDto.lawyerStateCode"
+                        name="lawyerStateCode"
+                        #lawyerStateCode="ngModel"
+                        required
+                        [ngClass]="{'is-invalid': (form.submitted || lawyerStateCode.touched) && lawyerStateCode.invalid}">
+                    <option value="" disabled selected>- {{'common.defaultSelect'|translate}} -</option>
+                    <option *ngFor="let r of states" [value]="r.code">{{ r.description }}</option>
+                </select>
+                <div *ngIf="(form.submitted || lawyerStateCode.touched) && lawyerStateCode.invalid"
+                     class="text-danger small">
+                    {{ 'common.requiredField' | translate }}
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label"
+                       [ngClass]="{'text-danger': (form.submitted || lawyerBankCode.touched) && !lawyerBankCode.valid}">
+                    {{'withdrawal2.housing.lawyer.bankCode'|translate}}  <span class="text-danger"> *</span> :
+                </label>
+                <select
+                        class="form-control"
+                        [(ngModel)]="withdrawalDto.lawyerBankCode"
+                        name="lawyerBankCode"
+                        #lawyerBankCode="ngModel"
+                        required
+                        [ngClass]="{'is-invalid': (form.submitted || lawyerBankCode.touched) && lawyerBankCode.invalid}">
+                    <option value="" disabled selected>- {{'common.defaultSelect'|translate}} -</option>
+                    <option *ngFor="let r of banks" [value]="r.code">{{ r.description }}</option>
+                </select>
+                <div *ngIf="(form.submitted || lawyerBankCode.touched) && lawyerBankCode.invalid"
+                     class="text-danger small">
+                    {{ 'common.requiredField' | translate }}
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label"
+                       [ngClass]="{'text-danger': (form.submitted || lawyerBankAccountNo.touched) && !lawyerBankAccountNo.valid}">
+                    {{'withdrawal2.housing.lawyer.bankAccountNo'|translate}}  <span class="text-danger"> *</span> :
+                </label>
+                <input
+                        type="text"
+                        class="form-control"
+                        [(ngModel)]="withdrawalDto.lawyerBankAccountNo"
+                        name="lawyerBankAccountNo"
+                        #lawyerBankAccountNo="ngModel"
+                        required
+                        [ngClass]="{'is-invalid': (form.submitted || lawyerBankAccountNo.touched) && lawyerBankAccountNo.invalid}"/>
+                <div *ngIf="(form.submitted || lawyerBankAccountNo.touched) && lawyerBankAccountNo.invalid"
+                     class="text-danger small">
+                    {{ 'common.requiredField' | translate }}
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label" [ngClass]="{'text-danger': (form.submitted || lawyerBankIdType.touched) && !lawyerBankIdType.valid}">
+                    {{'withdrawal2.housing.lawyer.bankIdType'|translate}}  <span class="text-danger"> *</span> :
+                </label>
+
+                <select
+                        class="form-select"
+                        [(ngModel)]="withdrawalDto.lawyerBankIdType"
+                        name="lawyerBankIdType"
+                        #lawyerBankIdType="ngModel"
+                        required
+                        [ngClass]="{'is-invalid': (form.submitted || lawyerBankIdType.touched) && lawyerBankIdType.invalid}">
+                    <option value="" disabled selected>- {{'common.defaultSelect'|translate}} -</option>
+                    <option *ngFor="let item of bankIDTypes" [value]="item.value">
+                        {{ item.label | translate }}
+                    </option>
+                </select>
+
+                <div *ngIf="(form.submitted || lawyerBankIdType.touched) && lawyerBankIdType.invalid" class="text-danger small">
+                    {{'common.requiredField' | translate}}
+                </div>
+            </div>
+
+            <div class="col-md-12 mb-3">
+                <label class="form-label"
+                       [ngClass]="{'text-danger': (form.submitted || lawyerBankId.touched) && !lawyerBankId.valid}">
+                    {{'withdrawal2.housing.lawyer.bankId'|translate}}  <span class="text-danger"> *</span> :
+                </label>
+                <input
+                        type="text"
+                        class="form-control"
+                        [(ngModel)]="withdrawalDto.lawyerBankId"
+                        name="lawyerBankId"
+                        #lawyerBankId="ngModel"
+                        required
+                        [ngClass]="{'is-invalid': (form.submitted || lawyerBankId.touched) && lawyerBankId.invalid}">
+                <div *ngIf="(form.submitted || lawyerBankId.touched) && lawyerBankId.invalid"
+                     class="text-danger small">
+                    {{ 'error.isRequired' | translate }}
+                </div>
+            </div>
+        }
+
+
+        @if (withdrawalDto.recipient === 'SELF') {
+            <span class="fw-bold">{{'withdrawal2.housing.selfRecipient.title'|translate}}</span>
+
+            <div class="col-md-12">
+                <label class="form-label">
+                    {{'withdrawal2.housing.selfRecipient.bankAccountName'|translate}} :
+                </label>
+                <input
+                        type="text"
+                        class="form-control"
+                        [(ngModel)]="withdrawalDto.bankAccountName"
+                        name="bankAccountName"
+                        #bankAccountName="ngModel"
+                        disabled
+                        [ngClass]="{'is-invalid': (form.submitted || bankAccountName.touched) && bankAccountName.invalid}"/>
+                <div *ngIf="(form.submitted || bankAccountName.touched) && bankAccountName.invalid" class="text-danger small">
+                    {{'common.requiredField' | translate}}
+                </div>
+            </div>
+
+            <div class="col-md-12">
+                <label class="form-label">
+                    {{'withdrawal2.housing.selfRecipient.bankAddress1'|translate}} :
+                </label>
+                <input
+                        type="text"
+                        class="form-control"
+                        [(ngModel)]="withdrawalDto.bankAddress1"
+                        name="bankAddress1"
+                        #bankAddress1="ngModel"
+                        disabled
+                        [ngClass]="{'is-invalid': (form.submitted || bankAddress1.touched) && bankAddress1.invalid}"/>
+                <div *ngIf="(form.submitted || bankAddress1.touched) && bankAddress1.invalid" class="text-danger small">
+                    {{'common.requiredField' | translate}}
+                </div>
+            </div>
+
+            <div class="col-md-12">
+                <label class="form-label" >
+                    {{'withdrawal2.housing.selfRecipient.bankAddress2'|translate}} :
+                </label>
+                <input
+                        type="text"
+                        class="form-control"
+                        [(ngModel)]="withdrawalDto.bankAddress2"
+                        name="bankAddress2"
+                        disabled
+                        #bankAddress2="ngModel"
+                        [ngClass]="{'is-invalid': (form.submitted || bankAddress2.touched) && bankAddress2.invalid}"/>
+            </div>
+
+            <div class="col-md-12">
+                <label class="form-label">
+                    {{'withdrawal2.housing.selfRecipient.bankAddress3'|translate}} :
+                </label>
+                <input
+                        type="text"
+                        class="form-control"
+                        [(ngModel)]="withdrawalDto.bankAddress3"
+                        name="bankAddress3"
+                        #bankAddress3="ngModel"
+                        disabled
+                        [ngClass]="{'is-invalid': (form.submitted || bankAddress3.touched) && bankAddress3.invalid}"/>
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">
+                    {{'withdrawal2.housing.selfRecipient.bankPostcode'|translate}} :
+                </label>
+                <input
+                        type="text"
+                        class="form-control"
+                        [(ngModel)]="withdrawalDto.bankPostcode"
+                        name="bankPostcode"
+                        #bankPostcode="ngModel"
+                        disabled
+                        [ngClass]="{'is-invalid': (form.submitted || bankPostcode.touched) && bankPostcode.invalid}"/>
+                <div *ngIf="(form.submitted || bankPostcode.touched) && bankPostcode.invalid" class="text-danger small">
+                    {{'common.requiredField' | translate}}
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label" >
+                    {{'withdrawal2.housing.selfRecipient.bankCity'|translate}} <span class="text-danger"> *</span> :
+                </label>
+                <input
+                        type="text"
+                        class="form-control"
+                        [(ngModel)]="withdrawalDto.bankCity"
+                        name="bankCity"
+                        #bankCity="ngModel"
+                        disabled
+                        [ngClass]="{'is-invalid': (form.submitted || bankCity.touched) && bankCity.invalid}"/>
+                <div *ngIf="(form.submitted || bankCity.touched) && bankCity.invalid" class="text-danger small">
+                    {{'common.requiredField' | translate}}
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label" [ngClass]="{'text-danger': (form.submitted || bankStateCode.touched) && !bankStateCode.valid}">
+                    {{'withdrawal2.housing.selfRecipient.bankStateCode'|translate}} :
+                </label>
+                <select
+                        class="form-control"
+                        [(ngModel)]="withdrawalDto.bankStateCode"
+                        name="bankStateCode"
+                        #bankStateCode="ngModel"
+                        disabled
+                        [ngClass]="{'is-invalid': (form.submitted || bankStateCode.touched) && bankStateCode.invalid}">
+                    <option value="" disabled selected>- {{'common.defaultSelect'|translate}} -</option>
+                    <option *ngFor="let r of states" [value]="r.code">{{ r.description }}</option>
+                </select>
+                <div *ngIf="(form.submitted || bankStateCode.touched) && bankStateCode.invalid" class="text-danger small">
+                    {{'common.requiredField' | translate}}
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label" >
+                    {{'withdrawal2.housing.selfRecipient.bankName'|translate}} :
+                </label>
+
+                <input
+                        type="text"
+                        class="form-control"
+                        [(ngModel)]="withdrawalDto.bankName"
+                        name="bankName"
+                        #bankName="ngModel"
+                        disabled
+                        [ngClass]="{'is-invalid': (form.submitted || bankName.touched) && bankName.invalid}"/>
+
+<!--                <select-->
+<!--                        class="form-control"-->
+<!--                        [(ngModel)]="withdrawalDto.bankBankCode"-->
+<!--                        name="bankBankCode"-->
+<!--                        #bankBankCode="ngModel"-->
+<!--                        disabled-->
+<!--                        [ngClass]="{'is-invalid': (form.submitted || bankBankCode.touched) && bankBankCode.invalid}">-->
+<!--                    <option value="" disabled selected>- {{'common.defaultSelect'|translate}} -</option>-->
+<!--                    <option *ngFor="let r of banks" [value]="r.code">{{ r.description }}</option>-->
+<!--                </select>-->
+                <div *ngIf="(form.submitted || bankName.touched) && bankName.invalid" class="text-danger small">
+                    {{'common.requiredField' | translate}}
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label" >
+                    {{'withdrawal2.housing.selfRecipient.bankBankAccountNo'|translate}} :
+                </label>
+                <input
+                        type="text"
+                        class="form-control"
+                        [(ngModel)]="withdrawalDto.bankBankAccountNo"
+                        name="bankBankAccountNo"
+                        #bankBankAccountNo="ngModel"
+                        disabled
+                        [ngClass]="{'is-invalid': (form.submitted || bankBankAccountNo.touched) && bankBankAccountNo.invalid}"/>
+                <div *ngIf="(form.submitted || bankBankAccountNo.touched) && bankBankAccountNo.invalid" class="text-danger small">
+                    {{'common.requiredField' | translate}}
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label" >
+                    {{'withdrawal2.housing.selfRecipient.bankBankIdType'|translate}} :
+                </label>
+
+                <input
+                        type="text"
+                        class="form-control"
+                        [(ngModel)]="withdrawalDto.bankBankIdType"
+                        name="bankBankIdType"
+                        #bankBankIdType="ngModel"
+                        disabled
+                        [ngClass]="{'is-invalid': (form.submitted || bankBankIdType.touched) && bankBankIdType.invalid}"/>
+
+<!--                <select-->
+<!--                        class="form-select"-->
+<!--                        [(ngModel)]="withdrawalDto.bankBankIdType"-->
+<!--                        name="bankBankIdType"-->
+<!--                        #bankBankIdType="ngModel"-->
+<!--                        disabled-->
+<!--                        (change)="onBankIdTypeChangeBank()"-->
+<!--                        [ngClass]="{'is-invalid': (form.submitted || bankBankIdType.touched) && bankBankIdType.invalid}">-->
+<!--                    <option value="" disabled selected>- {{'common.defaultSelect'|translate}} -</option>-->
+<!--                    <option *ngFor="let item of bankIDTypes" [value]="item.value">-->
+<!--                        {{ item.label | translate }}-->
+<!--                    </option>-->
+<!--                </select>-->
+                <div *ngIf="(form.submitted || bankBankIdType.touched) && bankBankIdType.invalid" class="text-danger small">
+                    {{'common.requiredField' | translate}}
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label" >
+                    {{'withdrawal2.housing.selfRecipient.bankBankId'|translate}} :
+                </label>
+                <input
+                        type="text"
+                        class="form-control"
+                        [(ngModel)]="withdrawalDto.bankBankId"
+                        name="bankBankId"
+                        #bankBankId="ngModel"
+                        disabled
+                        [ngClass]="{'is-invalid': (form.submitted || bankBankId.touched) && bankBankId.invalid}"/>
+                <div *ngIf="(form.submitted || bankBankId.touched) && bankBankId.invalid" class="text-danger small">
+                    {{'common.requiredField' | translate}}
+                </div>
+            </div>
+
+        }
+
+    </div>
+
+    <div class="col-md-12">
+        <div class="card border-0 shadow-md rounded-4 text-center py-4 px-3 mb-4" style="background: linear-gradient(135deg, #f8f9fa, #ffffff);">
+            <div class="card-body">
+                <div class="text-uppercase text-muted small letter-spacing mb-2">
+                    {{'withdrawal2.housing.totalEligibleWithdrawal'|translate}}
+                </div>
+                <h2 class="fw-bold text-primary mb-3 mt-3">
+                    {{ withdrawalDto.amount | currency:'RM ':'symbol':'1.2-2' }}
+                </h2>
+                <p class="text-secondary small mt-2">
+                    {{'withdrawal2.housing.maxMsg'|translate}}
+                </p>
+            </div>
+        </div>
+    </div>
+
+</form>

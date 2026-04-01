@@ -1,0 +1,213 @@
+<!-- Floating menu toggle for mobile -->
+<button class="floating-menu-btn d-lg-none mobile-hide" (click)="isAsideNavCollapsed = !isAsideNavCollapsed">
+    <i class="feather icon-menu"></i>
+</button>
+
+<div class="row inbox-wrapper mobile-hide">
+    <div class="col-lg-12">
+        <div class="card">
+            <div class="card-body">
+                <div class="row">
+                    <!-- Mobile Slide-in Nav -->
+                    <div
+                            class="mobile-nav-overlay d-lg-none"
+                            [class.open]="!isAsideNavCollapsed"
+                            (click)="isAsideNavCollapsed = true"
+                    ></div>
+                    <div
+                            class="mobile-aside-nav d-lg-none"
+                            [class.open]="!isAsideNavCollapsed"
+                    >
+                        <ng-container *ngTemplateOutlet="asideMenu"></ng-container>
+                    </div>
+
+                    <!-- Desktop Nav -->
+                    <div class="col-lg-3 border-end-lg d-none d-lg-block">
+                        <ng-container *ngTemplateOutlet="asideMenu"></ng-container>
+                    </div>
+
+                    <!-- Main Content -->
+                    <div class="col-lg-9">
+                        <router-outlet></router-outlet>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<ng-template #asideMenu>
+    <div class="d-flex align-items-center justify-content-center flex-column text-center py-4">
+        <div class="mb-3">
+      <span class="w-80px h-80px rounded-circle bg-primary text-white d-flex align-items-center justify-content-center fs-3">
+        {{ userInitials }}
+      </span>
+        </div>
+        <h5 class="tx-16 fw-bolder">{{ fullnameWithRank | uppercase}}</h5>
+    </div>
+
+    <ul class="nav flex-column px-3 form-label">
+        <li
+                class="nav-item mb-2"
+                [ngClass]="{'active-item': profile.isActive}"
+        >
+            <a
+                    class="nav-link custom-nav-link d-flex align-items-center text-muted"
+                    routerLink="/user-profile/profile/profile-edit"
+                    routerLinkActive="active"
+                    #profile="routerLinkActive"
+            >
+                <i class="bx bxs-user-detail fs-5 me-2"></i>
+                {{ 'userProfile.title' | translate }}
+            </a>
+        </li>
+
+        <li class="nav-item mb-2" [ngClass]="{'active-item': serviceInfo.isActive}">
+            <a
+                    class="nav-link custom-nav-link d-flex align-items-center text-muted"
+                    routerLink="/user-profile/profile/service-info"
+                    routerLinkActive="active"
+                    #serviceInfo="routerLinkActive"
+            >
+                <i class="bx bxs-user-detail fs-5 me-2"></i>
+                {{ 'userProfile.service.title' | translate }}
+            </a>
+        </li>
+
+        <li class="nav-item mb-2" [ngClass]="{'active-item': accountInfo.isActive}" >
+            <a
+                    class="nav-link custom-nav-link d-flex align-items-center text-muted"
+                    routerLink="/user-profile/profile/account-info"
+                    routerLinkActive="active"
+                    #accountInfo="routerLinkActive"
+            >
+                <i class="bx bxs-user-detail fs-5 me-2"></i>
+                {{ 'userProfile.account.title' | translate }}
+            </a>
+        </li>
+
+<!--        <li class="nav-item mb-2" [ngClass]="{'active-item': isNomineeActive()}">-->
+<!--            <a-->
+<!--                    class="nav-link custom-nav-link d-flex align-items-center text-muted"-->
+<!--                    routerLink="/user-profile/profile/nominee/list"-->
+<!--                    routerLinkActive="active"-->
+<!--                    #nominee="routerLinkActive"-->
+<!--            >-->
+<!--                <i class="feather icon-user-check fs-5 me-2"></i>-->
+<!--                {{ 'userProfile.nominee.title' | translate }}-->
+<!--            </a>-->
+<!--        </li>-->
+
+        <li class="nav-item mb-2" [ngClass]="{'active-item': emergencyContact.isActive}">
+            <a
+                    class="nav-link custom-nav-link d-flex align-items-center text-muted"
+                    routerLink="/user-profile/profile/emergency-contact-edit"
+                    routerLinkActive="active"
+                    #emergencyContact="routerLinkActive"
+            >
+                <i class="bx bx-user-pin fs-5 me-2"></i>
+                {{ 'userProfile.emergencyContact.title' | translate }}
+            </a>
+        </li>
+
+        <li class="nav-item mb-2" [ngClass]="{'active-item': bankInfo.isActive}">
+            <a
+                    class="nav-link custom-nav-link d-flex align-items-center text-muted"
+                    routerLink="/user-profile/profile/bank-info"
+                    routerLinkActive="active"
+                    #bankInfo="routerLinkActive"
+            >
+                <i class="bx bxs-bank fs-5 me-2"></i>
+                {{ 'userProfile.bankInfo.title' | translate }}
+            </a>
+        </li>
+
+        <li class="nav-item mb-2" [ngClass]="{'active-item': passwordedit.isActive}">
+            <a
+                    class="nav-link custom-nav-link d-flex align-items-center text-muted"
+                    routerLink="/user-profile/profile/password-edit"
+                    routerLinkActive="active"
+                    #passwordedit="routerLinkActive"
+            >
+                <i class="bx bx-edit-alt fs-5 me-2"></i>
+                {{ 'userProfile.password.title' | translate }}
+            </a>
+        </li>
+
+        <li class="nav-item mb-2" [ngClass]="{'active-item': securepassword.isActive}">
+            <a
+                    class="nav-link custom-nav-link d-flex align-items-center text-muted"
+                    routerLink="/user-profile/profile/secure-password-edit"
+                    routerLinkActive="active"
+                    #securepassword="routerLinkActive"
+            >
+                <i class="bx bx-edit-alt fs-5 me-2"></i>
+                {{ 'userProfile.secureWord.title' | translate }}
+            </a>
+        </li>
+    </ul>
+</ng-template>
+
+<div class="card text-center desktop-hide">
+    <div class="card-header">
+        <ul class="nav nav-tabs card-header-tabs justify-content-start">
+            <!-- Show active tab as the first visible tab -->
+            <li class="nav-item">
+                <a
+                        class="nav-link active text-primary"
+                        (click)="setActiveTab(activeTab)"
+                >
+                    {{ getTabLabel(activeTab) | translate }}
+                </a>
+            </li>
+
+            <!-- "More" dropdown for other tabs (excluding the active one) -->
+            <li class="nav-item dropdown btn-group" role="group" ngbDropdown *ngIf="tabs.length > 1">
+                <button id="btnGroupDrop" type="button" ngbDropdownToggle class="btn nav-link">
+                    {{ 'userProfile.more' | translate }}
+                </button>
+                <ul ngbDropdownMenu aria-labelledby="btnGroupDrop">
+                    <li *ngFor="let tab of tabs" [hidden]="tab.key === activeTab">
+                        <a
+                                ngbDropdownItem
+                                (click)="setActiveTab(tab.key)"
+                        >
+                            {{ tab.label | translate }}
+                        </a>
+                    </li>
+                </ul>
+            </li>
+        </ul>
+    </div>
+
+    <div class="card-body text-start">
+        <ng-container [ngSwitch]="activeTab">
+            <div *ngSwitchCase="'tab1'">
+                <app-profile-edit></app-profile-edit>
+            </div>
+            <div *ngSwitchCase="'tab2'">
+                <app-service-info></app-service-info>
+            </div>
+            <div *ngSwitchCase="'tab3'">
+                <app-account-info></app-account-info>
+            </div>
+<!--            <div *ngSwitchCase="'tab4'">-->
+<!--                <app-nominee-list></app-nominee-list>-->
+<!--            </div>-->
+            <div *ngSwitchCase="'tab5'">
+                <app-emergency-contact-edit></app-emergency-contact-edit>
+            </div>
+            <div *ngSwitchCase="'tab6'">
+                <app-bank-info></app-bank-info>
+            </div>
+            <div *ngSwitchCase="'tab7'">
+                <app-password-edit></app-password-edit>
+            </div>
+            <div *ngSwitchCase="'tab8'">
+                <app-secure-password-edit></app-secure-password-edit>
+            </div>
+        </ng-container>
+    </div>
+</div>
+
+

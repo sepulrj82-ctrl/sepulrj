@@ -1,0 +1,81 @@
+
+<div class="d-flex align-items-center justify-content-between p-3 border-bottom tx-16">
+    <div class="d-flex align-items-center">
+        <h4>{{ 'userProfile.service.title' | translate }}</h4>
+    </div>
+</div>
+
+<!--@if (!isLoading){-->
+
+    <div class="alert alert-primary" role="alert" [innerHTML]="'userProfile.service.disclaimer' | translate"></div>
+
+    <div class="p-4">
+        <div class="row">
+            <div class="col-md-4">
+                <div class="mb-4">
+                    <label class="form-label">{{ 'userProfile.service.startDate' | translate }} : </label>
+                    <div class="text-secondary">{{ (userDto?.userProfile?.sstartDate  | date:'dd/MM/yyyy') || '-' }}</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="mb-4">
+                    <label class="form-label">{{ 'userProfile.service.endDate' | translate }} : </label>
+                    <div class="text-secondary"> {{ (userDto?.userProfile?.sendDate  | date:'dd/MM/yyyy') || '-' }}</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="mb-4">
+                    <label class="form-label">{{ 'userProfile.service.militaryService' | translate }} : </label>
+                    <div class="text-secondary">{{ userDto?.userProfile?.smilitaryService || '-' | uppercase }}</div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="mb-4">
+                    <label class="form-label">{{ 'userProfile.service.rankType' | translate }} : </label>
+                    <div class="text-secondary">{{ userDto?.userProfile?.srankTypeNormalized || '-' }}</div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="mb-4">
+                    <label class="form-label">{{ 'userProfile.service.salutation' | translate }} : </label>
+                    <div class="text-secondary">{{ (userDto?.userProfile?.salutation || '-') | uppercase }}</div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="mb-4">
+                    <label class="form-label">{{ 'userProfile.service.rankCode' | translate }} : </label>
+                    <div class="text-secondary">{{ userDto?.userProfile?.srankCodeDescription || '-' | uppercase }}</div>
+                </div>
+            </div>
+
+<!--  Kol Sham asked to hide on 28/10/2025 because of status pencen salah          -->
+<!--            <div class="col-md-4">-->
+<!--                <div class="mb-4">-->
+<!--                    <label class="form-label">{{ 'userProfile.service.pension' | translate }} : </label>-->
+<!--                    <div class="text-secondary">{{ getNewPensionStatus(userDto.userProfile?.spensionStatus) | translate | uppercase }}</div>-->
+<!--                </div>-->
+<!--            </div>-->
+
+            <div class="col-md-4">
+                <div class="mb-4">
+                    <label class="form-label">{{ 'userProfile.service.serviceDuration' | translate }} : </label>
+                    <div class="text-secondary">{{ getServiceDuration(userDto?.userProfile?.sstartDate, userDto?.userProfile?.sendDate) | uppercase  }}</div>
+                </div>
+            </div>
+
+
+            <!--            <div class="col-md-4">-->
+<!--                <div class="mb-4">-->
+<!--                    <label class="form-label">{{ 'userProfile.service.serviceDuration' | translate }} : </label>-->
+<!--                    <div class="text-secondary">{{ service. || '-' | uppercase }}</div>-->
+<!--                </div>-->
+<!--            </div>-->
+        </div>
+    </div>
+
+<!--} @else {-->
+<!--    <app-spinner [start]="isLoading"></app-spinner>-->
+<!--}-->

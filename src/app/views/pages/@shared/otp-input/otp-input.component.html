@@ -1,0 +1,14 @@
+<div class="otp-input d-flex gap-2">
+    <input
+            *ngFor="let digit of otpArray; let i = index"
+            type="text"
+            class="form-control text-center otp-box"
+            maxlength="1"
+            [attr.aria-label]="'OTP Digit ' + (i + 1)"
+            [(ngModel)]="otpArray[i]"
+            (input)="onInput($event, i)"
+            (keydown)="onKeyDown($event, i)"
+            [disabled]="disabled"
+            [autofocus]="i === 0 && autofocus"
+    />
+</div>

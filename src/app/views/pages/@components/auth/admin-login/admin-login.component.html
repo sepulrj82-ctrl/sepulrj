@@ -1,0 +1,149 @@
+<div class="container">
+    <div class="row w-100 mx-0 auth-page">
+        <div class="col-md-8 col-xl-5 mx-auto">
+            <div class="card">
+                <div class="row">
+                    <div class="auth-form-wrapper px-5 py-5">
+                        <div class="d-flex justify-content-end">
+                            <div class="nav-item" ngbDropdown>
+                                <a class="nav-link" ngbDropdownToggle id="languageDropdown" role="button">
+                                    <img [src]="langService.currentLocale === 'Malay' ? 'images/flags/my.svg' : 'images/flags/uk.svg'"
+                                         class="w-20px"
+                                         [title]="'langService.currentLocale'"
+                                         [alt]="'langService.currentLocale'">
+                                </a>
+                                <div ngbDropdownMenu aria-labelledby="languageDropdown">
+                                    @for (lang of langService.languageList; track lang.code) {
+                                    <a ngbDropdownItem class="py-2 d-flex" (click)="langService.setLanguage(lang.value)">
+                                        <img src="images/flags/{{lang.flag}}.svg"
+                                   class="w-20px me-1" title="us" alt="us">
+                                    <span class="ms-2">{{ lang.label }}</span></a>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                        <div class="header">
+                            <a routerLink="/" class="nobleui-logo d-block mb-2">
+                                <img class="login-logo" src="images/logo/MyWiraLogo2.png" alt="logo">
+                            </a>
+                            <h2 class="login-title">MyWIRA</h2>
+                        </div>
+                        <div class="login-subtitle card-subtitle">LEMBAGA TABUNG ANGKATAN TENTERA</div>
+                        <h5 class="text-primary mb-1">{{ 'auth.login.admin.title' | translate }}</h5>
+                        @if (showPasswordStage) {
+                        <h6 class="text-secondary fw-normal mb-3">{{ 'auth.login.subTitle2' | translate }}</h6>
+                        } @else {
+                        <h6 class="text-secondary fw-normal mb-3">{{ 'auth.login.subTitle1' | translate }}</h6>
+                        }
+                        <form class="forms-sample">
+                            @if (showPasswordStage) {
+                            <div class="secure-word-box">
+                             <h2 style="color: gray">{{ user.secureWord }}</h2>
+                            </div>
+                             <h6 class="text-secondary fw-normal mt-1 mb-4 sub-title-cfm">{{
+                            'auth.login.detail.msgSecureWord' | translate }}</h6>
+                              <div class="form-check mb-3">
+                                 <input type="checkbox" class="form-check-input"
+                                 id="isSecureWord"
+                                 name="isSecureWord"
+                                 [(ngModel)]="isSecureWord">
+                                 <label class="form-check-label" for="isSecureWord" >
+                            {{ 'auth.login.detail.labelSecureWord' | translate}}
+                            </label>
+                         </div>
+                          <div class="mb-3">
+                              <label for="password" class="form-label"> {{
+                            'auth.login.detail.labelPassword' | translate}}</label>
+                                   <div class="input-group">
+                                       <input [type]="passwordVisible1 ? 'text' : 'password'" class="form-control"
+                                              id="password"
+                                              name="password"
+                                              placeholder="{{ 'auth.login.detail.placeholderPassword' | translate}}"
+                                              [(ngModel)]="loginRequest.password"
+                                              [disabled]="!isSecureWord">
+                                                <span class="input-group-text"
+                                                      (click)="passwordVisible1 = !passwordVisible1"
+                                                      style="cursor: pointer;">
+                                                    <i class="feather"
+                                                       [ngClass]="passwordVisible1 ? 'icon-eye-off' : 'icon-eye'"></i>
+                                                </span>
+                                   </div>
+                                   <div class="text-danger small" *ngIf="showErrorMessage">{{errorLoginMessage}}</div>
+                               </div>
+
+                                <div class="d-grid w-100">
+                                    <app-btn-spinner
+                                            [disabled]="loading.login || loginRequest.password === '' || loginRequest.password.length < 3"
+                                            type="submit"
+                                            [start]="loading.login"
+                                            [text]="loading.login ? 'Loading...' : lblLoginBtn"
+                                            (click)="adminLogin($event)"
+                                            icon="bx bx-log-in">
+                                    </app-btn-spinner>
+                                </div>
+                            }
+                            @else {
+
+                            <div class="mb-3">
+                               <label for="username" class="form-label">{{ 'auth.login.detail.labelIcNo' | translate }}</label>
+                               <div class="input-group">
+                                   <input type="text" class="form-control"
+                                          id="username"
+                                          name="username"
+                                          placeholder="{{ 'auth.login.detail.placeholderIcNo' | translate }}"
+                                          [(ngModel)]="loginRequest.username">
+                                   <span class="input-group-text" style="cursor: pointer;">
+                                   <i class="feather" [ngClass]="'icon-user'"></i>
+                                </span>
+                               </div>
+                               <div class="text-danger small" *ngIf="user.username === null">{{
+                            'auth.login.detail.errorIcNo' | translate }}</div>
+                           </div>
+
+                            <div class="d-grid w-100">
+                                <app-btn-spinner
+                                        [disabled]="loading.secureWord || loginRequest.username === ''"
+                                        type="submit"
+                                        [start]="loading.login"
+                                        [text]="loading.secureWord ? 'Loading...' : lblNextBtn"
+                                        (click)="getSecureWord()"
+                                        icon="bx bx-log-in">
+                                </app-btn-spinner>
+                            </div>
+
+                            }
+
+                            <div style="display: flex; justify-content: center" class="mb-3 mt-3">
+                                @if (showPasswordStage) {
+                                <a routerLink="/auth/forgot-password"
+                                   class="d-block mt-3 text-primary">{{
+                                'auth.login.detail.btnForgotPassword' | translate }}</a>
+                                }
+                                @if (!showPasswordStage) {
+                                <a routerLink="/auth/register" class="d-block text-secondary">
+                                {{ 'auth.login.detail.haveAccount' | translate }}
+                                <span class="text-primary">{{ 'auth.login.detail.btnRegister' | translate }}</span></a>
+                                }
+                            </div>
+
+                            @if (!showPasswordStage) {
+                            <p><span class="text-secondary">{{ 'auth.login.detail.or' | translate }}</span></p>
+
+                            <div style="display: flex; justify-content: center">
+                                <a routerLink="/auth/login" class="text-primary">
+                                    {{ 'auth.login.userLogin' | translate }}</a>
+                            </div>
+                            }
+
+                            <div *ngIf="showPasswordStage">
+                                <a class="d-block mt-3 text-secondary" (click)="back()">
+                                    <i class="feather icon-chevron-left btn-icon-prepend"></i> {{ 'auth.login.detail.btnBack' | translate }}
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

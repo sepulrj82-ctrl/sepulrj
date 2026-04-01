@@ -1,0 +1,65 @@
+td {
+  max-width: 100px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mw-color-info {
+  background-color: #27AAE1;
+  color: white;
+}
+
+.custom-btn {
+  background-color: var(--bs-secondary);
+  color: #FFFFFF;
+}
+
+.mw-color-danger {
+  background-color: #ED1F24;
+  color: white;
+}
+
+.mw-color-success {
+  background-color: #37b381;
+  color: white;
+}
+
+
+:host ::ng-deep {
+  .dropdown-z-fix {
+    position: relative !important;
+    overflow: visible !important;
+    z-index: 1000 !important; /* just enough for stacking */
+  }
+
+  .dropdown-menu {
+    position: absolute !important;
+    top: 100% !important;  /* appear below button */
+    left: 0 !important;
+    transform: none !important; /* prevent weird translation */
+    z-index: 999999 !important; /* always above all */
+  }
+
+  .dropdown-menu {
+    z-index: 200000 !important;
+  }
+
+  .sticky-action {
+    position: sticky;
+    right: 0;
+    z-index: 2;
+    background-color: #fff !important;
+    box-shadow: none;
+  }
+  thead th.sticky-action {
+    background-color: #fff !important;
+  }
+
+.text-transform-none {
+  text-transform: none !important;
+  }
+  .table-striped > tbody > tr:nth-of-type(odd) > td.sticky-action {
+    background-color: #f8f9fa !important;
+  }
+}

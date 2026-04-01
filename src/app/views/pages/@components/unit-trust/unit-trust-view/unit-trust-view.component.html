@@ -1,0 +1,36 @@
+<app-card>
+    <app-card-header>
+        <h4 class="mb-0">{{ 'unitTrust.fundDailyPrice.title' | translate }}</h4>
+    </app-card-header>
+    <app-card-content>
+        <div class="row mb-3 justify-content-between">
+            <div class="col-12 d-flex flex-column">
+                <div class="table-responsive pt-3">
+                    <table class="table table-striped">
+                        <thead>
+                        <tr>
+                            <th>{{ 'unitTrust.fundDailyPrice.fund' | translate }}</th>
+                            <th>{{ 'unitTrust.fundDailyPrice.price' | translate }} (RM)</th>
+                            <th>{{ 'unitTrust.fundDailyPrice.date' | translate }}</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+<!--                        <tr>-->
+<!--                            <td>{{ unitTrustInfo.fundName }}</td>-->
+<!--                            <td>{{ unitTrustInfo.price | number:'1.2' }}</td>-->
+<!--                            <td>{{ unitTrustInfo.priceDate | date: 'dd/MM/yyyy' }}</td>-->
+<!--                        </tr>-->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </app-card-content>
+    <app-card-footer>
+        <div class="text-end d-flex align-items-center justify-content-end">
+            <button type="button" class="btn btn-link d-flex align-items-center me-2" (click)="onBack()"><i
+                    class='bx bx-left-arrow-circle me-2 fs-5'></i> Kembali
+            </button>
+        </div>
+    </app-card-footer>
+</app-card>

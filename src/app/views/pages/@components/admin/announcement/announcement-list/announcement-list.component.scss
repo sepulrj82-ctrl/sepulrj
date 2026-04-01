@@ -1,0 +1,13 @@
+.thumbnail {
+  width: 120px;
+  height: 80px;
+  object-fit: cover;
+  margin-right: 16px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}
+
+.custom-btn {
+  background-color: var(--bs-secondary);
+  color: #FFFFFF;
+}

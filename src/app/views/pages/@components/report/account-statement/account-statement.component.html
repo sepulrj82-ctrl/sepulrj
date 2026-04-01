@@ -1,0 +1,206 @@
+<div class="bg-gray-100 p-2 text-gray-800 bg-blue-800">
+    <div class="bg-white rounded-lg shadow-lg py-2 px-2 px-lg-4">
+
+        <div class="flex flex-col items-center mb-3">
+            <h3 class="text-lg text-center mb-4 mt-4">
+                {{'report.statement.title'|translate}}<br/>
+                {{'report.statement.year'|translate}} <span class="border border-gray-400 px-2 py-1 rounded-md font-bold">{{ model.tahun }}</span>
+            </h3>
+        </div>
+
+        <div class="border-b border-gray-200 pb-4">
+            <table class="w-full">
+                <tbody>
+                <tr>
+                    <td class="fw-bold py-1 text-left">{{'report.statement.militaryNo'|translate}} : </td>
+                    <td class="py-1 text-left">{{ model.noAskar }}</td>
+                </tr>
+                <tr>
+                    <td class="fw-bold py-1 text-left">{{'report.statement.name'|translate}} :</td>
+                    <td class="py-1 text-left">{{ model.nama }}</td>
+                </tr>
+                <tr>
+                    <td class="fw-bold py-1 text-left">{{'report.statement.contributionStartDate'|translate}} :</td>
+                    <td class="py-1 text-left">{{ contributorAccount.firstContributionDate  | customDate:'dd MMMM yyyy' }}</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="table-responsive mb-5">
+            <table class="min-w-full border border-gray-300 rounded-md">
+                <thead>
+                <tr class="bg-gray-100 fw-bold">
+                    <td class="px-4 py-2 text-left border border-gray-300 ">{{'report.statement.openingBalance'|translate}}</td>
+                    <td colspan="4"
+                        class="px-4 py-2 text-center border border-gray-300 ">{{ model.obCa | number:'1.2-2' }}
+                    </td>
+                    <td colspan="2"
+                        class="px-4 py-2 text-center border border-gray-300 ">{{ model.obCk | number:'1.2-2' }}
+                    </td>
+                </tr>
+                <tr class="bg-gray-100">
+                    <th rowspan="2" class="px-4 py-2 text-left border border-gray-300">{{'report.statement.month.title'|translate}}</th>
+                    <th colspan="4" class="px-4 py-2 border border-gray-300 text-center">{{'report.statement.members'|translate}}</th>
+                    <th colspan="2" class="px-4 py-2 border border-gray-300 text-center">{{'report.statement.government'|translate}}</th>
+                </tr>
+                <tr class="bg-gray-100">
+                    <th class="px-4 py-2 border border-gray-300 text-right">{{'report.statement.contribution'|translate}}</th>
+                    <th class="px-4 py-2 text-right border border-gray-300">TCA (RM)</th>
+                    <th class="px-4 py-2 text-right border border-gray-300">{{'report.statement.withdrawal'|translate}}</th>
+                    <th class="px-4 py-2 text-right border border-gray-300">{{'report.statement.adjustment'|translate}}</th>
+                    <th class="px-4 py-2 text-right border border-gray-300">{{'report.statement.contribution'|translate}}</th>
+                    <th class="px-4 py-2 text-right border border-gray-300">{{'report.statement.adjustment'|translate}}</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr>
+                    <td class="px-4 py-2 text-left border border-gray-300 bg-gray-100 fw-bold">{{'report.statement.month.jan'|translate}}</td>
+                    <td class="px-4 py-2 text-right border border-gray-300">{{ model.janCa | number:'1.2-2' }}</td>
+                    <td class="px-4 py-2 text-right border border-gray-300">{{ model.janTca | number:'1.2-2' }}</td>
+                    <td class="px-4 py-2 text-right border border-gray-300">{{ model.janWd ? (model.janWd | number:'1.2-2') : '0.00' }}</td>
+                    <td class="px-4 py-2 text-right border border-gray-300">{{ model.janPelarasanAhli | number:'1.2-2' }}</td>
+                    <td class="px-4 py-2 text-right border border-gray-300">{{ model.janCk | number:'1.2-2' }}</td>
+                    <td class="px-4 py-2 text-right border border-gray-300">{{ model.janPelarasanKrjn | number:'1.2-2' }}</td>
+                </tr>
+                <tr>
+                    <td class="px-4 py-2 text-left border border-gray-300 bg-gray-100 fw-bold">{{'report.statement.month.feb'|translate}}</td>
+                    <td class="px-4 py-2 text-right border border-gray-300">{{ model.febCa | number:'1.2-2' }}</td>
+                    <td class="px-4 py-2 text-right border border-gray-300">{{ model.febTca | number:'1.2-2' }}</td>
+                    <td class="px-4 py-2 text-right border border-gray-300">{{ model.febWd ? (model.febWd | number:'1.2-2') : '0.00' }}</td>
+                    <td class="px-4 py-2 text-right border border-gray-300">{{ model.febPelarasanAhli | number:'1.2-2' }}</td>
+                    <td class="px-4 py-2 text-right border border-gray-300">{{ model.febCk | number:'1.2-2' }}</td>
+
+                    <td class="px-4 py-2 text-right border border-gray-300">{{ model.febPelarasanKrjn | number:'1.2-2' }}</td>
+                </tr>
+                <tr>
+                    <td class="px-4 py-2 text-left border border-gray-300 bg-gray-100 fw-bold">{{'report.statement.month.mar'|translate}}</td>
+                    <td class="px-4 py-2 text-right border border-gray-300">{{ model.marchCa | number:'1.2-2' }}</td>
+                    <td class="px-4 py-2 text-right border border-gray-300">{{ model.marchTca | number:'1.2-2' }}</td>
+                    <td class="px-4 py-2 text-right border border-gray-300">{{ model.marchWd ? (model.marchWd | number:'1.2-2') : '0.00' }}</td>
+                    <td class="px-4 py-2 text-right border border-gray-300">{{ model.marchPelarasanAhli | number:'1.2-2' }}</td>
+                    <td class="px-4 py-2 text-right border border-gray-300">{{ model.marchCk | number:'1.2-2' }}</td>
+                    <td class="px-4 py-2 text-right border border-gray-300">{{ model.marchPelarasanKrjn | number:'1.2-2' }}</td>
+                </tr>
+                <tr>
+                    <td class="px-4 py-2 text-left border border-gray-300 bg-gray-100 fw-bold">{{'report.statement.month.apr'|translate}}</td>
+                    <td class="px-4 py-2 text-right border border-gray-300">{{ model.aprCa | number:'1.2-2' }}</td>
+                    <td class="px-4 py-2 text-right border border-gray-300">{{ model.aprTca | number:'1.2-2' }}</td>
+                    <td class="px-4 py-2 text-right border border-gray-300">{{ model.aprWd ? (model.aprWd | number:'1.2-2') : '0.00' }}</td>
+                    <td class="px-4 py-2 text-right border border-gray-300">{{ model.aprPelarasanAhli | number:'1.2-2' }}</td>
+                    <td class="px-4 py-2 text-right border border-gray-300">{{ model.aprCk | number:'1.2-2' }}</td>
+
+                    <td class="px-4 py-2 text-right border border-gray-300">{{ model.aprPelarasanKrjn | number:'1.2-2' }}</td>
+                </tr>
+                <tr>
+                    <td class="px-4 py-2 text-left border border-gray-300 bg-gray-100 fw-bold">{{'report.statement.month.may'|translate}}</td>
+                    <td class="px-4 py-2 text-right border border-gray-300">{{ model.mayCa | number:'1.2-2' }}</td>
+                    <td class="px-4 py-2 text-right border border-gray-300">{{ model.mayTca | number:'1.2-2' }}</td>
+                    <td class="px-4 py-2 text-right border border-gray-300">{{ model.mayWd ? (model.mayWd | number:'1.2-2') : '0.00' }}</td>
+                    <td class="px-4 py-2 text-right border border-gray-300">{{ model.mayPelarasanAhli | number:'1.2-2' }}</td>
+                    <td class="px-4 py-2 text-right border border-gray-300">{{ model.mayCk | number:'1.2-2' }}</td>
+
+                    <td class="px-4 py-2 text-right border border-gray-300">{{ model.mayPelarasanKrjn | number:'1.2-2' }}</td>
+                </tr>
+                <tr>
+                    <td class="px-4 py-2 text-left border border-gray-300 bg-gray-100 fw-bold">{{'report.statement.month.jun'|translate}}</td>
+                    <td class="px-4 py-2 text-right border border-gray-300">{{ model.juneCa | number:'1.2-2' }}</td>
+                    <td class="px-4 py-2 text-right border border-gray-300">{{ model.juneTca | number:'1.2-2' }}</td>
+                    <td class="px-4 py-2 text-right border border-gray-300">{{ model.juneWd ? (model.juneWd | number:'1.2-2') : '0.00' }}</td>
+                    <td class="px-4 py-2 text-right border border-gray-300">{{ model.junePelarasanAhli | number:'1.2-2' }}</td>
+                    <td class="px-4 py-2 text-right border border-gray-300">{{ model.juneCk | number:'1.2-2' }}</td>
+                    <td class="px-4 py-2 text-right border border-gray-300">{{ model.junePelarasanKrjn | number:'1.2-2' }}</td>
+                </tr>
+                <tr>
+                    <td class="px-4 py-2 text-left border border-gray-300 bg-gray-100 fw-bold">{{'report.statement.month.jul'|translate}}</td>
+                    <td class="px-4 py-2 text-right border border-gray-300">{{ model.julyCa | number:'1.2-2' }}</td>
+                    <td class="px-4 py-2 text-right border border-gray-300">{{ model.julyTca | number:'1.2-2' }}</td>
+                    <td class="px-4 py-2 text-right border border-gray-300">{{ model.julyWd ? (model.julyWd | number:'1.2-2') : '0.00' }}</td>
+                    <td class="px-4 py-2 text-right border border-gray-300">{{ model.julyPelarasanAhli | number:'1.2-2' }}</td>
+                    <td class="px-4 py-2 text-right border border-gray-300">{{ model.julyCk | number:'1.2-2' }}</td>
+                    <td class="px-4 py-2 text-right border border-gray-300">{{ model.julyPelarasanKrjn | number:'1.2-2' }}</td>
+                </tr>
+                <tr>
+                    <td class="px-4 py-2 text-left border border-gray-300 bg-gray-100 fw-bold">{{'report.statement.month.aug'|translate}}</td>
+                    <td class="px-4 py-2 text-right border border-gray-300">{{ model.augCa | number:'1.2-2' }}</td>
+                    <td class="px-4 py-2 text-right border border-gray-300">{{ model.augTca | number:'1.2-2' }}</td>
+                    <td class="px-4 py-2 text-right border border-gray-300">{{ model.augWd ? (model.augWd | number:'1.2-2') : '0.00' }}</td>
+                    <td class="px-4 py-2 text-right border border-gray-300">{{ model.augPelarasanAhli | number:'1.2-2' }}</td>
+                    <td class="px-4 py-2 text-right border border-gray-300">{{ model.augCk | number:'1.2-2' }}</td>
+
+                    <td class="px-4 py-2 text-right border border-gray-300">{{ model.augPelarasanKrjn | number:'1.2-2' }}</td>
+                </tr>
+                <tr>
+                    <td class="px-4 py-2 text-left border border-gray-300 bg-gray-100 fw-bold">{{'report.statement.month.sep'|translate}}</td>
+                    <td class="px-4 py-2 text-right border border-gray-300">{{ model.septCa | number:'1.2-2' }}</td>
+                    <td class="px-4 py-2 text-right border border-gray-300">{{ model.septTca | number:'1.2-2' }}</td>
+                    <td class="px-4 py-2 text-right border border-gray-300">{{ model.septWd ? (model.septWd | number:'1.2-2') : '0.00' }}</td>
+                    <td class="px-4 py-2 text-right border border-gray-300">{{ model.septPelarasanAhli | number:'1.2-2' }}</td>
+                    <td class="px-4 py-2 text-right border border-gray-300">{{ model.septCk | number:'1.2-2' }}</td>
+
+                    <td class="px-4 py-2 text-right border border-gray-300">{{ model.septPelarasanKrjn | number:'1.2-2' }}</td>
+                </tr>
+                <tr>
+                    <td class="px-4 py-2 text-left border border-gray-300 bg-gray-100 fw-bold">{{'report.statement.month.oct'|translate}}</td>
+                    <td class="px-4 py-2 text-right border border-gray-300">{{ model.octCa | number:'1.2-2' }}</td>
+                    <td class="px-4 py-2 text-right border border-gray-300">{{ model.octTca | number:'1.2-2' }}</td>
+                    <td class="px-4 py-2 text-right border border-gray-300">{{ model.octWd ? (model.octWd | number:'1.2-2') : '0.00' }}</td>
+                    <td class="px-4 py-2 text-right border border-gray-300">{{ model.octPelarasanAhli | number:'1.2-2' }}</td>
+                    <td class="px-4 py-2 text-right border border-gray-300">{{ model.octCk | number:'1.2-2' }}</td>
+
+                    <td class="px-4 py-2 text-right border border-gray-300">{{ model.octPelarasanKrjn | number:'1.2-2' }}</td>
+                </tr>
+                <tr>
+                    <td class="px-4 py-2 text-left border border-gray-300 bg-gray-100 fw-bold">{{'report.statement.month.nov'|translate}}</td>
+                    <td class="px-4 py-2 text-right border border-gray-300">{{ model.novCa | number:'1.2-2' }}</td>
+                    <td class="px-4 py-2 text-right border border-gray-300">{{ model.novTca | number:'1.2-2' }}</td>
+                    <td class="px-4 py-2 text-right border border-gray-300">{{ model.novWd ? (model.novWd | number:'1.2-2') : '0.00' }}</td>
+                    <td class="px-4 py-2 text-right border border-gray-300">{{ model.novPelarasanAhli | number:'1.2-2' }}</td>
+                    <td class="px-4 py-2 text-right border border-gray-300">{{ model.novCk | number:'1.2-2' }}</td>
+                    <td class="px-4 py-2 text-right border border-gray-300">{{ model.novPelarasanKrjn | number:'1.2-2' }}</td>
+                </tr>
+                <tr>
+                    <td class="px-4 py-2 text-left border border-gray-300 bg-gray-100 fw-bold">{{'report.statement.month.dec'|translate}}</td>
+                    <td class="px-4 py-2 text-right border border-gray-300">{{ model.decCa | number:'1.2-2' }}</td>
+                    <td class="px-4 py-2 text-right border border-gray-300">{{ model.decTca | number:'1.2-2' }}</td>
+                    <td class="px-4 py-2 text-right border border-gray-300">{{ model.decWd ? (model.decWd | number:'1.2-2') : '0.00' }}</td>
+                    <td class="px-4 py-2 text-right border border-gray-300">{{ model.decPelarasanAhli | number:'1.2-2' }}</td>
+                    <td class="px-4 py-2 text-right border border-gray-300">{{ model.decCk | number:'1.2-2' }}</td>
+
+                    <td class="px-4 py-2 text-right border border-gray-300">{{ model.decPelarasanKrjn | number:'1.2-2' }}</td>
+                </tr>
+                <tr class="bg-gray-100 fw-bold">
+                    <td class="px-4 py-2 text-left border bg-gray-100 fw-bold">{{'report.statement.totalDividend'|translate:{year: model.tahun-1} }}</td>
+                    <td colspan="4"
+                        class="px-4 py-2 text-center border">{{ model.dividenCarumanAhli | number:'1.2-2' }}
+                    </td>
+                    <td colspan="2"
+                        class="px-4 py-2 text-center border">{{ model.dividenCarumanKerajaan ? (model.dividenCarumanKerajaan | number:'1.2-2') : '0.00' }}
+                    </td>
+                </tr>
+                <tr class="bg-gray-100 fw-bold">
+                    <td class="px-4 py-2 text-left border bg-gray-100">{{'report.statement.currentBalance'|translate:{year: model.tahun} }}</td>
+                    <td colspan="4"
+                        class="px-4 py-2 text-center border">{{ model.balanceCarumanAhli | number:'1.2-2' }}
+                    </td>
+                    <td colspan="2"
+                        class="px-4 py-2 text-center border">{{ model.balanceCarumanKerajaan | number:'1.2-2' }}
+                    </td>
+                </tr>
+                <tr class="fw-bold bg-gray-100">
+                    <td class="px-4 py-2 text-left border">{{'report.statement.account1'|translate}} (RM)</td>
+                    <td colspan="4"
+                        class="px-4 py-2 text-center border">{{ model.akaun1 | number:'1.2-2' }}
+                    </td>
+                </tr>
+                <tr class="fw-bold bg-gray-100">
+                    <td class="px-4 py-2 text-left border">{{'report.statement.account2'|translate}} (RM)</td>
+                    <td colspan="4"
+                        class="px-4 py-2 text-center border">{{ model.akaun2 | number:'1.2-2' }}
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

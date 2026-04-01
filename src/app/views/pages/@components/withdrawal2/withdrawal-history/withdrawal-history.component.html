@@ -1,0 +1,567 @@
+<!-- ===========================
+     Withdrawal List (desktop + mobile, no mobile scroll)
+     =========================== -->
+<div class="row">
+    <div class="col-12">
+        <div class="card shadow-sm border-0 rounded-3 h-100">
+            <div class="card-body px-3 px-md-4 py-4">
+
+                <!-- Title -->
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h5 class="fw-semibold text-primary mb-0">
+                        {{ 'dashboard.withdrawalSubmission' | translate }}
+                    </h5>
+                </div>
+
+                <!-- Desktop Table -->
+                <div class="table-responsive d-none d-md-block">
+                    <table class="table table-bordered table-hover align-middle small">
+                        <thead class="table-light">
+                        <tr>
+                            <th>{{ 'dashboard.refNo' | translate }}</th>
+                            <th>{{ 'dashboard.submissionDate' | translate }}</th>
+                            <th>{{ 'dashboard.withdrawalType' | translate }}</th>
+                            <th>{{ 'dashboard.totalRequest' | translate }}</th>
+                            <th>{{ 'dashboard.total' | translate }}</th>
+                            <th>{{ 'dashboard.paidDate' | translate }}</th>
+                            <th class="text-center">{{ 'dashboard.status.title' | translate }}</th>
+                            <th class="text-center">{{ 'dashboard.actionView' | translate }}</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr *ngFor="let item of withdrawalList">
+                            <td>
+                                <a
+                                        href="#"
+                                        (click)="openDetailModal(item); $event.preventDefault()"
+                                        class="fw-semibold text-primary text-decoration-none"
+                                >
+                                    {{ item.referenceNo }}
+                                </a>
+                            </td>
+                            <td>{{ item.creationTime | date:'dd MMMM yyyy':'':'ms' }}</td>
+                            <td>{{ getWithdrawalTypeString(item.withdrawalType) }}</td>
+                            <td>RM {{ item.amount ? (item.amount | number: '1.2-2') : '0.00' }}</td>
+                            <td>RM {{ (item?.withdrawalStatus == Withdrawal.WithdrawalStatusEnum.Paid || item?.withdrawalStatus == Withdrawal.WithdrawalStatusEnum.Success) && item?.withdrawalLatestHistory?.approvedAmount ? (item?.withdrawalLatestHistory?.approvedAmount | number: '1.2-2') : '-' }}</td>
+                            <td>
+                                {{
+                                    getLatestHistory(item.withdrawalHistories)?.paidDate
+                                        ? (getLatestHistory(item.withdrawalHistories)?.paidDate | date: 'dd MMM y')
+                                        : '-'
+                                }}
+                            </td>
+                            <td class="text-center">
+                  <span class="badge rounded-pill px-3 py-2" [ngClass]="getBadgeClass(item)">
+                    {{ getDisplayStatus(item) | translate }}
+                  </span>
+                            </td>
+                            <td class="text-center">
+                                <button type="button" class="btn btn-primary btn-sm rounded-pill px-3" (click)="openDetailModal(item)">
+                                    {{'common.seeMore'|translate}}
+                                </button>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+
+                    <!-- Empty State (Desktop) -->
+                    <div *ngIf="withdrawalList?.length === 0" class="text-center text-muted py-4">
+                        {{ 'common.noItem' | translate }}
+                    </div>
+                </div>
+
+                <!-- Mobile View (Cards) -->
+                <div class="d-block d-md-none">
+                    <ng-container *ngFor="let item of withdrawalList">
+                        <div class="border rounded-3 shadow-sm p-3 mb-3">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <div>
+                                    <small class="text-muted fw-semibold">{{ 'dashboard.refNo' | translate }}</small><br />
+                                    <a
+                                            href="#"
+                                            (click)="viewWithdrawal(item.id); $event.preventDefault()"
+                                            class="fw-semibold text-primary text-decoration-none"
+                                    >
+                                        {{ item.referenceNo }}
+                                    </a>
+                                </div>
+                                <span class="badge rounded-pill px-3 py-2" [ngClass]="getBadgeClass(item)">
+                  {{ getDisplayStatus(item) | translate }}
+                </span>
+                            </div>
+
+                            <div><small class="text-muted fw-semibold">{{ 'dashboard.submissionDate' | translate }}</small><br />{{ item.creationTime | date:'dd MMMM yyyy':'':'ms' }}</div>
+                            <div class="mt-2"><small class="text-muted fw-semibold">{{ 'dashboard.withdrawalType' | translate }}</small><br />{{ getWithdrawalTypeString(item.withdrawalType) }}</div>
+                            <div class="mt-2"><small class="text-muted fw-semibold">{{ 'dashboard.totalRequest' | translate }}</small><br />RM {{ item.amount ? (item.amount | number: '1.2-2') : '0.00' }}</div>
+                            <div class="mt-2"><small class="text-muted fw-semibold">{{ 'dashboard.total' | translate }}</small><br />RM {{ (item?.withdrawalStatus == Withdrawal.WithdrawalStatusEnum.Paid &&
+                                item?.withdrawalStatus == Withdrawal.WithdrawalStatusEnum.Success) && item?.withdrawalLatestHistory?.approvedAmount ? (item?.withdrawalLatestHistory?.approvedAmount | number: '1.2-2') : '-' }}</div>
+                            <div class="mt-2"><small class="text-muted fw-semibold">{{ 'dashboard.paidDate' | translate }}</small><br />{{ getLatestHistory(item.withdrawalHistories)?.paidDate ? (getLatestHistory(item.withdrawalHistories)?.paidDate | date: 'dd MMM y') : '-' }}</div>
+
+                            <div class="text-center mt-4">
+                                <button type="button" class="btn btn-primary btn-sm rounded-pill px-4" (click)="openDetailModal(item)">
+                                    {{'common.seeMore'|translate}}
+                                </button>
+                            </div>
+                        </div>
+                    </ng-container>
+
+                    <!-- Empty State (Mobile) -->
+                    <div *ngIf="withdrawalList?.length === 0" class="text-center text-muted py-4">
+                        {{ 'common.noItem' | translate }}
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<ng-template #historyDetailModal let-modal>
+    <div class="modal-header bg-primary">
+        <h5 class="modal-title fw-bold text-white">
+           {{'withdrawal2.form.history.title'|translate}}
+        </h5>
+        <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss()"></button>
+    </div>
+
+    <div class="modal-body pt-2">
+
+        <div class="card border-none mb-3">
+            <div class="card-header bg-light border mw-text rounded fw-semibold text-uppercase">
+                {{'withdrawal2.form.history.subtitle'|translate}}
+            </div>
+            <div class="card-body row g-3">
+
+                <div class="col-md-4 mb-3">
+                    <div class="form-label">{{ 'dashboard.refNo' | translate }} : </div>
+                    <div class="text-secondary text-uppercase">
+                        {{ selectedItem.referenceNo }}
+                    </div>
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <div class="form-label">{{ 'dashboard.submissionDate' | translate }} : </div>
+                    <div class="text-secondary text-uppercase">{{ selectedItem.creationTime | date:'dd MMMM yyyy':'':'ms' }}</div>
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <div class="form-label">{{ 'dashboard.withdrawalType' | translate }} : </div>
+                    <div class="text-secondary text-uppercase">{{ getWithdrawalTypeString(selectedItem.withdrawalType) }}</div>
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <div class="form-label">{{ 'dashboard.totalRequest' | translate }} : </div>
+                    <div class="text-secondary text-uppercase">RM {{ selectedItem?.withdrawalLatestHistory?.amount ? (selectedItem?.withdrawalLatestHistory?.amount | number: '1.2-2') : '0.00' }}</div>
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <div class="form-label">{{ 'dashboard.total' | translate }} : </div>
+                    <div class="text-secondary text-uppercase">RM {{ (selectedItem?.withdrawalStatus == Withdrawal.WithdrawalStatusEnum.Paid ||
+                        selectedItem?.withdrawalStatus == Withdrawal.WithdrawalStatusEnum.Success) && selectedItem?.withdrawalLatestHistory?.approvedAmount ? (selectedItem?.withdrawalLatestHistory?.approvedAmount | number: '1.2-2') : '-' }}</div>
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <div class="form-label">{{ 'dashboard.paidDate' | translate }} : </div>
+                    <div class="text-secondary text-uppercase">
+                        {{ getLatestHistory(selectedItem.withdrawalHistories)?.paidDate
+                        ? (getLatestHistory(selectedItem.withdrawalHistories)?.paidDate | date: 'dd MMM y')
+                        : '-' }}
+                    </div>
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <div class="form-label">{{ 'dashboard.status.title' | translate }} : </div>
+                    <span class="badge rounded-pill px-3 py-2"
+                          [ngClass]="getBadgeClass(selectedItem)">
+                {{ getDisplayStatus(selectedItem) | translate }}
+            </span>
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <div class="form-label">{{ 'dashboard.rejectReason' | translate }} : </div>
+                    <div>
+                        {{ getLatestHistory(selectedItem.withdrawalHistories)?.rejectDescription
+                        ? (getLatestHistory(selectedItem.withdrawalHistories)?.rejectDescription)
+                        : '-' }}
+                    </div>
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <div class="form-label">{{ 'dashboard.rejectComment' | translate }} : </div>
+                    <div>
+                        {{ getLatestHistory(selectedItem.withdrawalHistories)?.removeComment
+                        ? (getLatestHistory(selectedItem.withdrawalHistories)?.removeComment)
+                        : '-' }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- Personal Information Section -->
+        <div class="card mb-3">
+            <div class="card-header bg-light border mw-text rounded fw-semibold text-uppercase">
+                {{'withdrawal2.userProfile.title'|translate}}</div>
+            <div class="card-body row g-3">
+                <div class="col-md-4">
+                    <label class="form-label fw-bold">{{'userProfile.detail.name'|translate}} : </label>
+                    <p class="text-secondary">{{selectedItem.fullName}}</p>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-bold">{{'userProfile.detail.icNo'|translate}} : </label>
+                    <p class="text-secondary">{{selectedItem.icNo}}</p>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-bold">{{'userProfile.detail.militaryNo'|translate}} : </label>
+                    <p class="text-secondary">{{selectedItem.militaryNo}}</p>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label fw-bold">{{'userProfile.detail.phoneNo'|translate}} : </label>
+                    <p class="text-secondary">{{selectedItem.phone}}</p>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-bold">{{'userProfile.detail.email'|translate}} : </label>
+                    <p class="text-secondary">
+                        <a href="mailto:dummy@email.com" class="text-primary">{{selectedItem.email}}</a>
+                    </p>
+                </div>
+
+            </div>
+        </div>
+
+        <!--     Withdrawal Information Section -->
+        <div class="card mb-3">
+            <div class="card-header bg-light border mw-text rounded fw-semibold text-uppercase">
+                {{'withdrawal2.summary.withdrawalTitle'|translate}}</div>
+            <div class="card-body row g-3" [ngSwitch]="selectedItem?.withdrawalType">
+
+                <!-- Education Withdrawal -->
+                <ng-container *ngSwitchCase="'EDUCATION'">
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold">{{'withdrawal2.education.university'|translate}}</label>
+                        <p class="text-secondary">{{selectedItem?.universityName}}</p>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold">{{'withdrawal2.education.program'|translate}}</label>
+                        <p class="text-secondary">{{ getEducationDescription(selectedItem?.educationLevel)}}</p>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold">{{'withdrawal2.education.receiptDate'|translate}}</label>
+                        <p class="text-secondary">{{selectedItem?.receiptDate | date:'dd/MM/yyyy'}}</p>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold">{{'withdrawal2.education.receiptAmount'|translate}} (RM)</label>
+                        <p class="text-secondary">{{selectedItem?.receiptAmount | currency:'RM'}}</p>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold">{{'withdrawal2.education.totalAmount'|translate}} (RM)</label>
+                        <p class="text-secondary">{{selectedItem?.amount | currency:'RM'}}</p>
+                    </div>
+                </ng-container>
+
+                <!-- Hajj Withdrawal -->
+                <ng-container *ngSwitchCase="'HAJJ'">
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">{{'withdrawal2.hajj.offerLetterDate'|translate}}</label>
+                        <p class="text-secondary">{{selectedItem?.verifiedDate | date:'dd/MM/yyyy' || '-'}}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">{{'withdrawal2.hajj.totalAmount'|translate}}</label>
+                        <p class="text-secondary">{{selectedItem?.amount | currency:'RM'}}</p>
+                    </div>
+                </ng-container>
+
+                <!-- Housing Withdrawal -->
+                <ng-container *ngSwitchCase="'HOUSING'">
+                    <div class="row">
+
+                        <!-- GENERAL INFO (always shown) -->
+                        <div class="col-12 mb-4">
+                            <h6 class="fw-bold pb-1 mb-2">{{'withdrawal2.housing.title'|translate}}</h6>
+                            <div class="row">
+                                <div class="col-md-4 mb-3"><label class="form-label">{{'withdrawal2.housing.reason'|translate}} : </label><p class="text-secondary mb-0">{{ (selectedItem?.reason | translate) || '-' }}</p></div>
+                                <div class="col-md-4 mb-3"><label class="form-label">{{'withdrawal2.housing.recipient'|translate}} : </label><p class="text-secondary text-uppercase mb-0">{{ (selectedItem?.recipient | translate) || '-' }}</p></div>
+                                <div class="col-md-4 mb-3"><label class="form-label">{{'withdrawal2.housing.agreementDate'|translate}} : </label><p class="text-secondary mb-0">{{ selectedItem?.agreementDate | date:'dd/MM/yyyy' || '-' }}</p></div>
+                                <div class="col-md-4 mb-3"><label class="form-label">{{'withdrawal2.housing.assetPrice'|translate}} : </label><p class="text-secondary mb-0">{{ (selectedItem?.assetPrice | currency:'RM') || '-' }}</p></div>
+                                <div class="col-md-4 mb-3"><label class="form-label">{{'withdrawal2.housing.totalWithdrawalApply'|translate}} : </label><p class="text-secondary mb-0">{{ (selectedItem?.amount | currency:'RM') || '-' }}</p></div>
+                            </div>
+                        </div>
+
+                        <!-- RECIPIENT SECTIONS -->
+                        <div [ngSwitch]="selectedItem.recipient">
+
+                            <!-- SELF Section -->
+                            <div *ngSwitchCase="'SELF'" class="col-12 mb-4">
+                                <h6 class="fw-bold pb-1 mb-2">{{'withdrawal2.housing.selfRecipient.title'|translate}}</h6>
+                                <div class="row">
+                                    <div class="col-md-4 mb-3"><label class="form-label">{{'withdrawal2.housing.selfRecipient.bankAccountName'|translate}} : </label><p class="text-secondary text-uppercase mb-0">{{ selectedItem?.bankAccountName || '-' }}</p></div>
+                                    <div class="col-md-4 mb-3"><label class="form-label">{{'withdrawal2.housing.selfRecipient.bankAddress1'|translate}} : </label><p class="text-secondary text-uppercase mb-0">{{ selectedItem?.bankAddress1 || '-' }}</p></div>
+                                    <div class="col-md-4 mb-3"><label class="form-label">{{'withdrawal2.housing.selfRecipient.bankAddress2'|translate}} : </label><p class="text-secondary text-uppercase mb-0">{{ selectedItem?.bankAddress2 || '-' }}</p></div>
+                                    <div class="col-md-4 mb-3"><label class="form-label">{{'withdrawal2.housing.selfRecipient.bankAddress3'|translate}} : </label><p class="text-secondary text-uppercase mb-0">{{ selectedItem?.bankAddress3 || '-' }}</p></div>
+                                    <div class="col-md-4 mb-3"><label class="form-label">{{'withdrawal2.housing.selfRecipient.bankCity'|translate}} : </label><p class="text-secondary text-uppercase mb-0">{{ selectedItem?.bankCity || '-' }}</p></div>
+                                    <div class="col-md-4 mb-3"><label class="form-label">{{'withdrawal2.housing.selfRecipient.bankPostcode'|translate}} : </label><p class="text-secondary text-uppercase mb-0">{{ selectedItem?.bankPostcode || '-' }}</p></div>
+                                    <div class="col-md-4 mb-3"><label class="form-label">{{'withdrawal2.housing.selfRecipient.bankStateCode'|translate}} : </label>
+                                        <p class="text-secondary text-uppercase mb-0">{{ getBankStateDescription(selectedItem.bankStateCode) || '-' }}</p>
+                                    </div>
+
+                                    <div class="col-md-4 mb-3"><label class="form-label">{{'withdrawal2.housing.selfRecipient.bankBankAccountNo'|translate}} : </label><p class="text-secondary text-uppercase mb-0">{{ selectedItem?.bankBankAccountNo || '-' }}</p></div>
+                                    <div class="col-md-4 mb-3"><label class="form-label">{{'withdrawal2.housing.selfRecipient.bankName'|translate}} : </label>
+                                        <p class="text-secondary text-uppercase mb-0">{{ getBankNameDescription(selectedItem.bankBankCode) || '-' }}</p>
+                                    </div>
+
+                                    <div class="col-md-4 mb-3"><label class="form-label">{{'withdrawal2.housing.developer.bankIdType'|translate}} : </label><p class="text-secondary text-uppercase mb-0">{{ (selectedItem.bankBankIdType | translate) || '-' }}</p></div>
+                                    <div class="col-md-4 mb-3"><label class="form-label">{{'withdrawal2.housing.developer.bankId'|translate}} : </label><p class="text-secondary text-uppercase mb-0">{{ selectedItem?.bankBankId || '-' }}</p></div>
+                                </div>
+                            </div>
+
+                            <!-- DEVELOPER Section -->
+                            <div *ngSwitchCase="'DEVELOPER'" class="col-12 mb-4">
+                                <h6 class="fw-bold pb-1 mb-2">{{'withdrawal2.housing.developer.title'|translate}}</h6>
+                                <div class="row">
+                                    <div class="col-md-4 mb-3"><label class="form-label">{{'withdrawal2.housing.developer.name'|translate}} : </label><p class="text-secondary text-uppercase mb-0">{{ selectedItem?.developerName || '-' }}</p></div>
+                                    <div class="col-md-4 mb-3"><label class="form-label">{{'withdrawal2.housing.developer.address1'|translate}} : </label><p class="text-secondary text-uppercase mb-0">{{ selectedItem?.developerAddress1 || '-' }}</p></div>
+                                    <div class="col-md-4 mb-3"><label class="form-label">{{'withdrawal2.housing.developer.address2'|translate}} : </label><p class="text-secondary text-uppercase mb-0">{{ selectedItem?.developerAddress2 || '-' }}</p></div>
+                                    <div class="col-md-4 mb-3"><label class="form-label">{{'withdrawal2.housing.developer.address3'|translate}} : </label><p class="text-secondary text-uppercase mb-0">{{ selectedItem?.developerAddress3 || '-' }}</p></div>
+                                    <div class="col-md-4 mb-3"><label class="form-label">{{'withdrawal2.housing.developer.city'|translate}} : </label><p class="text-secondary text-uppercase mb-0">{{ selectedItem?.developerCity || '-' }}</p></div>
+                                    <div class="col-md-4 mb-3"><label class="form-label">{{'withdrawal2.housing.developer.postcode'|translate}} : </label><p class="text-secondary mb-0">{{ selectedItem?.developerPostcode || '-' }}</p></div>
+                                    <div class="col-md-4 mb-3"><label class="form-label">{{'withdrawal2.housing.developer.stateCode'|translate}} : </label>
+                                        <p class="text-secondary text-uppercase mb-0">{{ getBankStateDescription(selectedItem.developerStateCode)  || selectedItem?.developerStateCode || '-' }}</p>
+                                    </div>
+
+                                    <div class="col-md-4 mb-3"><label class="form-label">{{'withdrawal2.housing.developer.bankAccountNo'|translate}} : </label><p class="text-secondary text-uppercase mb-0">{{ selectedItem?.developerBankAccountNo || '-' }}</p></div>
+                                    <div class="col-md-4 mb-3"><label class="form-label">{{'withdrawal2.housing.developer.bankCode'|translate}} : </label>
+                                        <p class="text-secondary text-uppercase mb-0">{{ getBankNameDescription(selectedItem.developerBankCode)  || selectedItem?.developerBankCode || '-' }}</p>
+                                    </div>
+                                    <div class="col-md-4 mb-3"><label class="form-label">{{'withdrawal2.housing.developer.bankIdType'|translate}}: </label><p class="text-secondary text-uppercase mb-0">{{ (selectedItem?.developerBankIdType | translate) || '-' }}</p></div>
+                                    <div class="col-md-4 mb-3"><label class="form-label">{{'withdrawal2.housing.developer.bankId'|translate}} : </label><p class="text-secondary text-uppercase mb-0">{{ selectedItem?.developerBankId || '-' }}</p></div>
+
+                                    <div class="col-md-4 mb-3"><label class="form-label">{{'withdrawal2.housing.developer.email'|translate}}: </label><p class="text-secondary mb-0">{{ selectedItem?.developerEmail || '-' }}</p></div>
+                                    <div class="col-md-4 mb-3"><label class="form-label">{{'withdrawal2.housing.developer.phone'|translate}} : </label><p class="text-secondary mb-0">{{ selectedItem?.developerPhone || '-' }}</p></div>
+                                    <div class="col-md-4 mb-3"><label class="form-label">{{'withdrawal2.housing.developer.mobile'|translate}} : </label><p class="text-secondary mb-0">{{ selectedItem?.developerMobile || '-' }}</p></div>
+                                </div>
+                            </div>
+
+                            <!-- LAWYER Section -->
+                            <div *ngSwitchCase="'LAWYER'" class="col-12 mb-4">
+                                <h6 class="fw-bold pb-1 mb-2">{{'withdrawal2.housing.lawyer.title'|translate}}</h6>
+                                <div class="row">
+                                    <div class="col-md-4 mb-3"><label class="form-label">{{'withdrawal2.housing.lawyer.name'|translate}} : </label><p class="text-secondary text-uppercase mb-0">{{ selectedItem?.lawyerName || '-' }}</p></div>
+                                    <div class="col-md-4 mb-3"><label class="form-label">{{'withdrawal2.housing.lawyer.address1'|translate}} : </label><p class="text-secondary text-uppercase mb-0">{{ selectedItem?.lawyerAddress1 || '-' }}</p></div>
+                                    <div class="col-md-4 mb-3"><label class="form-label">{{'withdrawal2.housing.lawyer.address2'|translate}} : </label><p class="text-secondary text-uppercase mb-0">{{ selectedItem?.lawyerAddress2 || '-' }}</p></div>
+                                    <div class="col-md-4 mb-3"><label class="form-label">{{'withdrawal2.housing.lawyer.address3'|translate}} : </label><p class="text-secondary text-uppercase mb-0">{{ selectedItem?.lawyerAddress3 || '-' }}</p></div>
+                                    <div class="col-md-4 mb-3"><label class="form-label">{{'withdrawal2.housing.lawyer.city'|translate}} : </label><p class="text-secondary text-uppercase mb-0">{{ selectedItem?.lawyerCity || '-' }}</p></div>
+                                    <div class="col-md-4 mb-3"><label class="form-label">{{'withdrawal2.housing.lawyer.postcode'|translate}} : </label><p class="text-secondary text-uppercase mb-0">{{ selectedItem?.lawyerPostcode || '-' }}</p></div>
+                                    <div class="col-md-4 mb-3"><label class="form-label">{{'withdrawal2.housing.lawyer.stateCode'|translate}} : </label>
+                                        <p class="text-secondary text-uppercase mb-0">{{ getBankStateDescription(selectedItem.lawyerStateCode) || selectedItem?.lawyerStateCode || '-' }}</p>
+                                    </div>
+                                    <div class="col-md-4 mb-3"><label class="form-label">{{'withdrawal2.housing.lawyer.bankIdType'|translate}} : </label><p class="text-secondary text-uppercase mb-0">{{ (selectedItem?.lawyerBankIdType | translate) || '-' }}</p></div>
+                                    <div class="col-md-4 mb-3"><label class="form-label">{{'withdrawal2.housing.lawyer.bankId'|translate}} : </label><p class="text-secondary text-uppercase mb-0">{{ selectedItem?.lawyerBankId || '-' }}</p></div>
+                                    <div class="col-md-4 mb-3"><label class="form-label">{{'withdrawal2.housing.lawyer.bankAccountNo'|translate}} : </label><p class="text-secondary text-uppercase mb-0">{{ selectedItem?.lawyerBankAccountNo || '-' }}</p></div>
+                                    <div class="col-md-4 mb-3"><label class="form-label">{{'withdrawal2.housing.lawyer.bankCode'|translate}} : </label>
+                                        <p class="text-secondary text-uppercase mb-0">{{ getBankNameDescription(selectedItem.lawyerBankCode) || selectedItem?.lawyerBankCode || '-' }}</p>
+                                    </div>
+                                    <div class="col-md-4 mb-3"><label class="form-label">{{'withdrawal2.housing.lawyer.email'|translate}} : </label><p class="text-secondary mb-0">{{ selectedItem?.lawyerEmail || '-' }}</p></div>
+                                    <div class="col-md-4 mb-3"><label class="form-label">{{'withdrawal2.housing.lawyer.phone'|translate}} : </label><p class="text-secondary mb-0">{{ selectedItem?.lawyerPhone || '-' }}</p></div>
+                                    <div class="col-md-4 mb-3"><label class="form-label">{{'withdrawal2.housing.lawyer.mobile'|translate}} : </label><p class="text-secondary mb-0">{{ selectedItem?.lawyerMobile || '-' }}</p></div>
+                                </div>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </ng-container>
+
+                <!-- Voluntary Withdrawal -->
+                <ng-container *ngSwitchCase="'VOLUNTARY'">
+                    <div class="col-md-12">
+                        <label class="form-label fw-bold">{{'withdrawal2.voluntary.totalWithdrawalApply'|translate}} : </label>
+                        <p class="text-secondary">{{selectedItem?.amount | currency:'RM'}}</p>
+                    </div>
+
+                    <div class="col-md-12">
+                        <label class="form-label fw-bold">{{'withdrawal2.voluntary.voluntaryContribution.title'|translate}} : </label>
+                        <p class="text-secondary">{{selectedItem?.stoppage ? 'Berhenti Mencarum' : 'Terus Mencarum'}}</p>
+                    </div>
+
+                    <div class="col-md-12">
+                        <label class="form-label fw-bold">{{'withdrawal2.voluntary.voluntaryAccount.title'|translate}} : </label>
+                        <p class="text-secondary">{{selectedItem?.closure ? 'Tutup Akaun' : 'Buka Akaun'}}</p>
+                    </div>
+                </ng-container>
+
+                <!-- Program Withdrawal -->
+                <ng-container *ngSwitchCase="'PROGRAM'">
+                    <div class="col-md-12">
+                        <label class="form-label fw-bold">{{'withdrawal2.program.title'|translate}} : </label>
+                        <p class="text-secondary">{{selectedItem?.programName}}</p>
+                    </div>
+                    <div class="col-md-12">
+                        <label class="form-label fw-bold">{{'withdrawal2.program.totalWithdrawalApply'|translate}} : </label>
+                        <p class="text-secondary">{{selectedItem?.amount | currency:'RM'}}</p>
+                    </div>
+                </ng-container>
+
+                <!-- Fifty Year Withdrawal -->
+                <ng-container *ngSwitchCase="'FIFTY_YEAR'">
+                    <div class="col-md-12">
+                        <label class="form-label fw-bold">{{'withdrawal2.fiftyYear.totalWithdrawalApply'|translate}} : </label>
+                        <p class="text-secondary">{{selectedItem?.amount | currency:'RM'}}</p>
+                    </div>
+                </ng-container>
+
+                <!-- End of Service (EOS) Withdrawal -->
+                <ng-container *ngSwitchCase="'EOS'">
+                    <div class="col-md-12">
+                        <label class="form-label fw-bold">{{'withdrawal2.eos.totalWithdrawalApply'|translate}} : </label>
+                        <p class="text-secondary">{{selectedItem?.amount | currency:'RM'}}</p>
+                    </div>
+                </ng-container>
+
+                <!-- Disability Withdrawal -->
+                <ng-container *ngSwitchCase="'DISABILITY'">
+                    <div class="col-md-12">
+                        <label class="form-label fw-bold">{{'withdrawal2.disability.totalWithdrawalApply'|translate}} : </label>
+                        <p class="text-secondary">{{selectedItem?.amount | currency:'RM'}}</p>
+                    </div>
+                </ng-container>
+
+                <!-- Dormant Withdrawal -->
+                <ng-container *ngSwitchCase="'DORMANT'">
+                    <div class="col-md-12">
+                        <label class="form-label fw-bold">{{'withdrawal2.dormant.totalWithdrawalApply'|translate}} : </label>
+                        <p class="text-secondary">{{selectedItem?.amount | currency:'RM'}}</p>
+                    </div>
+                </ng-container>
+
+            </div>
+        </div>
+
+        <!-- Banking Information Section -->
+        <div class="card mb-3">
+            <div class="card-header bg-light border mw-text rounded fw-semibold text-uppercase">
+                {{'withdrawal2.userProfile.bankTitle'|translate}}</div>
+            <div class="card-body row g-3">
+                <div class="col-md-4">
+                    <label class="form-label fw-bold">{{'userProfile.bankInfo.detail.bankAccountName' | translate }} : </label>
+                    <p class="text-secondary text-uppercase">{{selectedItem.bankAccountName}}</p>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-bold">{{'userProfile.bankInfo.detail.bankAccountNo' | translate }} : </label>
+                    <p class="text-secondary">{{selectedItem.bankAccountNo}}</p>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label fw-bold">{{ 'userProfile.bankInfo.detail.bankName' | translate }} : </label>
+                    <p class="text-secondary text-uppercase">{{ selectedItem.bankName}}</p>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label fw-bold">{{'userProfile.bankInfo.detail.idType' | translate }} : </label>
+                    <p class="text-secondary text-uppercase">{{ selectedItem.bankIdType | translate}}</p>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label fw-bold">{{'userProfile.bankInfo.detail.bankId' | translate }} : </label>
+                    <p class="text-secondary">
+                      {{selectedItem.bankIdNo}}
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Uploaded Documents Section -->
+        <div class="card mb-4 shadow-sm border-light">
+            <div class="card-header bg-light border mw-text rounded fw-semibold text-uppercase">
+                {{'withdrawal2.document.title'|translate}}
+            </div>
+
+            <div class="card-body px-2 py-3">
+                <div
+                        *ngFor="let doc of selectedItem?.withdrawalAttachments | keyvalue"
+                        class="border rounded-3 p-3 mb-3 bg-light-subtle"
+                >
+                    <div class="d-flex justify-content-between align-items-start flex-wrap">
+                        <div class="me-2">
+                            <div class="fw-semibold text-dark small mb-1">
+                                {{ doc.value.documentCode }} - {{ doc.value.documentTitle }}
+                            </div>
+                            <a *ngIf="!isKiosk"
+                               [href]="doc.value.url"
+                               target="_blank"
+                               rel="noopener noreferrer"
+                               class="text-primary small text-break">
+                                {{ 'withdrawal2.document.clickToView' | translate }}
+                            </a>
+
+                            <a *ngIf="isKiosk"
+                               href="#"
+                               (click)="openDocument(doc.value.url, $event)"
+                               class="text-primary small text-break">
+                                {{ 'withdrawal2.document.clickToView' | translate }}
+                            </a>
+
+                        </div>
+
+                        <span class="badge bg-success rounded-pill mt-2 mt-md-0">
+                          {{'withdrawal2.document.uploaded'|translate}}
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+    </div>
+
+    <div class="modal-footer border-top-0">
+        <button class="btn btn-warning rounded-pill px-4" (click)="modal.close()">
+            {{ 'common.btnBack' | translate }}
+        </button>
+
+        <app-btn-spinner
+                *ngIf="!isWithdrawalDisabled()"
+                btnClass="btn btn-primary rounded-pill w-100"
+                type="button"
+                text="{{'common.btnReApply' | translate }}"
+                [start]="isReapplying"
+                (click)="reapplyWithdrawal(modal)">
+        </app-btn-spinner>
+    </div>
+
+    <div *ngIf="previewUrl" class="doc-overlay" (click)="closeDocPreview()">
+        <div class="doc-dialog" (click)="$event.stopPropagation()">
+
+            <div class="doc-header d-flex justify-content-between align-items-center">
+                <span class="fw-semibold">Previu</span>
+
+                <button type="button"
+                        class="doc-close"
+                        title="Tutup"
+                        (click)="closeDocPreview()">
+                    ✕
+                </button>
+            </div>
+
+            <div class="doc-body">
+                <!-- PDF -->
+                <pdf-viewer
+                        *ngIf="isPreviewPdf"
+                        [src]="previewUrl"
+                        [render-text]="true"
+                        [original-size]="false"
+                        [show-all]="true"
+                        style="width:100%;height:100%;display:block;">
+                </pdf-viewer>
+
+                <!-- Image -->
+                <img *ngIf="!isPreviewPdf"
+                     [src]="previewUrl"
+                     class="doc-img"
+                     alt="Preview" />
+            </div>
+
+        </div>
+    </div>
+</ng-template>

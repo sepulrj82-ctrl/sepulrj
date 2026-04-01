@@ -1,0 +1,203 @@
+<div class="d-flex justify-content-between align-items-center grid-margin flex-nowrap">
+    <h4 class="mb-0">e-Janji Temu </h4>
+    <div class="text-end d-flex align-items-center justify-content-end">
+
+    </div>
+</div>
+
+<app-card>
+    <app-card-content>
+        <div class="row mt-3 justify-content-between">
+            <div class="col-12 d-flex flex-column mb-2">
+                <!-- Filter Section -->
+                <div class="mb-3">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <label class="form-label">{{'admin.faq.list.btnSearchText'|translate}}</label>
+                            <input type="text" class="form-control"
+                                   placeholder="No Tentera / Nama"
+                                   [(ngModel)]="filterSearch" (keyup.enter)="onSearch()">
+                        </div>
+                        <!-- Start Date Filter -->
+                        <div class="col-md-4">
+                            <label class="me-2 label-width">{{ 'inquiry.startDate' | translate }}:</label>
+                            <div class="input-group flex-grow-1">
+                                <input type="date" class="form-control" [(ngModel)]="filterStartDate"/>
+                            </div>
+                        </div>
+
+                        <!-- End Date Filter -->
+                        <div class="col-md-4">
+                            <label class="me-2 label-width">{{ 'inquiry.endDate' | translate }}:</label>
+                            <div class="input-group flex-grow-1">
+                                <input type="date" class="form-control" [(ngModel)]="filterEndDate"/>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 d-flex justify-content-end">
+                <button type="button" class="btn btn-link d-flex align-items-center me-2" (click)="onReset()"><i
+                        class='bx bx-reset me-2 fs-5'></i> {{'admin.contributor.list.btnResetText'|translate}}
+                </button>
+                <app-btn-spinner type="submit" [start]="isLoading"
+                                 text="{{'admin.contributor.list.btnSearchText'|translate}}" icon="bx bx-search-alt-2"
+                                 (click)="onSearch()">
+                </app-btn-spinner>
+                <!-- Export Dropdown Group -->
+                <div class="btn-group" role="group" ngbDropdown>
+                    <button type="button"
+                            class="btn custom-btn text-white dropdown-toggle rounded-pill py-2 ms-2"
+                            ngbDropdownToggle>
+                        <i class="feather icon-download me-1"></i> {{ 'common.btnExport' | translate }}
+                    </button>
+                    <div ngbDropdownMenu>
+                        <a class="dropdown-item" href="#" (click)="exportExcel(); $event.preventDefault()">
+                            <i class="bx bx-file me-2"></i> {{ 'common.btnExportExcel' | translate }}
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </app-card-content>
+</app-card>
+
+<app-card>
+    <app-card-content>
+        <div class="p-4">
+
+            <div class="row mb-3 justify-content-between">
+                <div class="col-md-12 d-flex align-items-center justify-content-end">
+                    <label class="me-2">{{'admin.faq.list.lblItemPerPage'|translate}}:</label>
+                    <select class="form-select w-auto" [(ngModel)]="pageSize" (change)="onPageSizeChange()">
+                        <option *ngFor="let size of pageSizes" [value]="size">{{ size }}</option>
+                    </select>
+                </div>
+                <div class="col-12 d-flex flex-column">
+                    <div class="table-responsive" *ngIf="!isLoading">
+                        <table class="table table-striped">
+                            <thead>
+                            <tr>
+                                <th style="max-width: 80px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">#</th>
+                                <th style="max-width: 150px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer;"
+                                    (click)="sortBy('appointmentNo')">
+                                    No Rujukan
+                                    <i *ngIf="sortColumn === 'appointmentNo'"
+                                       [class]="sortDirection === 'ASC' ? 'bx bx-chevron-up' : 'bx bx-chevron-down'">
+                                    </i>
+                                </th>
+                                <th style="max-width: 180px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer;"
+                                    (click)="sortBy('creationTime')">
+                                    Tarikh
+                                    <i *ngIf="sortColumn === 'creationTime'"
+                                       [class]="sortDirection === 'ASC' ? 'bx bx-chevron-up' : 'bx bx-chevron-down'">
+                                    </i>
+                                </th>
+                                <th style="max-width: 120px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">No Tentera</th>
+                                <th style="max-width: 200px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Nama</th>
+                                <th style="max-width: 200px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Kategori</th>
+                                <th style="max-width: 150px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Tarikh Temu Janji</th>
+                                <th style="max-width: 150px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Masa</th>
+                                <th style="max-width: 200px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Tempat</th>
+                                <th style="max-width: 150px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Status</th>
+                                <th class="text-center sticky-action" style="max-width: 120px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Tindakan</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr *ngFor="let data of page?.content; let i = index">
+                                <td style="max-width: 80px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                                    {{ (currentPage - 1) * pageSize + i + 1 }}
+                                </td>
+                                <td style="max-width: 150px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"
+                                    [title]="data.appointmentNo">
+                                    {{ data.appointmentNo }}
+                                </td>
+                                <td style="max-width: 180px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"
+                                    [title]="data.creationTime | date:'dd/MM/yyyy HH:mm:ss'">
+                                    {{ data.creationTime | date:'dd/MM/yyyy HH:mm:ss'}}
+                                </td>
+                                <td style="max-width: 120px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"
+                                    [title]="data.fromUser?.userProfile?.militaryNo">
+                                    {{ data.fromUser?.userProfile?.militaryNo }}
+                                </td>
+                                <td style="max-width: 200px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"
+                                    [title]="data.fromUser?.userProfile?.fullName">
+                                    {{ data.fromUser?.userProfile?.fullName }}
+                                </td>
+                                <td style="max-width: 200px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"
+                                    [title]="langService.currentLocale === 'Malay' ? data?.pointOfInterest?.descriptionMs : data?.pointOfInterest?.descriptionEn">
+                                    @if (langService.currentLocale === 'Malay') {
+                                        {{ data?.pointOfInterest?.descriptionMs }}
+                                    }
+                                    @else {
+                                        {{ data?.pointOfInterest?.descriptionEn }}
+                                    }
+                                </td>
+                                <td style="max-width: 150px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"
+                                    [title]="data.appointmentDate | date: 'dd/MM/yyyy'">
+                                    {{ data.appointmentDate | date: 'dd/MM/yyyy' }}
+                                </td>
+                                <td style="max-width: 150px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"
+                                    [title]="data.eappointmentTimeslotDto?.startTime + ' - ' + data.eappointmentTimeslotDto?.endTime">
+                                    {{ data.eappointmentTimeslotDto?.startTime }} - {{ data.eappointmentTimeslotDto?.endTime }}
+                                </td>
+                                <td style="max-width: 200px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"
+                                    [title]="data.eappointmentTimeslotDto?.eappointmentLocation?.name">
+                                    {{ data.eappointmentTimeslotDto?.eappointmentLocation?.name }}
+                                </td>
+                                <td style="max-width: 150px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                                    <ng-container [ngSwitch]="data?.status">
+                                        <span *ngSwitchCase="EAppointmentDto?.StatusEnum?.Rejected"
+                                              class="badge rounded-pill bg-danger px-2 text-uppercase">Ditolak</span>
+
+                                        <span *ngSwitchCase="EAppointmentDto?.StatusEnum?.Cancelled"
+                                              class="badge rounded-pill bg-danger px-2 text-uppercase">Dibatalkan</span>
+
+                                        <span *ngSwitchCase="EAppointmentDto?.StatusEnum?.Confirmed"
+                                              class="badge rounded-pill bg-success px-2 text-uppercase">Disahkan</span>
+
+                                        <span *ngSwitchCase="EAppointmentDto?.StatusEnum?.Pending"
+                                              class="badge rounded-pill bg-warning px-2 text-uppercase">Dalam Proses</span>
+
+                                        <span *ngSwitchCase="EAppointmentDto?.StatusEnum?.Completed"
+                                              class="badge rounded-pill bg-info px-2 text-uppercase">Hadir</span>
+
+                                        <span *ngSwitchCase="EAppointmentDto?.StatusEnum?.NoShow"
+                                              class="badge rounded-pill bg-danger px-2 text-uppercase">Tidak Hadir</span>
+                                    </ng-container>
+                                </td>
+                                <td class="text-center sticky-action" style="max-width: 120px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                                    <div class="btn-group" role="group">
+                                        <button class="btn btn-sm btn-primary"
+                                                title="View"
+                                                (click)="view(data); $event.preventDefault()">
+                                            <i class="feather icon-eye"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="mt-3">
+                        <ngb-pagination
+                                class="d-flex justify-content-end pagination-rounded"
+                                [collectionSize]="page?.totalElements"
+                                [(page)]="currentPage"
+                                [boundaryLinks]="true"
+                                [pageSize]="page?.size"
+                                [maxSize]="3"
+                                [rotate]="true"
+                                (pageChange)="getPage()">
+                        </ngb-pagination>
+                    </div>
+
+                    @if (isLoading) {
+                    <app-spinner [start]="isLoading"></app-spinner>
+                    }
+                </div>
+            </div>
+        </div>
+
+    </app-card-content>
+</app-card>

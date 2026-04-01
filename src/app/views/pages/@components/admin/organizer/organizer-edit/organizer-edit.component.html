@@ -1,0 +1,90 @@
+<div class="d-flex justify-content-between align-items-center flex-wrap grid-margin">
+    <h4 class="mb-3 mb-md-0">
+        {{ isEditMode ? ('admin.organizer.edit.titleEdit' | translate) : ('admin.organizer.edit.titleCreate' | translate) }}
+    </h4>
+</div>
+
+<app-card>
+    <app-card-content>
+
+        <!-- Loading Spinner -->
+        <div *ngIf="isLoading" class="d-flex justify-content-center py-5">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+        </div>
+
+        <!-- Form -->
+        <form *ngIf="!isLoading" #form="ngForm" (ngSubmit)="onSubmit(form)">
+
+            <!-- Name Field -->
+            <div class="mb-3">
+                <label class="form-label">
+                    {{ 'admin.organizer.edit.lblName' | translate }}:
+                    <span class="text-danger">*</span>
+                </label>
+                <input
+                        type="text"
+                        class="form-control"
+                        [(ngModel)]="organizerDto.name"
+                        name="name"
+                        #nameInput="ngModel"
+                        required>
+
+                <!-- Validation error -->
+                <div *ngIf="nameInput.invalid && nameInput.touched" class="text-danger mt-1">
+                    <small>{{'admin.organizer.edit.errorName' | translate }}</small>
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">
+                    {{'admin.organizer.edit.sequence' | translate }}<span class="text-danger">*</span>
+                    <small class="text-muted">{{'admin.organizer.edit.elnSequence' | translate }}</small>
+                </label>
+                <input type="number"
+                       class="form-control"
+                       [(ngModel)]="organizerDto.sequence"
+                       name="sequence"
+                       required
+                       min="1"
+                       #sequence="ngModel"
+                       [ngClass]="{'is-invalid': (form.submitted || sequence.touched) && sequence.invalid}"
+                       [placeholder]="'admin.organizer.edit.placeHolderSeq' | translate ">
+                <div *ngIf="(form.submitted || sequence.touched) && sequence.invalid" class="text-danger small">
+
+                    <small>{{'admin.organizer.edit.errorSequence' | translate }}</small>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <div class="form-check form-switch">
+                    <input class="form-check-input"
+                           type="checkbox"
+                           id="showField"
+                           [(ngModel)]="organizerDto.showField"
+                           name="showField">
+                    <label class="form-check-label" for="showField">
+                        {{'admin.organizer.edit.elnShowField' | translate }}
+                    </label>
+                </div>
+            </div>
+
+            <!-- Buttons -->
+            <app-card-footer>
+                <div class="text-end d-flex align-items-center justify-content-center gap-2">
+                    <app-btn-process type="button"
+                                     [btnClass]="'btn-light'"
+                                     [text]="'common.btnBack' | translate"
+                                     (click)="onBack()">
+                    </app-btn-process>
+                    <app-btn-process type="submit"
+                                     [start]="isSubmitting"
+                                     [text]="'admin.organizer.edit.btnSave' | translate"
+                                     icon="bx bx-edit"
+                                     (click)="onSubmit(form)">
+                    </app-btn-process>
+                </div>
+            </app-card-footer>
+        </form>
+    </app-card-content>
+</app-card>

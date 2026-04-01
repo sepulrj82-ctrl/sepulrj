@@ -1,0 +1,337 @@
+<div class="d-flex justify-content-between align-items-center flex-wrap grid-margin">
+    <div class="d-flex justify-content-between align-items-center gap-3">
+        <h4 class="mb-3 mb-md-0">{{ 'admin.broadcast.title' | translate }}</h4>
+    </div>
+</div>
+
+<form #form="ngForm" (ngSubmit)="onSaveDraft(form)">
+    <app-card [isLoading]="isLoading">
+        <app-card-header>
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="row text-center text-md-start">
+                        <div class="col-12 col-md-4 d-flex align-items-center justify-content-center justify-content-md-start gap-2 mb-2">
+                            <label class="form-label mb-0 me-2">
+                                <span class="fw-bold">{{ 'admin.announcement.detail.status' | translate }}:</span>
+                            </label>
+                            <span class="badge rounded-pill bg-{{ getBroadcastStatus(broadcastDto?.status)}}">
+                                {{ broadcastDto?.status }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </app-card-header>
+        <app-card-content>
+            <div class="row" *ngIf="broadcastDto">
+
+                <div class="col-md-12 mb-3">
+                    <label class="form-label col-form-label">
+                        {{ 'admin.broadcast.field.broadcastType' | translate }}:
+                    </label>
+
+                    <div class="form-check">
+                        <input
+                                type="checkbox"
+                                class="form-check-input"
+                                id="broadcastTypeCheckbox"
+                                [(ngModel)]="isPopup"
+                                name="broadcastTypeCheckbox"
+                                (change)="onBroadcastTypeChange()"
+                                [disabled]="isDisabled()"
+                        />
+
+                        <label class="form-check-label" for="broadcastTypeCheckbox">
+                            {{ 'admin.broadcast.broadcastType.popup' | translate }}
+                        </label>
+                    </div>
+                </div>
+
+                <div class="col-12 mb-3">
+                    <div class="form-check">
+                        <input type="checkbox"
+                               class="form-check-input"
+                               id="publishNow"
+                               [(ngModel)]="broadcastDto.publishNow"
+                               name="publishNow"
+                               [disabled]="isDisabled()"
+                               (change)="onPublishNowChange()">
+                        <label class="form-check-label" for="publishNow">
+                            {{ 'admin.broadcast.field.publishNow' | translate }}
+                        </label>
+                    </div>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label class="form-label col-form-label">
+                        {{ 'admin.broadcast.field.publishDate' | translate }} <span class="text-danger">*</span>:
+                    </label>
+
+                    <input type="date"
+                           class="form-control"
+                           name="publishDate"
+                           [(ngModel)]="broadcastDto.publishDate"
+                           [ngModel]="broadcastDto.publishDate | date:'yyyy-MM-dd'"
+                           required
+                           #publishDate="ngModel"
+                           [min]="minPublishDate"
+                           [disabled]="isDisabled() || broadcastDto.publishNow"
+                           [ngClass]="{'is-invalid': (form.submitted || publishDate.touched) && publishDate.invalid}">
+                    <div *ngIf="(form.submitted || publishDate.touched) && publishDate.invalid" class="text-danger small">
+                        {{ 'common.isRequired' | translate }}
+                    </div>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label class="form-label col-form-label">
+                        {{ 'admin.broadcast.field.publishTime' | translate }} <span class="text-danger">*</span>:
+                    </label>
+
+                    <input type="time"
+                           class="form-control"
+                           name="publishTime"
+                           [(ngModel)]="broadcastDto.publishTime"
+                           required
+                           #publishTime="ngModel"
+                           [min]="broadcastDto.publishDate === minPublishDate ? minPublishTime : null"
+                           [disabled]="isDisabled() || broadcastDto.publishNow"
+                           [ngClass]="{'is-invalid': (form.submitted || publishTime.touched) && publishTime.invalid}">
+                    <div *ngIf="(form.submitted || publishTime.touched) && publishTime.invalid" class="text-danger small">
+                        {{ 'common.isRequired' | translate }}
+                    </div>
+                </div>
+
+
+                <div class="col-md-6 mb-3">
+                    <label class="form-label col-form-label">
+                        {{ 'admin.broadcast.field.expiryDate' | translate }} <span class="text-danger">*</span>:
+                    </label>
+                    <input type="date"
+                           class="form-control"
+                           name="expiredDate"
+                           [(ngModel)]="broadcastDto.expiredDate"
+                           [ngModel]="broadcastDto.expiredDate | date:'yyyy-MM-dd'"
+                           required
+                           #expiredDate="ngModel"
+                           [min]="broadcastDto.publishDate || minPublishDate"
+                           [disabled]="isDisabled()"
+                           [ngClass]="{'is-invalid': (form.submitted || expiredDate.touched) && expiredDate.invalid}">
+                    <div *ngIf="(form.submitted || expiredDate.touched) && expiredDate.invalid" class="text-danger small">
+                        {{ 'common.isRequired' | translate }}
+                    </div>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label class="form-label col-form-label">
+                        {{ 'admin.broadcast.field.endTime' | translate }} <span class="text-danger">*</span>:
+                    </label>
+                    <input type="time"
+                           class="form-control"
+                           name="endTime"
+                           [(ngModel)]="broadcastDto.expiredTime"
+                           required
+                           #expiredTime="ngModel"
+                           [min]="broadcastDto.expiredDate === minPublishDate ? minPublishTime : null"
+                           [disabled]="isDisabled()"
+                           [ngClass]="{'is-invalid': (form.submitted || expiredTime.touched) && expiredTime.invalid}">
+                    <div *ngIf="(form.submitted || expiredTime.touched) && expiredTime.invalid" class="text-danger small">
+                        {{ 'common.isRequired' | translate }}
+                    </div>
+                </div>
+
+
+                <div class="col-md-12 mb-3">
+                    <label class="form-label col-form-label">
+                        {{ 'admin.broadcast.field.title' | translate }} <span class="text-danger">*</span>:
+                    </label>
+                    <input class="form-control" name="title"
+                           [(ngModel)]="broadcastDto.title"
+                           required #title="ngModel"
+                           [disabled]="isDisabled()"
+                           [ngClass]="{'is-invalid': (form.submitted || title.touched) && title.invalid}"/>
+                    <div *ngIf="(form.submitted || title.touched) && title.invalid" class="text-danger small">
+                        {{ 'common.isRequired' | translate }}
+                    </div>
+                </div>
+
+                <div class="col-md-12 mb-3">
+                    <label class="form-label col-form-label">
+                        {{ 'admin.broadcast.field.content' | translate }} <span class="text-danger">*</span>:
+                    </label>
+                    <angular-editor id="content"
+                                    [(ngModel)]="broadcastDto.content"
+                                    [config]="editorConfig"
+                                    [ngModelOptions]="{standalone: true}"
+                                    #content="ngModel"
+                                    [disabled]="isDisabled()"
+                                    [ngClass]="{'is-invalid': (form.submitted || content.touched) && content.invalid}">
+                    </angular-editor>
+                    <div *ngIf="(form.submitted || content.touched) && content.invalid" class="text-danger small">
+                        {{ 'common.isRequired' | translate }}
+                    </div>
+                </div>
+
+                <div class="col-md-12 mb-3">
+                    <label class="form-label col-form-label">
+                        {{ 'admin.broadcast.field.bannerImage' | translate }}:
+                    </label>
+                    <app-file-upload2
+                            [disabled]="isDisabled()"
+                            [existingEntry]="existingFilesBannerImage"
+                            (uploadedEvt)="getUploadResultBannerImage($event)">
+
+                    </app-file-upload2>
+                </div>
+
+                <div *ngIf="broadcastDto.broadcastType === BroadcastDto.BroadcastTypeEnum.Popup">
+                    <div class="col-md-12 mb-3">
+                        <label class="form-label col-form-label">
+                            {{ 'admin.broadcast.field.popupImage' | translate }}:
+                        </label>
+                        <app-file-upload2
+                                [disabled]="isDisabled()"
+                                [existingEntry]="existingFilesPopupImage"
+                                (uploadedEvt)="getUploadResultPopupImage($event)">
+                        </app-file-upload2>
+                    </div>
+
+                    <div class="col-md-12 mb-3">
+                        <label class="form-label col-form-label">
+                            {{ 'admin.broadcast.field.popupImageLink' | translate }}
+                        </label>
+                        <input class="form-control" name="popupImageLink"
+                               [(ngModel)]="broadcastDto.popupImageLink"
+                               #popupImageLink="ngModel"
+                               [disabled]="isDisabled()"
+                               [ngClass]="{'is-invalid': (form.submitted || popupImageLink.touched) && popupImageLink.invalid}"/>
+                    </div>
+                </div>
+
+                <div class="col-md-12 mb-3">
+                    <label class="form-label col-form-label">
+                        {{ 'admin.broadcast.field.audienceGroup' | translate }} <span class="text-danger">*</span>:
+                    </label>
+                    <select
+                            class="form-select"
+                            [(ngModel)]="broadcastDto.audienceGroup"
+                            name="audienceGroup"
+                            required
+                            #audienceGroup="ngModel"
+                            [disabled]="isDisabled()"
+                            [ngClass]="{ 'is-invalid': (form.submitted || audienceGroup.touched) && audienceGroup.invalid }"
+                    >
+                        <option value="">{{ 'common.dropdownDefault' | translate }}</option>
+                        <option [value]="Broadcast.AudienceGroupEnum.All">
+                            {{ "admin.broadcast.audienceGroup.all" | translate }}
+                        </option>
+                        <option [value]="Broadcast.AudienceGroupEnum.SelectContributor">
+                            {{ "admin.broadcast.audienceGroup.selectContributor" | translate }}
+                        </option>
+                    </select>
+                    <div *ngIf="audienceGroup.invalid && (form.submitted || audienceGroup.touched)" class="text-danger small">
+                        {{ 'error.isSelected' | translate }}
+                    </div>
+                </div>
+
+                <div *ngIf="broadcastDto?.audienceGroup == Broadcast.AudienceGroupEnum.SelectContributor">
+                    <div class="col-md-12 mb-3">
+                        <div *ngIf="!isDisabled()" class="d-flex justify-content-end mb-2">
+                            <button type="button"
+                                    class="btn btn-primary rounded-pill d-flex align-items-center"
+                                    (click)="openAddContributorModal()">
+                                <i class="bx bx-user-plus me-2 fs-5"></i>
+                                {{ 'admin.broadcast.action.configureContributor' | translate }}
+                            </button>
+                        </div>
+
+
+                        <div class="d-flex gap-2 flex-wrap">
+                            <span class="badge rounded-pill bg-primary">
+                                {{ 'common.gender' | translate }}: {{ broadcastDto?.gender || ('common.all' | translate) }}
+                            </span>
+                            <span class="badge rounded-pill bg-success">
+                                {{ 'common.religion' | translate }}: {{ broadcastDto?.religion || ('common.all' | translate) }}
+                            </span>
+                            <span class="badge rounded-pill bg-info">
+                                {{ 'common.militaryService' | translate }}: {{ broadcastDto?.militaryService || ('common.all' | translate) }}
+                            </span>
+                        </div>
+
+
+                        @if (this.broadcastDto?.specificUsers){
+                        <div class="table-responsive pt-3">
+                            <table class="table table-striped">
+                                <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>{{ 'user.militaryNo' | translate }}</th>
+                                        <th>{{ 'user.name' | translate }}</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody>
+                                    <tr *ngFor="let data of selectedContributorList; let i = index">
+                                        <td>{{ i + 1 }}</td>
+                                        <td>{{ data.userProfile.militaryNo }}</td>
+                                        <td>{{ data.userProfile.fullName }}</td>
+                                    </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        }
+
+                    </div>
+                </div>
+
+            </div>
+        </app-card-content>
+
+        <app-card-footer>
+            <div class="text-end d-flex align-items-center justify-content-center gap-2">
+                <app-btn-process type="button"
+                                 [btnClass]="'btn-light'"
+                                 [text]="'common.btnBack' | translate"
+                                 (click)="onBack()">
+                </app-btn-process>
+
+                <app-btn-process *ngIf="broadcastDto?.status == null || broadcastDto?.status == Broadcast.StatusEnum.Drafted"
+                                 type="submit"
+                                 [start]="isSubmitting"
+                                 [btnClass]="'btn-primary'"
+                                 [text]="'common.btnPublish' | translate"
+                                 [icon]="'bx bx-edit'"
+                                 (click)="openPreviewModal(form)">
+                </app-btn-process>
+            </div>
+        </app-card-footer>
+    </app-card>
+</form>
+
+
+
+<ng-template #previewModal let-modal>
+    <div class="modal-header">
+        <h5 class="modal-title"> {{ broadcastDto?.title }}</h5>
+        <button type="button" class="btn-close" (click)="modal.dismiss()"></button>
+    </div>
+
+    <div class="modal-body">
+        <div *ngIf="broadcastDto?.bannerImage" class="text-center mb-4 w-100">
+            <img [src]="broadcastDto.bannerImage"
+                 class="img-fluid rounded shadow-sm"
+                 style="width: 100%; max-height: 400px; object-fit: fill;">
+        </div>
+
+        <div class="border rounded p-3"
+             [innerHTML]="broadcastDto?.content"
+             style="min-height: 120px;">
+        </div>
+
+    </div>
+
+    <div class="modal-footer d-flex justify-content-end gap-2">
+        <button class="btn btn-light rounded-pill" (click)="modal.dismiss()">{{ 'common.close' | translate }}</button>
+        <button class="btn btn-primary rounded-pill" (click)="confirmPublish(modal)">
+            {{ 'admin.broadcast.action.submitAndPublish' | translate }}
+        </button>
+    </div>
+</ng-template>

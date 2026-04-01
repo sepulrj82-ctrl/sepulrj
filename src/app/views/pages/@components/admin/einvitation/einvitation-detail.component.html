@@ -1,0 +1,544 @@
+<div class="d-flex justify-content-between align-items-center flex-wrap grid-margin">
+    <div class="d-flex justify-content-between align-items-center gap-3">
+        <h4 class="mb-3 mb-md-0">{{ "admin.einvitation.detail.title" | translate }}</h4>
+    </div>
+    <div class="d-flex align-items-center">
+        <a href="#" class="btn btn-secondary btn-sm btn-rounded" routerLink="/admin/einvitation"
+           (click)="$event.preventDefault()">
+            <i class="bx bx-arrow-back me-2"></i>
+            {{ "admin.einvitation.detail.btnBack" | translate }}
+        </a>
+    </div>
+</div>
+
+<div *ngIf="loading" class="text-center py-5">
+    <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">{{ "common.loading" | translate }}</span>
+    </div>
+    <p class="mt-2">{{ "admin.einvitation.detail.loading" | translate }}</p>
+</div>
+
+<div *ngIf="error && !loading" class="alert alert-danger alert-dismissible fade show" role="alert">
+    <i class="bx bx-error-circle me-2"></i>{{ error }}
+    <button type="button" class="btn-close" (click)="error = null"></button>
+</div>
+
+<div *ngIf="invitation && !loading">
+    <!-- Basic Information -->
+    <app-card class="mb-4">
+        <app-card-header>
+            <h5 class="mb-0">{{ "admin.einvitation.detail.basicInfo" | translate }}</h5>
+        </app-card-header>
+        <app-card-content>
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label class="form-label text-muted small fw-bold">{{ "admin.einvitation.detail.id" | translate }}</label>
+                    <p class="fw-500">{{ invitation.id }}</p>
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <label class="form-label text-muted small fw-bold">{{ "admin.einvitation.detail.referenceNo" | translate }}</label>
+                    <p class="fw-500">{{ invitation.referenceNo }}</p>
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <label class="form-label text-muted small fw-bold">{{ "admin.einvitation.detail.status" | translate }}</label>
+                    <p>
+            <span class="badge rounded-pill" [ngClass]="getStatusBadgeClass(invitation.status)">
+              {{ getStatusLabel(invitation.status) }}
+            </span>
+                    </p>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label text-muted small fw-bold">{{ "admin.einvitation.detail.creationTime" | translate }}</label>
+                    <p class="fw-500">{{ invitation.creationTime | date:'dd/MM/yyyy HH:mm' }}</p>
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <label class="form-label text-muted small fw-bold">{{ "admin.einvitation.detail.programType" | translate }}</label>
+                    <p class="fw-500">{{ invitation.programType || "-" }}</p>
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <label class="form-label text-muted small fw-bold">{{ "admin.einvitation.detail.fileUrl" | translate }}</label>
+                    <p class="fw-500">
+                        <a *ngIf="invitation.fileUrl" [href]="invitation.fileUrl" target="_blank">
+                            <i class="bx bx-link-external me-2"></i>{{ "admin.einvitation.detail.viewFile" | translate }}
+                        </a>
+                        <span *ngIf="!invitation.fileUrl" class="text-muted">-</span>
+                    </p>
+                </div>
+
+            </div>
+
+            <div class="row">
+
+
+                <div class="col-md-4 mb-3">
+                    <label class="form-label text-muted small fw-bold">{{ "admin.einvitation.detail.eventName" | translate }}</label>
+                    <ng-container *ngIf="isApprover1Editable(); else eventNameText">
+                        <input type="text" class="form-control" [(ngModel)]="invitation.eventName"/>
+                    </ng-container>
+                    <ng-template #eventNameText>
+                        <p class="fw-500">{{ invitation.eventName || "-" }}</p>
+                    </ng-template>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label text-muted small fw-bold">{{ "admin.einvitation.detail.venue" | translate }}</label>
+                    <ng-container *ngIf="isApprover1Editable(); else venueText">
+                        <input type="text" class="form-control" [(ngModel)]="invitation.venue"/>
+                    </ng-container>
+                    <ng-template #venueText>
+                        <p class="fw-500">{{ invitation.venue || "-" }}</p>
+                    </ng-template>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label text-muted small fw-bold">{{ "admin.einvitation.detail.numberOfAttendance" | translate }}</label>
+                    <ng-container *ngIf="isApprover1Editable(); else numberOfAttendanceText">
+                        <input type="number" class="form-control" [(ngModel)]="invitation.numberOfAttendance"/>
+                    </ng-container>
+                    <ng-template #numberOfAttendanceText>
+                        <p class="fw-500">{{ (invitation.numberOfAttendance || "-")  | number }}</p>
+                    </ng-template>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label text-muted small fw-bold">{{ "admin.einvitation.detail.startDateTime" | translate }}</label>
+                    <ng-container *ngIf="isApprover1Editable(); else startDateText">
+                        <input type="datetime-local" class="form-control" [(ngModel)]="startDateInput"/>
+                    </ng-container>
+                    <ng-template #startDateText>
+                        <p class="fw-500">{{ invitation.startDate | date:'dd/MM/yyyy HH:mm' }}</p>
+                    </ng-template>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label text-muted small fw-bold">{{ "admin.einvitation.detail.endDateTime" | translate }}</label>
+                    <ng-container *ngIf="isApprover1Editable(); else endDateText">
+                        <input type="datetime-local" class="form-control" [(ngModel)]="endDateInput"/>
+                    </ng-container>
+                    <ng-template #endDateText>
+                        <p class="fw-500">{{ invitation.endDate | date:'dd/MM/yyyy HH:mm' }}</p>
+                    </ng-template>
+                </div>
+                <div class="col-md-4 mb-3"></div>
+
+                <div class="col-md-4 mb-3">
+                    <label class="form-label text-muted small fw-bold">{{ "admin.einvitation.detail.organizer" | translate }}</label>
+                    <ng-container *ngIf="isApprover1Editable(); else organizerText">
+                        <select class="form-control" [(ngModel)]="invitation.organizer.id"
+                                (ngModelChange)="onOrganizerChange($event)">
+                            <option [ngValue]="undefined">{{ "admin.einvitation.detail.selOrganizer" | translate }}</option>
+                            <option *ngFor="let org of organizers" [ngValue]="org.id">
+                                {{ org.name }}
+                            </option>
+                        </select>
+                    </ng-container>
+                    <ng-template #organizerText>
+                        <p class="fw-500">{{ invitation?.organizer?.name || "-" }} {{ isLainLain ? " - " : "" }} {{ customOrganizerName }}</p>
+                    </ng-template>
+                </div>
+
+                @if (isApprover1Editable() && isLainLain) {
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label text-muted small fw-bold"></label>
+                        <input
+                                [disabled]="invitation.status != EInvitation.StatusEnum.PendingApprover1"
+                                type="text"
+                                class="form-control"
+                                [(ngModel)]="customOrganizerName"
+                                [placeholder]="'admin.einvitation.detail.otherPlaceHolder' | translate "
+                        />
+                    </div>
+
+                }
+
+                <div class="col-md-12 mb-3">
+                    <label class="form-label text-muted small fw-bold">{{ "admin.einvitation.detail.audiences" | translate }}</label>
+                    <ng-container *ngIf="isApprover1Editable(); else audiencesText">
+                        <div class="d-flex flex-wrap gap-3">
+                            <div class="form-check" *ngFor="let audience of availableAudiences">
+                                <input
+                                        class="form-check-input"
+                                        type="checkbox"
+                                        [id]="'audience-' + audience.value"
+                                        [checked]="isAudienceSelected(audience.value)"
+                                        (change)="toggleAudience(audience.value)">
+                                <label class="form-check-label" [for]="'audience-' + audience.value">
+                                    {{ audience.label }}
+                                </label>
+                            </div>
+                        </div>
+                    </ng-container>
+                    <ng-template #audiencesText>
+                        <p class="fw-500"><span
+                                *ngIf="getAudiencesArray().length > 0">{{ getAudiencesArray().join(', ') }}</span><span
+                                *ngIf="getAudiencesArray().length === 0" class="text-muted">-</span></p>
+                    </ng-template>
+                </div>
+            </div>
+        </app-card-content>
+    </app-card>
+
+    <!-- Letter Information -->
+    <app-card class="mb-4"
+              *ngIf="invitation.status === 'PENDING_APPROVER_1' || invitation.status === 'PENDING_APPROVER_2' || invitation.referenceNo || invitation.letterFileUrl">
+        <app-card-header>
+            <h5 class="mb-0">{{ "admin.einvitation.detail.letterInfo" | translate }}</h5>
+        </app-card-header>
+        <app-card-content>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label text-muted small fw-bold">{{ "admin.einvitation.detail.letterReferenceNo" | translate }}</label>
+                    @if (invitation.letterFileUrl) {
+                        <p class="fw-500">{{ invitation.referenceNo || "-" }}</p>
+                    } @else {
+                        <p class="fw-500 text-muted">-</p>
+                    }
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label text-muted small fw-bold">{{ "admin.einvitation.detail.letterFileUrl" | translate }}</label>
+                    <p class="fw-500">
+                        <a *ngIf="invitation.letterFileUrl" [href]="invitation.letterFileUrl" target="_blank">
+                            <i class="bx bx-link-external me-2"></i>{{ "admin.einvitation.detail.viewLetterFile" | translate }}
+                        </a>
+                        <span *ngIf="!invitation.letterFileUrl" class="text-muted">-</span>
+                    </p>
+                </div>
+            </div>
+        </app-card-content>
+    </app-card>
+
+    <!-- Requester Information -->
+    <app-card class="mb-4">
+        <app-card-header>
+            <h5 class="mb-0">{{ "admin.einvitation.detail.participantInfo" | translate }}</h5>
+        </app-card-header>
+        <app-card-content>
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label class="form-label text-muted small fw-bold">{{ "admin.einvitation.detail.name" | translate }}</label>
+                    <p class="fw-500">{{ invitation.name || "-" }}</p>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label text-muted small fw-bold">{{ "admin.einvitation.detail.militaryNo" | translate }}</label>
+                    <p class="fw-500">{{ invitation.militaryNo || "-" }}</p>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label text-muted small fw-bold">{{ "admin.einvitation.detail.nricNo" | translate }}</label>
+                    <p class="fw-500">{{ invitation.nricNo || "-" }}</p>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label text-muted small fw-bold">{{ "admin.einvitation.detail.rank" | translate }}</label>
+                    <p class="fw-500">{{ invitation.rank || "-" }}</p>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label text-muted small fw-bold">{{ "admin.einvitation.detail.position" | translate }}</label>
+                    <p class="fw-500">{{ invitation.position || "-" }}</p>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label text-muted small fw-bold">{{ "admin.einvitation.detail.salutation" | translate }}</label>
+                    <p class="fw-500">{{ invitation.salutation || "-" }}</p>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <div>
+                        <label class="form-label text-muted small fw-bold">{{"admin.einvitation.detail.position" | translate }}</label>
+                        <p class="fw-500">{{ invitation.position || "-" }}</p>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label text-muted small fw-bold">{{ "admin.einvitation.detail.email" | translate }}</label>
+                    <p class="fw-500">
+                        <a *ngIf="invitation.email" [href]="'mailto:' + invitation.email">{{ invitation.email }}</a>
+                        <span *ngIf="!invitation.email" class="text-muted">-</span>
+                    </p>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label text-muted small fw-bold">{{ "admin.einvitation.detail.phoneNo" | translate }}</label>
+                    <p class="fw-500">
+                        <a *ngIf="invitation.phoneNo" [href]="'tel:' + invitation.phoneNo">{{ invitation.phoneNo }}</a>
+                        <span *ngIf="!invitation.phoneNo" class="text-muted">-</span>
+                    </p>
+                </div>
+            </div>
+        </app-card-content>
+    </app-card>
+
+    <!-- Action Log -->
+    <app-card class="mb-4">
+        <app-card-header>
+            <h5 class="mb-0">{{ "admin.einvitation.detail.logTindakan" | translate }}</h5>
+        </app-card-header>
+        <app-card-content>
+            <div *ngIf="auditLoading" class="text-center py-4">
+                <div class="spinner-border spinner-border-sm text-primary" role="status">
+                    <span class="visually-hidden">{{ "common.loading" | translate }}</span>
+                </div>
+                <p class="mt-2 small">{{ "admin.einvitation.detail.loadingAudit" | translate }}</p>
+            </div>
+
+            <div *ngIf="auditError && !auditLoading" class="alert alert-warning mb-0">
+                <i class="bx bx-alert-circle me-2"></i>{{ auditError }}
+            </div>
+
+            <div *ngIf="!auditLoading && audits.length > 0" class="table-responsive">
+                <table class="table table-sm table-hover mb-0">
+                    <thead>
+                    <tr>
+                        <th scope="col">{{ "admin.einvitation.detail.auditDateTime" | translate }}</th>
+                        <th scope="col">{{ "admin.einvitation.detail.auditAction" | translate }}</th>
+                        <th scope="col">{{ "admin.einvitation.detail.auditApproverLevel" | translate }}</th>
+                        <th scope="col">{{ "admin.einvitation.detail.auditApproverName" | translate }}</th>
+                        <th scope="col">{{ "admin.einvitation.detail.auditNote" | translate }}</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr *ngFor="let audit of audits">
+                        <td class="small">{{ audit.actionTime | date:'dd/MM/yyyy HH:mm' }}</td>
+                        <td class="small">
+                            <span class="badge"
+                                  [ngClass]="getAuditActionBadgeClass(audit.action)">{{ getAuditActionLabel(audit.action) }}</span>
+                        </td>
+                        <td class="small">{{ getAuditApproverLevel(audit.approverLevel) }}</td>
+                        <td class="small">{{ audit.approverName || "-" }}</td>
+                        <td class="small">{{ audit.note || "-" }}</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div *ngIf="!auditLoading && audits.length === 0 && !auditError" class="alert alert-info text-center mb-0">
+                <i class="bx bx-info-circle me-2"></i>{{ "admin.einvitation.detail.noAudit" | translate }}
+            </div>
+        </app-card-content>
+    </app-card>
+
+    <!-- Actions -->
+    <app-card>
+        <app-card-content>
+            <!-- Update Success/Error Messages -->
+            <div *ngIf="updateSuccess" class="alert alert-success alert-dismissible fade show mb-3" role="alert">
+                <i class="bx bx-check-circle me-2"></i>{{ "admin.einvitation.detail.updateSuccess" | translate }}
+                <button type="button" class="btn-close" (click)="updateSuccess = false"></button>
+            </div>
+            <div *ngIf="regenerateSuccess" class="alert alert-success alert-dismissible fade show mb-3" role="alert">
+                <i class="bx bx-check-circle me-2"></i>Surat telah dijana
+                <button type="button" class="btn-close" (click)="regenerateSuccess = false"></button>
+            </div>
+            <div *ngIf="updateError" class="alert alert-danger alert-dismissible fade show mb-3" role="alert">
+                <i class="bx bx-error-circle me-2"></i>{{ updateError }}
+                <button type="button" class="btn-close" (click)="updateError = null"></button>
+            </div>
+
+            <div class="row">
+                <div class="col-md-12 text-center">
+                    <!-- Approver 1 Actions -->
+                    <div *ngIf="invitation.status === 'PENDING_APPROVER_1'"
+                         class="d-flex justify-content-center gap-2 flex-wrap">
+                        <div [ngbTooltip]="'admin.einvitation.detail.tooltipUpdate' | translate">
+                            <app-btn-spinner
+                                    [start]="loading"
+                                    [text]="'admin.einvitation.detail.btnUpdate' | translate"
+                                    icon="bx bx-save"
+                                    iconPosition="start"
+                                    [btnClass]="'btn-primary'"
+                                    (click)="updateInvitation()">
+                            </app-btn-spinner>
+                        </div>
+
+                        <div [ngbTooltip]="'Jana semula surat jemputan'">
+                            <app-btn-spinner
+                                    [start]="loading"
+                                    [text]=" isLetterGenerated() ? 'Jana Semula Surat' : 'Jana Surat'"
+                                    icon="bx bx-refresh"
+                                    iconPosition="start"
+                                    [btnClass]="'btn-info'"
+                                    (click)="regenerateLetter()">
+                            </app-btn-spinner>
+                        </div>
+                        <div [ngbTooltip]="'admin.einvitation.detail.tooltipApprove1' | translate">
+                            <app-btn-spinner
+                                    [start]="loading"
+                                    [text]="'admin.einvitation.detail.btnReceive' | translate"
+                                    icon="bx bx-check"
+                                    iconPosition="start"
+                                    [btnClass]="'btn-success'"
+                                    (click)="approve1()">
+                            </app-btn-spinner>
+                        </div>
+                    </div>
+
+                    <!-- Approver 2 Actions -->
+                    <div *ngIf="invitation.status === 'PENDING_APPROVER_2'"
+                         class="d-flex  justify-content-center gap-2 flex-wrap">
+                        <div [ngbTooltip]="'Jana semula surat jemputan'" *ngIf="invitation.status === 'PENDING_APPROVER_1'">
+                            <app-btn-spinner
+                                    [start]="loading"
+                                    [text]=" isLetterGenerated()?  'Jana Semula Surat' : 'Jana Surat'"
+                                    icon="bx bx-refresh"
+                                    iconPosition="start"
+                                    [btnClass]="'btn-info'"
+                                    (click)="regenerateLetter()">
+                            </app-btn-spinner>
+                        </div>
+                        <div [ngbTooltip]="'admin.einvitation.detail.tooltipReschedule' | translate">
+                            <app-btn-spinner
+                                    [start]="loading"
+                                    [text]="'admin.einvitation.detail.btnReschedule' | translate"
+                                    icon="bx bx-calendar"
+                                    iconPosition="start"
+                                    [btnClass]="'btn-warning'"
+                                    (click)="reschedule()">
+                            </app-btn-spinner>
+                        </div>
+                        <div [ngbTooltip]="'admin.einvitation.detail.tooltipCancel' | translate">
+                            <app-btn-spinner
+                                    [start]="loading"
+                                    [text]="'admin.einvitation.detail.btnCancel' | translate"
+                                    icon="bx bx-x-circle"
+                                    iconPosition="start"
+                                    [btnClass]="'btn-danger'"
+                                    (click)="cancel1()">
+                            </app-btn-spinner>
+                        </div>
+
+                        <div [ngbTooltip]="'admin.einvitation.detail.tooltipReject' | translate">
+                            <app-btn-spinner
+                                    [start]="loading"
+                                    [text]="'admin.einvitation.detail.btnReject' | translate"
+                                    icon="bx bx-x"
+                                    iconPosition="start"
+                                    [btnClass]="'btn-danger'"
+                                    (click)="reject2()">
+                            </app-btn-spinner>
+                        </div>
+                        <div [ngbTooltip]="'admin.einvitation.detail.tooltipApprove2' | translate">
+                            <app-btn-spinner
+                                    [start]="loading"
+                                    [text]="'admin.einvitation.detail.btnApprove' | translate"
+                                    icon="bx bx-check"
+                                    iconPosition="start"
+                                    [disabled]="!isLetterGenerated()"
+                                    [btnClass]="'btn-success'"
+                                    (click)="approve2()">
+                            </app-btn-spinner>
+                        </div>
+                    </div>
+
+                    <!-- Approved - Show Cancel Option -->
+                    <div *ngIf="invitation.status === 'APPROVED'" class="d-flex justify-content-center gap-2 flex-wrap">
+                        <div [ngbTooltip]="'admin.einvitation.detail.tooltipCancel' | translate">
+                            <app-btn-spinner
+                                    [start]="loading"
+                                    [text]="'admin.einvitation.detail.btnCancel' | translate"
+                                    icon="bx bx-x-circle"
+                                    iconPosition="start"
+                                    [btnClass]="'btn-danger'"
+                                    (click)="cancel()">
+                            </app-btn-spinner>
+                        </div>
+                    </div>
+
+                    <!-- No Actions Available -->
+                    <div *ngIf="invitation.status === 'REJECTED'"
+                         class="alert alert-info">
+                        <i class="bx bx-info-circle me-2"></i>{{ "admin.einvitation.detail.noActionsAvailable" | translate }}
+                    </div>
+
+                    <p class="small text-muted mt-2">
+                        {{ "admin.einvitation.detail.actionNote" | translate }}
+                    </p>
+                </div>
+            </div>
+        </app-card-content>
+    </app-card>
+</div>
+
+<!-- Action Modal -->
+<ng-template #actionModal>
+    <div class="modal-header">
+        <h5 class="modal-title">
+            <i *ngIf="actionType === 'approve1' || actionType === 'approve2'" class="bx bx-check text-success me-2"></i>
+            <i *ngIf="actionType === 'reject1' || actionType === 'reject2'" class="bx bx-x text-danger me-2"></i>
+            <i *ngIf="actionType === 'reschedule'" class="bx bx-calendar text-warning me-2"></i>
+            <i *ngIf="actionType === 'cancel' || actionType === 'cancel1'" class="bx bx-x-circle text-danger me-2"></i>
+            {{
+                actionType === 'approve1'
+                    ? ('admin.einvitation.detail.receiveTitle' | translate)
+                    : actionType === 'approve2'
+                        ? ('admin.einvitation.detail.approveTitle' | translate)
+                        : actionType === 'reject1' || actionType === 'reject2'
+                            ? ('admin.einvitation.detail.rejectTitle' | translate)
+                            : actionType === 'reschedule'
+                                ? ('admin.einvitation.detail.rescheduleTitle' | translate)
+                                : actionType === 'cancel' || actionType === 'cancel1'
+                                    ? ('admin.einvitation.detail.cancelTitle' | translate)
+                                    : ''
+            }}
+        </h5>
+        <button type="button" class="btn-close" (click)="closeModal()" [disabled]="actionLoading"></button>
+    </div>
+    <div class="modal-body">
+        <div *ngIf="actionError" class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bx bx-error-circle me-2"></i>{{ actionError }}
+            <button type="button" class="btn-close" (click)="actionError = null" [disabled]="actionLoading"></button>
+        </div>
+
+        <div *ngIf="actionSuccess" class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bx bx-check-circle me-2"></i>{{ "admin.einvitation.detail.actionSuccess" | translate }}
+        </div>
+
+        <div *ngIf="!actionSuccess" class="mb-3">
+            <label for="actionNote" class="form-label">
+                {{
+                    actionType === 'reschedule'
+                        ? ('admin.einvitation.detail.rescheduleNote' | translate)
+                        : actionType === 'cancel' || actionType === 'cancel1'
+                            ? ('admin.einvitation.detail.cancelNote' | translate)
+                            : ('admin.einvitation.detail.catatan' | translate)
+                }}
+                <span class="text-danger">*</span>
+            </label>
+            <textarea
+                    class="form-control"
+                    id="actionNote"
+                    [(ngModel)]="actionNote"
+                    rows="5"
+                    [placeholder]="'admin.einvitation.detail.catatanPlaceholder' | translate"
+                    [disabled]="actionLoading"
+                    required>
+      </textarea>
+            <small class="text-muted d-block mt-2">
+                {{ "admin.einvitation.detail.catatanHint" | translate }}
+            </small>
+        </div>
+    </div>
+    <div class="modal-footer" *ngIf="!actionSuccess">
+        <button type="button" class="btn btn-secondary btn-rounded" (click)="closeModal()" [disabled]="actionLoading">
+            {{ "common.close" | translate }}
+        </button>
+        <app-btn-spinner
+                [start]="actionLoading"
+                [text]="
+        actionType === 'approve1'
+          ? ('admin.einvitation.detail.btnReceive' | translate)
+          : actionType === 'approve2'
+          ? ('admin.einvitation.detail.btnApprove' | translate)
+          : actionType === 'reject1' || actionType === 'reject2'
+          ? ('admin.einvitation.detail.btnReject' | translate)
+          : actionType === 'reschedule'
+          ? ('admin.einvitation.detail.btnReschedule' | translate)
+          : actionType === 'cancel' || actionType === 'cancel1'
+          ? ('admin.einvitation.detail.btnCancel' | translate)
+          : ''
+      "
+                [btnClass]="
+        actionType === 'approve1' || actionType === 'approve2'
+          ? 'btn-success'
+          : actionType === 'reject1' || actionType === 'reject2' || actionType === 'cancel' || actionType === 'cancel1'
+          ? 'btn-danger'
+          : 'btn-warning'
+      "
+                [disabled]="!actionNote.trim()"
+                (click)="submitAction()">
+        </app-btn-spinner>
+    </div>
+</ng-template>

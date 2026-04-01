@@ -1,0 +1,15 @@
+<div class="stepper-container">
+    <div class="progress-container">
+        <div class="progress-line">
+            <div class="progress-line-fill" [style.width.%]="progressPercentage"></div>
+        </div>
+        <div
+                class="step"
+                *ngFor="let step of steps"
+                [class.active]="step.number === currentStep"
+                [class.completed]="step.number < currentStep">
+            <div class="step-circle">{{ step.number }}</div>
+            <div class="step-label">{{ step.label }}</div>
+        </div>
+    </div>
+</div>
