@@ -1,28 +1,97 @@
-# Demo2
+# MyWIRA Web
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 18.2.1.
+A web-based application developed for **Lembaga Tabung Angkatan Tentera (LTAT)**, built with Angular and TypeScript.
 
-## Development server
+---
 
-Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The application will automatically reload if you change any of the source files.
+## Overview
 
-## Code scaffolding
+This project consists of two main modules:
 
-Run `ng generate component component-name` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module`.
+- **Admin Panel** — Internal dashboard for LTAT staff to manage and monitor operations
+- **Public Portal** — User-facing interface for LTAT members to access services online
 
-## Build
+---
 
-Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory.
+## Features
 
-## Running unit tests
+### Admin Panel (Internal)
+- User & role management
+- Withdrawal management (EOS, Hajj, Housing, Education, Voluntary, etc.)
+- Contribution management
+- E-Appointment management
+- Broadcast & announcement management
+- SMS & email template configuration
+- Reports & activity logs
 
-Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
+### Public Portal
+- Member registration & login
+- Withdrawal application submission
+- Contribution tracking
+- E-Appointment booking
+- Inquiry & support
 
-## Running end-to-end tests
+---
 
-Run `ng e2e` to execute the end-to-end tests via a platform of your choice. To use this command, you need to first add a package that implements end-to-end testing capabilities.
+## Tech Stack
 
-## Further help
+| Technology | Usage |
+|------------|-------|
+| Angular | Frontend framework |
+| TypeScript | Programming language |
+| REST API | Backend integration |
 
-To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
-# mywira-web
+---
+
+## Getting Started
+
+### Prerequisites
+- Node.js (see `.nvmrc` for version)
+- Angular CLI
+
+### Installation
+
+```bash
+# Clone the repository
+git clone https://github.com/sepulrj82-ctrl/sepulrj.git
+
+# Navigate to project folder
+cd sepulrj
+
+# Install dependencies
+npm install
+
+# Run development server
+ng serve
+```
+
+Open your browser and navigate to `http://localhost:4200`
+
+---
+
+## Project Structure
+
+```
+src/
+├── app/
+│   ├── @services/     # API services & models
+│   ├── @core/         # Core modules & guards
+│   └── ...            # Feature modules
+├── public/
+│   ├── i18n/          # Language files (EN & MS)
+│   └── images/        # Static assets
+```
+
+---
+
+## Internationalisation
+
+This application supports multiple languages:
+- 🇬🇧 English
+- 🇲🇾 Bahasa Malaysia
+
+---
+
+## Developer
+
+Developed as part of a frontend development project for **Lembaga Tabung Angkatan Tentera (LTAT)**.
