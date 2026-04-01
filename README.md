@@ -1,4 +1,4 @@
-# MyWIRA Web
+# MyWira-Web
 
 A web-based application developed for **Lembaga Tabung Angkatan Tentera (LTAT)**, built with Angular and TypeScript.
 
